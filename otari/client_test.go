@@ -683,6 +683,57 @@ func TestCompletionStream(t *testing.T) {
 	require.Equal(t, "hello", content.String())
 }
 
+type toolCallStreamTransport struct{}
+
+func (toolCallStreamTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	const events = `data: {"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"call_halifax","type":"function","function":{"name":"weather","arguments":"{\"city\":\"Halifax\"}"}},{"index":1,"id":"call_toronto","type":"function","function":{"name":"weather","arguments":"{\"city\":\"Toronto\"}"}}]}}]}
+
+data: [DONE]
+
+`
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{"Content-Type": {"text/event-stream"}},
+		Body:       io.NopCloser(strings.NewReader(events)),
+		Request:    req,
+	}, nil
+}
+
+func TestCompletionStreamToolCallIndices(t *testing.T) {
+	t.Parallel()
+
+	client, err := New(WithBaseURL("https://example.test"), WithHTTPClient(&http.Client{
+		Transport: toolCallStreamTransport{},
+	}))
+	require.NoError(t, err)
+
+	chunks, errs := client.CompletionStream(context.Background(), mockCompletionParams())
+	var calls []ToolCall
+	for chunk := range chunks {
+		for _, choice := range chunk.Choices {
+			calls = append(calls, choice.Delta.ToolCalls...)
+		}
+	}
+	require.NoError(t, <-errs)
+	require.Len(t, calls, 2)
+
+	// Check the decoded calls retain both indices, including zero.
+	encoded, err := json.Marshal(calls)
+	require.NoError(t, err)
+	var decoded []struct {
+		Index *int `json:"index"`
+	}
+	require.NoError(t, json.Unmarshal(encoded, &decoded))
+
+	var indices []int
+	for _, call := range decoded {
+		if call.Index != nil {
+			indices = append(indices, *call.Index)
+		}
+	}
+	require.Equal(t, []int{0, 1}, indices)
+}
+
 func TestStreamingContextCancellation(t *testing.T) {
 	t.Parallel()
 
