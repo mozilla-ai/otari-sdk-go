@@ -321,6 +321,8 @@ type Tool struct {
 
 // ToolCall represents a tool call made by the assistant.
 type ToolCall struct {
+	// Index identifies the tool call across streaming deltas. It is nil when absent.
+	Index    *int         `json:"index,omitempty"`
 	Function FunctionCall `json:"function"`
 	ID       string       `json:"id"`
 	Type     string       `json:"type"`
