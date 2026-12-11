@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**OrganizationBudgetsDeleteOrganizationSpendCeiling**](OrganizationBudgetsAPI.md#OrganizationBudgetsDeleteOrganizationSpendCeiling) | **Delete** /api/v1/organizations/me/spend-ceilings/{ceiling_id} | Delete Organization Spend Ceiling
 [**OrganizationBudgetsListOrganizationBudgets**](OrganizationBudgetsAPI.md#OrganizationBudgetsListOrganizationBudgets) | **Get** /api/v1/organizations/me/budgets | List Organization Budgets
 [**OrganizationBudgetsListOrganizationSpendCeilings**](OrganizationBudgetsAPI.md#OrganizationBudgetsListOrganizationSpendCeilings) | **Get** /api/v1/organizations/me/spend-ceilings | List Organization Spend Ceilings
+[**OrganizationBudgetsListOwnSpendCeilings**](OrganizationBudgetsAPI.md#OrganizationBudgetsListOwnSpendCeilings) | **Get** /api/v1/organizations/me/spend-ceilings/mine | List Own Spend Ceilings
 [**OrganizationBudgetsUpdateOrganizationBudget**](OrganizationBudgetsAPI.md#OrganizationBudgetsUpdateOrganizationBudget) | **Patch** /api/v1/organizations/me/budgets/{budget_id} | Update Organization Budget
 [**OrganizationBudgetsUpdateOrganizationSpendCeiling**](OrganizationBudgetsAPI.md#OrganizationBudgetsUpdateOrganizationSpendCeiling) | **Patch** /api/v1/organizations/me/spend-ceilings/{ceiling_id} | Update Organization Spend Ceiling
 
@@ -408,6 +409,67 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**OrganizationScopedBudgetsPublic**](OrganizationScopedBudgetsPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OrganizationBudgetsListOwnSpendCeilings
+
+> OwnSpendCeilingsPublic OrganizationBudgetsListOwnSpendCeilings(ctx).Execute()
+
+List Own Spend Ceilings
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationBudgetsAPI.OrganizationBudgetsListOwnSpendCeilings(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationBudgetsAPI.OrganizationBudgetsListOwnSpendCeilings``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationBudgetsListOwnSpendCeilings`: OwnSpendCeilingsPublic
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationBudgetsAPI.OrganizationBudgetsListOwnSpendCeilings`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationBudgetsListOwnSpendCeilingsRequest struct via the builder pattern
+
+
+### Return type
+
+[**OwnSpendCeilingsPublic**](OwnSpendCeilingsPublic.md)
 
 ### Authorization
 
