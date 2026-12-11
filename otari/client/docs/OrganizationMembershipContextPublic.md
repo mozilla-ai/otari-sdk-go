@@ -4,9 +4,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**ByoProviderKeysAllowed** | Pointer to **bool** |  | [optional] [default to false]
 **Caller** | Pointer to [**NullableCallerIdentityPublic**](CallerIdentityPublic.md) |  | [optional] 
 **DeploymentOperator** | Pointer to **bool** |  | [optional] [default to false]
+**MaxApiKeyLifetimeDays** | Pointer to **NullableInt32** |  | [optional] 
 **Organization** | [**OrganizationPublic**](OrganizationPublic.md) |  | 
 **OrganizationMemberId** | **string** |  | 
 **ProviderKeyEncryptionAvailable** | Pointer to **bool** |  | [optional] [default to false]
@@ -32,31 +32,6 @@ will change when the set of required properties is changed
 NewOrganizationMembershipContextPublicWithDefaults instantiates a new OrganizationMembershipContextPublic object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
-
-### GetByoProviderKeysAllowed
-
-`func (o *OrganizationMembershipContextPublic) GetByoProviderKeysAllowed() bool`
-
-GetByoProviderKeysAllowed returns the ByoProviderKeysAllowed field if non-nil, zero value otherwise.
-
-### GetByoProviderKeysAllowedOk
-
-`func (o *OrganizationMembershipContextPublic) GetByoProviderKeysAllowedOk() (*bool, bool)`
-
-GetByoProviderKeysAllowedOk returns a tuple with the ByoProviderKeysAllowed field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetByoProviderKeysAllowed
-
-`func (o *OrganizationMembershipContextPublic) SetByoProviderKeysAllowed(v bool)`
-
-SetByoProviderKeysAllowed sets ByoProviderKeysAllowed field to given value.
-
-### HasByoProviderKeysAllowed
-
-`func (o *OrganizationMembershipContextPublic) HasByoProviderKeysAllowed() bool`
-
-HasByoProviderKeysAllowed returns a boolean if a field has been set.
 
 ### GetCaller
 
@@ -118,6 +93,41 @@ SetDeploymentOperator sets DeploymentOperator field to given value.
 
 HasDeploymentOperator returns a boolean if a field has been set.
 
+### GetMaxApiKeyLifetimeDays
+
+`func (o *OrganizationMembershipContextPublic) GetMaxApiKeyLifetimeDays() int32`
+
+GetMaxApiKeyLifetimeDays returns the MaxApiKeyLifetimeDays field if non-nil, zero value otherwise.
+
+### GetMaxApiKeyLifetimeDaysOk
+
+`func (o *OrganizationMembershipContextPublic) GetMaxApiKeyLifetimeDaysOk() (*int32, bool)`
+
+GetMaxApiKeyLifetimeDaysOk returns a tuple with the MaxApiKeyLifetimeDays field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetMaxApiKeyLifetimeDays
+
+`func (o *OrganizationMembershipContextPublic) SetMaxApiKeyLifetimeDays(v int32)`
+
+SetMaxApiKeyLifetimeDays sets MaxApiKeyLifetimeDays field to given value.
+
+### HasMaxApiKeyLifetimeDays
+
+`func (o *OrganizationMembershipContextPublic) HasMaxApiKeyLifetimeDays() bool`
+
+HasMaxApiKeyLifetimeDays returns a boolean if a field has been set.
+
+### SetMaxApiKeyLifetimeDaysNil
+
+`func (o *OrganizationMembershipContextPublic) SetMaxApiKeyLifetimeDaysNil(b bool)`
+
+ SetMaxApiKeyLifetimeDaysNil sets the value for MaxApiKeyLifetimeDays to be an explicit nil
+
+### UnsetMaxApiKeyLifetimeDays
+`func (o *OrganizationMembershipContextPublic) UnsetMaxApiKeyLifetimeDays()`
+
+UnsetMaxApiKeyLifetimeDays ensures that no value is present for MaxApiKeyLifetimeDays, not even an explicit nil
 ### GetOrganization
 
 `func (o *OrganizationMembershipContextPublic) GetOrganization() OrganizationPublic`

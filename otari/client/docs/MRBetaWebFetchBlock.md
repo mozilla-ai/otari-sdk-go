@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Content** | [**MRBetaDocumentBlock**](MRBetaDocumentBlock.md) |  | 
-**RetrievedAt** | Pointer to **NullableString** |  | [optional] 
+**RetrievedAt** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
 **Type** | **string** |  | 
 **Url** | **string** |  | 
 

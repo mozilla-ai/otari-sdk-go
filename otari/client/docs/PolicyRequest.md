@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **RenameFrom** | Pointer to **NullableString** | Current name of the policy to rename, in the same scope, meaning the same workspace and the same user. A rename never moves a policy between them. The stored row keeps its id and created_at and takes &#x60;name&#x60; and &#x60;spec&#x60;. Sending it asserts that policy exists, so a name with no stored row is a 404 rather than a create, even when it equals &#x60;name&#x60;. Omit to create or update the policy named &#x60;name&#x60;. Renaming changes what callers must send as &#x60;model&#x60;; usage already recorded keeps the old name. | [optional] 
 **Spec** | **map[string]interface{}** | The policy body: select (with exactly one &#x60;default&#x60; entry, last), optional on_failure and guardrails. Same schema as a &#x60;routing.policies&#x60; entry in config.yml, and closed to unknown keys, so a typo is a 400 rather than a silently ignored setting. | 
 **UserId** | Pointer to **NullableString** | User this policy belongs to. Omit for a policy every caller in the workspace sees. A user-scoped policy resolves only for that user and shadows the workspace-wide one of the same name. | [optional] 
-**WorkspaceId** | Pointer to **NullableString** | Workspace this policy belongs to. Omit for the deployment&#39;s default workspace. The policy resolves only for requests in that workspace, so two workspaces can each define their own &#39;fast&#39;. | [optional] 
+**WorkspaceId** | Pointer to **NullableString** | Workspace this policy belongs to, in your organization. Omit for your organization&#39;s default workspace. The policy resolves only for requests in that workspace, so two workspaces can each define their own &#39;fast&#39;. | [optional] 
 
 ## Methods
 

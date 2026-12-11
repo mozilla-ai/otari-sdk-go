@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Name** | **string** |  | 
 **Type** | **string** |  | 
 **Caller** | Pointer to [**NullableCaller**](Caller.md) |  | [optional] 
-**ToolsetName** | Pointer to **NullableString** |  | [optional] 
+**ToolsetName** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
 
 ## Methods
 
