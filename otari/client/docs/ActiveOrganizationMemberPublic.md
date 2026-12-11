@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **AvatarFace** | Pointer to **NullableInt32** | The preset avatar face this member picked, or null when they have picked none. | [optional] 
 **CreatedAt** | **time.Time** |  | 
 **Email** | Pointer to **NullableString** |  | [optional] 
+**EndedReason** | Pointer to **NullableString** | Why this membership grants nothing, for a caller who manages the organization. Null for a membership that has not ended, and for every caller who does not manage it. | [optional] 
 **FullName** | Pointer to **NullableString** |  | [optional] 
 **InvitationExpiresAt** | Pointer to **NullableTime** | When the invitation in invitation_id expires, or expired. Null when there is none. | [optional] 
 **InvitationId** | Pointer to **NullableString** |  | [optional] 
@@ -199,6 +200,41 @@ HasEmail returns a boolean if a field has been set.
 `func (o *ActiveOrganizationMemberPublic) UnsetEmail()`
 
 UnsetEmail ensures that no value is present for Email, not even an explicit nil
+### GetEndedReason
+
+`func (o *ActiveOrganizationMemberPublic) GetEndedReason() string`
+
+GetEndedReason returns the EndedReason field if non-nil, zero value otherwise.
+
+### GetEndedReasonOk
+
+`func (o *ActiveOrganizationMemberPublic) GetEndedReasonOk() (*string, bool)`
+
+GetEndedReasonOk returns a tuple with the EndedReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEndedReason
+
+`func (o *ActiveOrganizationMemberPublic) SetEndedReason(v string)`
+
+SetEndedReason sets EndedReason field to given value.
+
+### HasEndedReason
+
+`func (o *ActiveOrganizationMemberPublic) HasEndedReason() bool`
+
+HasEndedReason returns a boolean if a field has been set.
+
+### SetEndedReasonNil
+
+`func (o *ActiveOrganizationMemberPublic) SetEndedReasonNil(b bool)`
+
+ SetEndedReasonNil sets the value for EndedReason to be an explicit nil
+
+### UnsetEndedReason
+`func (o *ActiveOrganizationMemberPublic) UnsetEndedReason()`
+
+UnsetEndedReason ensures that no value is present for EndedReason, not even an explicit nil
 ### GetFullName
 
 `func (o *ActiveOrganizationMemberPublic) GetFullName() string`

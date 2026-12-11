@@ -1560,6 +1560,7 @@ type ApiOrganizationsListActiveOrganizationMembersRequest struct {
 	skip       *int32
 	limit      *int32
 	search     *string
+	ended      *string
 }
 
 // Number of records to skip
@@ -1580,6 +1581,12 @@ func (r ApiOrganizationsListActiveOrganizationMembersRequest) Search(search stri
 	return r
 }
 
+// List the memberships that ended this way instead of the current ones. Organization owners and admins only.
+func (r ApiOrganizationsListActiveOrganizationMembersRequest) Ended(ended string) ApiOrganizationsListActiveOrganizationMembersRequest {
+	r.ended = &ended
+	return r
+}
+
 func (r ApiOrganizationsListActiveOrganizationMembersRequest) Execute() (*ActiveOrganizationMembersPublic, *http.Response, error) {
 	return r.ApiService.OrganizationsListActiveOrganizationMembersExecute(r)
 }
@@ -1592,6 +1599,8 @@ List the members of the caller's active organization.
 “search“ narrows the page and the count together, so a caller offering
 these members as options can ask for the matches instead of filtering
 whatever page it happened to fetch.
+
+The views are exclusive: no member is in two of them.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiOrganizationsListActiveOrganizationMembersRequest
@@ -1641,6 +1650,9 @@ func (a *OrganizationsAPIService) OrganizationsListActiveOrganizationMembersExec
 	}
 	if r.search != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "search", r.search, "form", "")
+	}
+	if r.ended != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ended", r.ended, "form", "")
 	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -2274,6 +2286,152 @@ func (a *OrganizationsAPIService) OrganizationsRemoveActiveOrganizationMemberExe
 	}
 
 	localVarPath := localBasePath + "/api/v1/organizations/me/members/{organization_member_id}"
+	localVarPath = strings.Replace(localVarPath, "{"+"organization_member_id"+"}", url.PathEscape(parameterValueToString(r.organizationMemberId, "organizationMemberId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["XApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["x-api-key"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["ApiKeyAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Otari-Key"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v HTTPValidationError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiOrganizationsRestoreActiveOrganizationMemberRequest struct {
+	ctx                  context.Context
+	ApiService           *OrganizationsAPIService
+	organizationMemberId string
+}
+
+func (r ApiOrganizationsRestoreActiveOrganizationMemberRequest) Execute() (*ActiveOrganizationMemberPublic, *http.Response, error) {
+	return r.ApiService.OrganizationsRestoreActiveOrganizationMemberExecute(r)
+}
+
+/*
+OrganizationsRestoreActiveOrganizationMember Restore Active Organization Member
+
+Restore a member an owner or admin removed. Organization owners and admins only.
+
+Refused with 409 for an invited membership, whose holder accepts the invitation themselves,
+and for a membership that anything other than a removal by an owner or admin ended. A
+membership that has not ended is returned unchanged.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param organizationMemberId
+	@return ApiOrganizationsRestoreActiveOrganizationMemberRequest
+*/
+func (a *OrganizationsAPIService) OrganizationsRestoreActiveOrganizationMember(ctx context.Context, organizationMemberId string) ApiOrganizationsRestoreActiveOrganizationMemberRequest {
+	return ApiOrganizationsRestoreActiveOrganizationMemberRequest{
+		ApiService:           a,
+		ctx:                  ctx,
+		organizationMemberId: organizationMemberId,
+	}
+}
+
+// Execute executes the request
+//
+//	@return ActiveOrganizationMemberPublic
+func (a *OrganizationsAPIService) OrganizationsRestoreActiveOrganizationMemberExecute(r ApiOrganizationsRestoreActiveOrganizationMemberRequest) (*ActiveOrganizationMemberPublic, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ActiveOrganizationMemberPublic
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "OrganizationsAPIService.OrganizationsRestoreActiveOrganizationMember")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/organizations/me/members/{organization_member_id}/restore"
 	localVarPath = strings.Replace(localVarPath, "{"+"organization_member_id"+"}", url.PathEscape(parameterValueToString(r.organizationMemberId, "organizationMemberId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -3150,12 +3308,7 @@ func (r ApiOrganizationsUpdateActiveOrganizationMemberRequest) Execute() (*Activ
 /*
 OrganizationsUpdateActiveOrganizationMember Update Active Organization Member
 
-Change a member's role or status. Organization owners and admins only.
-
-Setting “status“ to “active“ is refused with 409 for an invited
-membership, whose holder accepts the invitation themselves, and for a
-suspended membership unless an owner or admin removed it and its holder has
-not refused an offer since.
+Change a member's role. Organization owners and admins only.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param organizationMemberId
