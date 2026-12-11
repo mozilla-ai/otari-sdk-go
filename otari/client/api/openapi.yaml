@@ -11033,6 +11033,8 @@ paths:
         ``search`` narrows the page and the count together, so a caller offering
         these members as options can ask for the matches instead of filtering
         whatever page it happened to fetch.
+
+        The views are exclusive: no member is in two of them.
       operationId: organizations-list_active_organization_members
       parameters:
       - description: Number of records to skip
@@ -11071,6 +11073,22 @@ paths:
             \ with a colon or slash, matches too. Provider instances are the `provider`\
             \ filter's."
           maxLength: 200
+          nullable: true
+          type: string
+        style: form
+      - description: List the memberships that ended this way instead of the current
+          ones. Organization owners and admins only.
+        explode: true
+        in: query
+        name: ended
+        required: false
+        schema:
+          description: List the memberships that ended this way instead of the current
+            ones. Organization owners and admins only.
+          enum:
+          - invitation_declined
+          - invitation_revoked
+          - removed_by_admin
           nullable: true
           type: string
         style: form
@@ -11128,13 +11146,7 @@ paths:
       tags:
       - organizations
     patch:
-      description: |-
-        Change a member's role or status. Organization owners and admins only.
-
-        Setting ``status`` to ``active`` is refused with 409 for an invited
-        membership, whose holder accepts the invitation themselves, and for a
-        suspended membership unless an owner or admin removed it and its holder has
-        not refused an offer since.
+      description: Change a member's role. Organization owners and admins only.
       operationId: organizations-update_active_organization_member
       parameters:
       - explode: false
@@ -11169,6 +11181,44 @@ paths:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
       summary: Update Active Organization Member
+      tags:
+      - organizations
+  /api/v1/organizations/me/members/{organization_member_id}/restore:
+    post:
+      description: |-
+        Restore a member an owner or admin removed. Organization owners and admins only.
+
+        Refused with 409 for an invited membership, whose holder accepts the invitation themselves,
+        and for a membership that anything other than a removal by an owner or admin ended. A
+        membership that has not ended is returned unchanged.
+      operationId: organizations-restore_active_organization_member
+      parameters:
+      - explode: false
+        in: path
+        name: organization_member_id
+        required: true
+        schema:
+          format: uuid
+          title: Organization Member Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveOrganizationMemberPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Restore Active Organization Member
       tags:
       - organizations
   /api/v1/organizations/me/memberships:
@@ -25942,19 +25992,24 @@ components:
       title: ActivationIssuedKeyPublic
     ActiveOrganizationMemberPublic:
       description: |-
-        A member row joined to the identity behind it, as the roster shows it.
+        A member row joined to the identity behind it, as a member list shows it.
 
-        Field-for-field the platform's shape, so the ported roster page is not
+        Field-for-field the platform's shape, so the ported member page is not
         rewritten around a new contract, except that ``email`` is nullable here (a
         local operator identity has no sign-in address).
 
         ``invitation_id`` and ``invitation_expires_at`` name an ``invited`` row's
-        current invitation, which may have expired, so the roster can offer to
+        current invitation, which may have expired, so a caller can offer to
         revoke or reissue it.
 
         ``is_sso_account`` records how the account came about, not whether the
         connection still admits it: an organization that repoints or drops its
         connection leaves the account provisioned by one and unable to sign in.
+
+        ``ended_reason`` says why a membership ended, and is null where the caller does
+        not manage the organization. Withheld rather than zeroed, because a null would
+        otherwise read as a membership nobody removed, and because it says that a named
+        person refused an invitation.
 
         ``attribution_user_id`` is the addition the platform has no counterpart for.
         Keys, budgets, and usage attach to the gateway's string-keyed ``users`` row,
@@ -25990,6 +26045,7 @@ components:
           workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           workspace_name: workspace_name
         email: email
+        ended_reason: invitation_declined
         status: status
       properties:
         attribution:
@@ -26009,6 +26065,16 @@ components:
           title: Created At
           type: string
         email:
+          nullable: true
+          type: string
+        ended_reason:
+          description: "Why this membership grants nothing, for a caller who manages\
+            \ the organization. Null for a membership that has not ended, and for\
+            \ every caller who does not manage it."
+          enum:
+          - invitation_declined
+          - invitation_revoked
+          - removed_by_admin
           nullable: true
           type: string
         full_name:
@@ -26060,9 +26126,18 @@ components:
       - status
       title: ActiveOrganizationMemberPublic
     ActiveOrganizationMemberUpdateRequest:
+      additionalProperties: false
+      description: |-
+        What an owner or admin may change about a member.
+
+        Not their status: a status is the result of an act, so each direction is its
+        own request. Removal ends a membership, restoring brings one back, and the
+        holder accepts their own invitation.
+
+        NOTE: Extra fields are refused rather than ignored, so a caller still sending a
+        status is told rather than answered with a change that did not happen.
       example:
         role: owner
-        status: active
       properties:
         role:
           enum:
@@ -26070,12 +26145,6 @@ components:
           - admin
           - member
           - viewer
-          nullable: true
-          type: string
-        status:
-          enum:
-          - active
-          - suspended
           nullable: true
           type: string
       title: ActiveOrganizationMemberUpdateRequest
@@ -26106,6 +26175,7 @@ components:
             workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             workspace_name: workspace_name
           email: email
+          ended_reason: invitation_declined
           status: status
         - invitation_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           is_sso_account: false
@@ -26131,6 +26201,7 @@ components:
             workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             workspace_name: workspace_name
           email: email
+          ended_reason: invitation_declined
           status: status
         count: 0
       properties:
