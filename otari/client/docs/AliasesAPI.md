@@ -36,7 +36,7 @@ import (
 func main() {
 	name := "name_example" // string | 
 	userId := "userId_example" // string | Delete the alias scoped to this user. Omit to delete the workspace-wide alias of that name. (optional)
-	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Delete the alias in this workspace. Omit for the deployment's default workspace. (optional)
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Delete the alias in this workspace. Omit for your organization's default workspace. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -65,7 +65,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **userId** | **string** | Delete the alias scoped to this user. Omit to delete the workspace-wide alias of that name. | 
- **workspaceId** | **string** | Delete the alias in this workspace. Omit for the deployment&#39;s default workspace. | 
+ **workspaceId** | **string** | Delete the alias in this workspace. Omit for your organization&#39;s default workspace. | 
 
 ### Return type
 
@@ -176,7 +176,7 @@ import (
 )
 
 func main() {
-	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only stored entries in this workspace. Config-file entries are always included, being deployment-wide. Omit to list the stored entries of every workspace. (optional)
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only stored entries in this workspace. Config-file entries are always included, being deployment-wide. Omit to list the stored entries of every workspace in your organization. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -201,7 +201,7 @@ Other parameters are passed through a pointer to a apiAliasesListAliasesRequest 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **workspaceId** | **string** | Only stored entries in this workspace. Config-file entries are always included, being deployment-wide. Omit to list the stored entries of every workspace. | 
+ **workspaceId** | **string** | Only stored entries in this workspace. Config-file entries are always included, being deployment-wide. Omit to list the stored entries of every workspace in your organization. | 
 
 ### Return type
 

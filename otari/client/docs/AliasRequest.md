@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Name** | **string** | Display name callers use as the model, e.g. &#39;fast-model&#39;. | 
 **Target** | **string** | Selector the alias resolves to, as &#39;provider:model&#39; or &#39;instance:model&#39;. | 
 **UserId** | Pointer to **NullableString** | User this alias belongs to. Omit for an alias every caller in the workspace sees. A user-scoped alias resolves only for that user and shadows the workspace-wide one of the same name. | [optional] 
-**WorkspaceId** | Pointer to **NullableString** | Workspace this alias belongs to. Omit for the deployment&#39;s default workspace. The alias resolves only for requests in that workspace, so two workspaces can each point the same name at a different model. | [optional] 
+**WorkspaceId** | Pointer to **NullableString** | Workspace this alias belongs to, in your organization. Omit for your organization&#39;s default workspace. The alias resolves only for requests in that workspace, so two workspaces can each point the same name at a different model. | [optional] 
 
 ## Methods
 

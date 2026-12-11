@@ -4,10 +4,12 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Email** | **string** | The address to sign in with. An address an admin added or invited where this deployment keeps signup closed; any address where the bootstrap reports open_signup. | 
+**ChallengeToken** | Pointer to **NullableString** | Proof from the deployment&#39;s signup challenge, such as a CAPTCHA token. Ignored where the deployment asks for none. At most 4096 characters: a longer value is refused with 422 whatever the deployment asks for. | [optional] 
+**Email** | **string** | The address to sign in with. Where this deployment keeps signup closed, an address an organization still wants: an active member, or an invitee with a pending invitation. Any address where the bootstrap reports open_signup. | 
 **FullName** | Pointer to **NullableString** | Filled in only if not already set. | [optional] 
+**Invite** | Pointer to **NullableString** | An invitation token from a link emailed to this address. Where it names the same address, the account is verified at once and no verification email is sent. | [optional] 
 **Password** | **string** | The password to sign in with once verified. At least 8 characters, at most 72 bytes. | 
-**TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. | [optional] [default to false]
+**TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. Required where the bootstrap reports a terms_url. | [optional] [default to false]
 
 ## Methods
 
@@ -28,6 +30,41 @@ NewSignupRequestWithDefaults instantiates a new SignupRequest object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
 
+### GetChallengeToken
+
+`func (o *SignupRequest) GetChallengeToken() string`
+
+GetChallengeToken returns the ChallengeToken field if non-nil, zero value otherwise.
+
+### GetChallengeTokenOk
+
+`func (o *SignupRequest) GetChallengeTokenOk() (*string, bool)`
+
+GetChallengeTokenOk returns a tuple with the ChallengeToken field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetChallengeToken
+
+`func (o *SignupRequest) SetChallengeToken(v string)`
+
+SetChallengeToken sets ChallengeToken field to given value.
+
+### HasChallengeToken
+
+`func (o *SignupRequest) HasChallengeToken() bool`
+
+HasChallengeToken returns a boolean if a field has been set.
+
+### SetChallengeTokenNil
+
+`func (o *SignupRequest) SetChallengeTokenNil(b bool)`
+
+ SetChallengeTokenNil sets the value for ChallengeToken to be an explicit nil
+
+### UnsetChallengeToken
+`func (o *SignupRequest) UnsetChallengeToken()`
+
+UnsetChallengeToken ensures that no value is present for ChallengeToken, not even an explicit nil
 ### GetEmail
 
 `func (o *SignupRequest) GetEmail() string`
@@ -83,6 +120,41 @@ HasFullName returns a boolean if a field has been set.
 `func (o *SignupRequest) UnsetFullName()`
 
 UnsetFullName ensures that no value is present for FullName, not even an explicit nil
+### GetInvite
+
+`func (o *SignupRequest) GetInvite() string`
+
+GetInvite returns the Invite field if non-nil, zero value otherwise.
+
+### GetInviteOk
+
+`func (o *SignupRequest) GetInviteOk() (*string, bool)`
+
+GetInviteOk returns a tuple with the Invite field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInvite
+
+`func (o *SignupRequest) SetInvite(v string)`
+
+SetInvite sets Invite field to given value.
+
+### HasInvite
+
+`func (o *SignupRequest) HasInvite() bool`
+
+HasInvite returns a boolean if a field has been set.
+
+### SetInviteNil
+
+`func (o *SignupRequest) SetInviteNil(b bool)`
+
+ SetInviteNil sets the value for Invite to be an explicit nil
+
+### UnsetInvite
+`func (o *SignupRequest) UnsetInvite()`
+
+UnsetInvite ensures that no value is present for Invite, not even an explicit nil
 ### GetPassword
 
 `func (o *SignupRequest) GetPassword() string`

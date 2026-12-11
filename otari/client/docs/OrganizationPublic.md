@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **CreatedByUserId** | Pointer to **NullableString** |  | [optional] 
 **Id** | **string** |  | 
 **Name** | **string** |  | 
+**PrivateInferenceEnabled** | Pointer to **NullableBool** |  | [optional] 
 **Slug** | **string** |  | 
 **UpdatedAt** | Pointer to **NullableTime** |  | [optional] 
 
@@ -125,6 +126,41 @@ and a boolean to check if the value has been set.
 SetName sets Name field to given value.
 
 
+### GetPrivateInferenceEnabled
+
+`func (o *OrganizationPublic) GetPrivateInferenceEnabled() bool`
+
+GetPrivateInferenceEnabled returns the PrivateInferenceEnabled field if non-nil, zero value otherwise.
+
+### GetPrivateInferenceEnabledOk
+
+`func (o *OrganizationPublic) GetPrivateInferenceEnabledOk() (*bool, bool)`
+
+GetPrivateInferenceEnabledOk returns a tuple with the PrivateInferenceEnabled field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPrivateInferenceEnabled
+
+`func (o *OrganizationPublic) SetPrivateInferenceEnabled(v bool)`
+
+SetPrivateInferenceEnabled sets PrivateInferenceEnabled field to given value.
+
+### HasPrivateInferenceEnabled
+
+`func (o *OrganizationPublic) HasPrivateInferenceEnabled() bool`
+
+HasPrivateInferenceEnabled returns a boolean if a field has been set.
+
+### SetPrivateInferenceEnabledNil
+
+`func (o *OrganizationPublic) SetPrivateInferenceEnabledNil(b bool)`
+
+ SetPrivateInferenceEnabledNil sets the value for PrivateInferenceEnabled to be an explicit nil
+
+### UnsetPrivateInferenceEnabled
+`func (o *OrganizationPublic) UnsetPrivateInferenceEnabled()`
+
+UnsetPrivateInferenceEnabled ensures that no value is present for PrivateInferenceEnabled, not even an explicit nil
 ### GetSlug
 
 `func (o *OrganizationPublic) GetSlug() string`
