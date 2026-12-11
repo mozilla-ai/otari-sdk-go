@@ -683,6 +683,50 @@ func TestCompletionStream(t *testing.T) {
 	require.Equal(t, "hello", content.String())
 }
 
+func TestCompletionStreamToolCallIndices(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+
+		chunk := `{"id":"chatcmpl-gw","object":"chat.completion.chunk","created":1700000000,"model":"test-model","choices":[{"index":0,"delta":{"tool_calls":[` +
+			`{"index":0,"id":"call_halifax","type":"function","function":{"name":"weather","arguments":"{\"city\":\"Halifax\"}"}},` +
+			`{"index":1,"id":"call_toronto","type":"function","function":{"name":"weather","arguments":"{\"city\":\"Toronto\"}"}},` +
+			`{"id":"call_no_index","type":"function","function":{"name":"weather","arguments":"{}"}}` +
+			`]},"finish_reason":null}]}`
+
+		_, _ = fmt.Fprintf(w, "data: %s\n\n", chunk)
+		_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+	}))
+	t.Cleanup(srv.Close)
+
+	client, err := New(WithBaseURL(srv.URL))
+	require.NoError(t, err)
+
+	chunks, errs := client.CompletionStream(context.Background(), mockCompletionParams())
+	var calls []ToolCall
+	for chunk := range chunks {
+		for _, choice := range chunk.Choices {
+			calls = append(calls, choice.Delta.ToolCalls...)
+		}
+	}
+	require.NoError(t, <-errs)
+	require.Len(t, calls, 3)
+
+	require.NotNil(t, calls[0].Index)
+	require.Equal(t, 0, *calls[0].Index)
+	require.Equal(t, "call_halifax", calls[0].ID)
+	require.NotNil(t, calls[1].Index)
+	require.Equal(t, 1, *calls[1].Index)
+	require.Equal(t, "call_toronto", calls[1].ID)
+	require.Nil(t, calls[2].Index)
+
+	// An absent index must stay absent when the call is sent back in a request.
+	encoded, err := json.Marshal(calls[2])
+	require.NoError(t, err)
+	require.NotContains(t, string(encoded), `"index"`)
+}
+
 func TestStreamingContextCancellation(t *testing.T) {
 	t.Parallel()
 
