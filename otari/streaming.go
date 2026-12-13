@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 )
@@ -111,7 +112,8 @@ func eventData(e sseEvent) (payload []byte, done bool) {
 // streamSSE opens a raw streaming POST through the generated client's
 // configured transport (carrying the per-mode auth default header) and invokes
 // onEvent for each decoded SSE data payload, stopping at the [DONE] sentinel.
-// A failed (>=400) response is mapped through the same unified error mapper.
+// A failed (>=400) response is mapped through the same unified error mapper, and
+// an error event sent after the stream started ends it with a ProviderError.
 func streamSSE(
 	ctx context.Context,
 	c *Client,
@@ -139,6 +141,9 @@ func streamSSE(
 		if len(payload) == 0 {
 			continue
 		}
+		if err := streamError(payload); err != nil {
+			return err
+		}
 		if err := onEvent(payload); err != nil {
 			return err
 		}
@@ -147,6 +152,21 @@ func streamSSE(
 		return newProviderError(providerName, derr)
 	}
 	return nil
+}
+
+// streamError returns a ProviderError when an SSE payload carries a top-level
+// "error" object, which is how the gateway reports a failure after the response
+// status has already been sent. It returns nil for any other payload.
+func streamError(payload []byte) error {
+	var event struct {
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(payload, &event) != nil || event.Error == nil {
+		return nil
+	}
+	return newProviderError(providerName, errors.New(event.Error.Message))
 }
 
 // jsonUnmarshal decodes an SSE payload into v, wrapping decode failures as a
