@@ -258,11 +258,7 @@ func (r UsageResource) List(ctx context.Context, startDate, endDate *time.Time, 
 //	cp := client.ControlPlane("gateway-master-key")
 //	created, _, err := cp.Keys.Create(ctx, client.CreateKeyRequest{})
 func (c *Client) ControlPlane(adminKey string) *ControlPlaneClient {
-	cfg := client.NewConfiguration()
-	cfg.Servers = client.ServerConfigurations{{URL: c.baseURL}}
-	cfg.AddDefaultHeader(authorizationHeader, bearerPrefix+adminKey)
-	cfg.HTTPClient = c.httpClient
-	raw := client.NewAPIClient(cfg)
+	raw := newAPIClient(c.baseURL, map[string]string{authorizationHeader: bearerPrefix + adminKey}, c.httpClient)
 	return &ControlPlaneClient{
 		Raw:     raw,
 		Keys:    KeysResource{api: raw.KeysAPI},

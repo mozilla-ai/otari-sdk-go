@@ -79,6 +79,7 @@ func (c *Client) doRaw(
 	if stream {
 		req.Header.Set("Accept", "text/event-stream")
 	}
+	req.Header.Set("User-Agent", cfg.UserAgent)
 	for k, v := range cfg.DefaultHeader {
 		req.Header.Set(k, v)
 	}
@@ -143,6 +144,7 @@ func (c *Client) rawPOST(
 	if accept != "" {
 		req.Header.Set("Accept", accept)
 	}
+	req.Header.Set("User-Agent", cfg.UserAgent)
 	for k, v := range cfg.DefaultHeader {
 		req.Header.Set(k, v)
 	}
@@ -191,6 +193,7 @@ func structToMap(v any) map[string]any {
 // given default headers (carrying the per-mode auth header) and HTTP client.
 func newAPIClient(baseURL string, headers map[string]string, httpClient *http.Client) *client.APIClient {
 	cfg := client.NewConfiguration()
+	cfg.UserAgent = userAgent
 	cfg.Servers = client.ServerConfigurations{{URL: baseURL}}
 	cfg.HTTPClient = httpClient
 	for k, v := range headers {
