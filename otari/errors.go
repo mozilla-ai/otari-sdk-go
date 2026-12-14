@@ -14,13 +14,16 @@ import (
 const (
 	codeAuthError         = "auth_error"
 	codeBatchNotComplete  = "batch_not_complete"
+	codeBudgetExceeded    = "budget_exceeded"
 	codeContentFilter     = "content_filter"
 	codeContextLength     = "context_length_exceeded"
 	codeInsufficientFunds = "insufficient_funds"
 	codeInvalidRequest    = "invalid_request"
 	codeMissingAPIKey     = "missing_api_key"
 	codeModelNotFound     = "model_not_found"
+	codePermissionDenied  = "permission_denied"
 	codeProviderError     = "provider_error"
+	codeProviderSetup     = "provider_setup"
 	codeRateLimit         = "rate_limit"
 	codeTimeout           = "otari_timeout"
 	codeUnsupported       = "unsupported"
@@ -29,8 +32,14 @@ const (
 
 // Sentinel errors for type checking with errors.Is().
 var (
-	// ErrAuthentication is matched by errors.Is on authentication failures (HTTP 401, 403).
+	// ErrAuthentication is matched by errors.Is on authentication failures
+	// (HTTP 401, and HTTP 403 without a known gateway error code).
 	ErrAuthentication = stderrors.New("authentication failed")
+
+	// ErrBudgetExceeded is matched by errors.Is when a budget refused the
+	// request (gateway code budget_exceeded). A *BudgetExceededError also
+	// matches ErrPermissionDenied.
+	ErrBudgetExceeded = stderrors.New("budget exceeded")
 
 	// ErrBatchNotComplete is matched by errors.Is when retrieving batch
 	// results on a batch that has not yet finished processing (HTTP 409).
@@ -54,8 +63,19 @@ var (
 	// ErrModelNotFound is matched by errors.Is when the requested model doesn't exist (HTTP 404).
 	ErrModelNotFound = stderrors.New("model not found")
 
+	// ErrPermissionDenied is matched by errors.Is when the gateway refused an
+	// authenticated request by policy, such as a model the key may not use or
+	// a blocked user. Unlike ErrAuthentication, the credentials are valid.
+	ErrPermissionDenied = stderrors.New("permission denied")
+
 	// ErrProvider is matched by errors.Is for general provider-side errors.
 	ErrProvider = stderrors.New("provider error")
+
+	// ErrProviderSetup is matched by errors.Is when the gateway could not
+	// serve the request because a provider or guardrail is not set up, or the
+	// gateway's provider credential was rejected (HTTP 424). Retrying does not
+	// help; an operator has to fix the configuration.
+	ErrProviderSetup = stderrors.New("provider setup required")
 
 	// ErrRateLimit is matched by errors.Is when the API rate limit is exceeded (HTTP 429).
 	ErrRateLimit = stderrors.New("rate limit exceeded")
@@ -86,6 +106,23 @@ type OtariError struct {
 
 	// Err is the underlying error (original provider error).
 	Err error
+
+	// StatusCode is the HTTP status of the gateway response the error was
+	// mapped from. It is zero for errors that did not come from an HTTP
+	// response.
+	StatusCode int
+
+	// GatewayCode is the stable gateway error code (for example
+	// "budget_exceeded" or "model_not_allowed") read from the
+	// Otari-Error-Code header or the response body. It is empty when the
+	// response carried no well-formed code. Unlike Code, which holds the
+	// SDK's own category, GatewayCode keeps unknown future codes too.
+	GatewayCode string
+
+	// RequestID is the Otari-Request-ID header of the error response, for
+	// correlating the failure with gateway logs. It is empty when the
+	// response carried no well-formed request ID.
+	RequestID string
 
 	// sentinel is the sentinel error for errors.Is() matching.
 	sentinel error
@@ -124,9 +161,57 @@ func (e *OtariError) Unwrap() error {
 	return e.Err
 }
 
+// base returns the embedded OtariError. Every typed error embeds OtariError,
+// so this is promoted to all of them and lets AsOtariError reach the shared
+// fields regardless of the concrete type.
+func (e *OtariError) base() *OtariError {
+	return e
+}
+
+// AsOtariError finds the first otari SDK error in err's chain and returns its
+// shared OtariError fields (Code, StatusCode, GatewayCode, RequestID, ...).
+// It works for every typed error, such as *RateLimitError or
+// *BudgetExceededError, which errors.As with a *OtariError target does not.
+func AsOtariError(err error) (*OtariError, bool) {
+	var b interface{ base() *OtariError }
+	if stderrors.As(err, &b) {
+		return b.base(), true
+	}
+	return nil, false
+}
+
 // AuthenticationError is returned when authentication fails (HTTP 401, 403).
 type AuthenticationError struct {
 	OtariError
+}
+
+// BudgetExceededError is returned when a budget refused the request
+// (gateway code budget_exceeded, HTTP 403). It matches both
+// errors.Is(err, ErrBudgetExceeded) and errors.Is(err, ErrPermissionDenied).
+type BudgetExceededError struct {
+	OtariError
+
+	// BudgetScope is the Otari-Budget-Scope header: "user" for the billed
+	// user's own budget, otherwise the refusing ceiling's scope (for example
+	// "organization" or "api_token"). Empty when absent.
+	BudgetScope string
+
+	// RetryAfter is the Retry-After header in seconds: when the refusing
+	// budget's window resets. Zero when absent; it may be days away.
+	RetryAfter int
+
+	// EndUser is the service key end user the refusal names (end_user in the
+	// body). Empty when the refusal is not about an end user.
+	EndUser string
+
+	// EndUserBudget is the Otari-End-User-Budget header naming the end
+	// user's budget. Empty when absent.
+	EndUserBudget string
+}
+
+// Is reports whether target is ErrBudgetExceeded or ErrPermissionDenied.
+func (e *BudgetExceededError) Is(target error) bool {
+	return target == ErrBudgetExceeded || target == ErrPermissionDenied
 }
 
 // BatchNotCompleteError is returned when RetrieveBatchResults is called on
@@ -165,6 +250,23 @@ type MissingAPIKeyError struct {
 
 // ModelNotFoundError is returned when the requested model doesn't exist (HTTP 404).
 type ModelNotFoundError struct {
+	OtariError
+}
+
+// PermissionDeniedError is returned when the gateway refused an
+// authenticated request by policy (HTTP 403 with a gateway code such as
+// model_not_allowed, user_blocked or guardrail_violation). Matches
+// errors.Is(err, ErrPermissionDenied), not ErrAuthentication.
+type PermissionDeniedError struct {
+	OtariError
+}
+
+// ProviderSetupError is returned when the gateway could not serve the
+// request because of provider or guardrail configuration (HTTP 424, gateway
+// codes provider_not_configured, provider_credential_rejected and
+// guardrail_not_configured). It is not retryable. Matches
+// errors.Is(err, ErrProviderSetup).
+type ProviderSetupError struct {
 	OtariError
 }
 
@@ -270,6 +372,20 @@ func newModelNotFoundError(provider string, err error) *ModelNotFoundError {
 	}
 }
 
+// newPermissionDeniedError creates a new PermissionDeniedError.
+func newPermissionDeniedError(provider string, err error) *PermissionDeniedError {
+	return &PermissionDeniedError{
+		OtariError: newOtariError(codePermissionDenied, provider, err, ErrPermissionDenied),
+	}
+}
+
+// newProviderSetupError creates a new ProviderSetupError.
+func newProviderSetupError(provider string, err error) *ProviderSetupError {
+	return &ProviderSetupError{
+		OtariError: newOtariError(codeProviderSetup, provider, err, ErrProviderSetup),
+	}
+}
+
 // newProviderError creates a new ProviderError.
 func newProviderError(provider string, err error) *ProviderError {
 	return &ProviderError{
@@ -333,15 +449,32 @@ func errorDetail(body []byte) string {
 }
 
 // mapHTTPError maps a non-2xx HTTP response (status + headers + body) to a
-// typed otari error, matching the Python reference's mapping table. batchID is
-// used to enrich 409 batch errors; pass "" when not applicable.
+// typed otari error. batchID is used to enrich 409 batch errors; pass "" when
+// not applicable.
+//
+// Classification order: the unsupported-moderation 400 special case, then the
+// gateway error code (see gatewayCodeErrors), then the HTTP status. Every
+// returned error carries StatusCode, GatewayCode and RequestID.
 func mapHTTPError(status int, header http.Header, body []byte, batchID string) error {
+	gatewayCode := extractGatewayCode(header, body)
+	err := classifyHTTPError(status, header, body, batchID, gatewayCode)
+	if b, ok := err.(interface{ base() *OtariError }); ok {
+		e := b.base()
+		e.StatusCode = status
+		e.GatewayCode = gatewayCode
+		e.RequestID = validHeaderID(header.Get("Otari-Request-ID"))
+	}
+	return err
+}
+
+func classifyHTTPError(status int, header http.Header, body []byte, batchID, gatewayCode string) error {
 	detail := errorDetail(body)
 	attemptID := header.Get("Otari-Attempt-ID")
 	full := detail
 	if attemptID != "" {
 		full = fmt.Sprintf("%s (attempt_id=%s)", detail, attemptID)
 	}
+	cause := stderrors.New(full)
 
 	// Unsupported-capability is surfaced regardless of auth mode.
 	if status == http.StatusBadRequest && unsupportedModerationRe.MatchString(detail) {
@@ -350,40 +483,169 @@ func mapHTTPError(status int, header http.Header, body []byte, batchID string) e
 		if strings.Contains(detail, "multimodal") {
 			operation = "multimodal_moderation"
 		}
-		return newUnsupportedCapabilityError(provider, operation, stderrors.New(full))
+		return newUnsupportedCapabilityError(provider, operation, cause)
+	}
+
+	if err := errorForGatewayCode(gatewayCode, header, body, cause); err != nil {
+		return err
 	}
 
 	switch status {
 	case http.StatusUnauthorized, http.StatusForbidden:
-		return newAuthenticationError(providerName, stderrors.New(full))
+		// A 403 without a known code stays an authentication error for
+		// compatibility; coded refusals are classified above.
+		return newAuthenticationError(providerName, cause)
 	case http.StatusPaymentRequired:
-		return newInsufficientFundsError(providerName, stderrors.New(full))
+		return newInsufficientFundsError(providerName, cause)
 	case http.StatusNotFound:
-		return newModelNotFoundError(providerName, stderrors.New(full))
+		return newModelNotFoundError(providerName, cause)
 	case http.StatusConflict:
-		return newBatchNotCompleteError(batchID, batchStatusFromBody(body, detail), stderrors.New(full))
+		return newBatchNotCompleteError(batchID, batchStatusFromBody(body, detail), cause)
+	case http.StatusFailedDependency:
+		// The gateway only answers 424 for provider or guardrail setup.
+		return newProviderSetupError(providerName, cause)
 	case http.StatusTooManyRequests:
-		err := newRateLimitError(providerName, stderrors.New(full))
-		if ra := header.Get("Retry-After"); ra != "" {
-			if secs, perr := strconv.Atoi(strings.TrimSpace(ra)); perr == nil {
-				err.RetryAfter = secs
-			}
-		}
+		err := newRateLimitError(providerName, cause)
+		err.RetryAfter = retryAfterSeconds(header)
 		return err
 	case http.StatusGatewayTimeout:
 		return &TimeoutError{
-			OtariError: newOtariError(codeTimeout, providerName, stderrors.New(full), ErrTimeout),
+			OtariError: newOtariError(codeTimeout, providerName, cause, ErrTimeout),
 		}
 	}
 
 	// 502 and any other 5xx are upstream-provider failures.
 	if status == http.StatusBadGateway || (status >= 500 && status < 600) {
 		return &UpstreamProviderError{
-			OtariError: newOtariError(codeUpstreamProvider, providerName, stderrors.New(full), ErrUpstreamProvider),
+			OtariError: newOtariError(codeUpstreamProvider, providerName, cause, ErrUpstreamProvider),
 		}
 	}
 
-	return newProviderError(providerName, stderrors.New(full))
+	err := newProviderError(providerName, cause)
+	err.StatusCode = status
+	return err
+}
+
+// errorForGatewayCode returns the typed error for a known gateway error code,
+// or nil when the code is empty or not one the SDK classifies, so the caller
+// falls back to the HTTP status.
+func errorForGatewayCode(code string, header http.Header, body []byte, cause error) error {
+	switch code {
+	case "budget_exceeded":
+		return &BudgetExceededError{
+			OtariError:    newOtariError(codeBudgetExceeded, providerName, cause, ErrBudgetExceeded),
+			BudgetScope:   validGatewayCode(header.Get("Otari-Budget-Scope")),
+			RetryAfter:    retryAfterSeconds(header),
+			EndUser:       bodyStringField(body, "end_user"),
+			EndUserBudget: validHeaderID(header.Get("Otari-End-User-Budget")),
+		}
+	case "model_not_allowed", "model_not_serving", "user_blocked", "user_mismatch",
+		"private_inference_not_allowed", "country_not_supported", "web_access_disabled",
+		"end_user_budget_not_allowed", "end_user_limit_reached", "guardrail_violation":
+		return newPermissionDeniedError(providerName, cause)
+	case "provider_not_configured", "provider_credential_rejected", "guardrail_not_configured":
+		return newProviderSetupError(providerName, cause)
+	case "rate_limited", "upstream_rate_limited":
+		err := newRateLimitError(providerName, cause)
+		err.RetryAfter = retryAfterSeconds(header)
+		return err
+	case "insufficient_funds", "pricing_required":
+		return newInsufficientFundsError(providerName, cause)
+	case "model_not_found", "invalid_model":
+		return newModelNotFoundError(providerName, cause)
+	case "context_length_exceeded":
+		return newContextLengthError(providerName, cause)
+	}
+	return nil
+}
+
+// gatewayCodeRe is the shape of a gateway error code. Anything else is
+// treated as absent so a proxy or malformed value never leaks into errors.
+var gatewayCodeRe = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+
+// validGatewayCode trims s and returns it when it is a well-formed gateway
+// code, or "" otherwise.
+func validGatewayCode(s string) string {
+	s = strings.TrimSpace(s)
+	if gatewayCodeRe.MatchString(s) {
+		return s
+	}
+	return ""
+}
+
+// maxHeaderIDLen bounds identifiers read from response headers.
+const maxHeaderIDLen = 128
+
+// validHeaderID returns s when it is 1 to 128 printable, non-whitespace
+// ASCII characters, or "" otherwise. It never fabricates an ID.
+func validHeaderID(s string) string {
+	if s == "" || len(s) > maxHeaderIDLen {
+		return ""
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < 0x21 || s[i] > 0x7e {
+			return ""
+		}
+	}
+	return s
+}
+
+// extractGatewayCode reads the gateway error code, in order of precedence:
+// the Otari-Error-Code header, a top-level "code" in the body (both the
+// {"detail","code"} shape and the Messages envelope), then "code" inside an
+// object "detail" (guardrail_violation). The first well-formed value wins.
+func extractGatewayCode(header http.Header, body []byte) string {
+	if code := validGatewayCode(header.Get("Otari-Error-Code")); code != "" {
+		return code
+	}
+	if len(body) == 0 {
+		return ""
+	}
+	var parsed struct {
+		Code   json.RawMessage `json:"code"`
+		Detail json.RawMessage `json:"detail"`
+	}
+	if json.Unmarshal(body, &parsed) != nil {
+		return ""
+	}
+	if code := validGatewayCode(jsonStringOrEmpty(parsed.Code)); code != "" {
+		return code
+	}
+	var detail struct {
+		Code json.RawMessage `json:"code"`
+	}
+	if len(parsed.Detail) > 0 && parsed.Detail[0] == '{' && json.Unmarshal(parsed.Detail, &detail) == nil {
+		return validGatewayCode(jsonStringOrEmpty(detail.Code))
+	}
+	return ""
+}
+
+// bodyStringField returns the top-level string field key of a JSON object
+// body, or "" when the body is not an object or the field is not a string.
+func bodyStringField(body []byte, key string) string {
+	var parsed map[string]json.RawMessage
+	if len(body) == 0 || json.Unmarshal(body, &parsed) != nil {
+		return ""
+	}
+	return jsonStringOrEmpty(parsed[key])
+}
+
+// jsonStringOrEmpty decodes raw as a JSON string, returning "" for any other
+// value. It wraps jsonString from response_metadata.go.
+func jsonStringOrEmpty(raw json.RawMessage) string {
+	s, _ := jsonString(raw)
+	return s
+}
+
+// retryAfterSeconds parses a Retry-After header given in whole seconds,
+// returning 0 when it is absent or not an integer.
+func retryAfterSeconds(header http.Header) int {
+	if ra := strings.TrimSpace(header.Get("Retry-After")); ra != "" {
+		if secs, err := strconv.Atoi(ra); err == nil {
+			return secs
+		}
+	}
+	return 0
 }
 
 // batchStatusFromBody resolves the batch status for a 409 response. It prefers
