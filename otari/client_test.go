@@ -580,7 +580,7 @@ func TestCompletion(t *testing.T) {
 			"model": "openai:gpt-4o-mini",
 			"choices": [{
 				"index": 0,
-				"message": {"role": "assistant", "content": "Hello from otari!"},
+				"message": {"role": "assistant", "content": "Hello from otari!", "reasoning": "Prepare a greeting."},
 				"finish_reason": "stop"
 			}],
 			"usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
@@ -602,6 +602,7 @@ func TestCompletion(t *testing.T) {
 	require.Equal(t, objectChatCompletion, resp.Object)
 	require.Len(t, resp.Choices, 1)
 	require.Equal(t, "Hello from otari!", resp.Choices[0].Message.ContentString())
+	require.Equal(t, &Reasoning{Content: "Prepare a greeting."}, resp.Choices[0].Message.Reasoning)
 	require.Equal(t, RoleAssistant, resp.Choices[0].Message.Role)
 	require.Equal(t, FinishReasonStop, resp.Choices[0].FinishReason)
 	require.NotNil(t, resp.Usage)
@@ -616,9 +617,11 @@ func TestCompletionStream(t *testing.T) {
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Connection", "keep-alive")
 
-		chunk := `{"id":"chatcmpl-gw","object":"chat.completion.chunk","created":1700000000,"model":"test-model","choices":[{"index":0,"delta":{"role":"assistant","content":"hello"},"finish_reason":null}]}`
+		reasoning := `{"id":"chatcmpl-gw","object":"chat.completion.chunk","created":1700000000,"model":"test-model","choices":[{"index":0,"delta":{"role":"assistant","reasoning":"Prepare a greeting."},"finish_reason":null}]}`
+		chunk := `{"id":"chatcmpl-gw","object":"chat.completion.chunk","created":1700000000,"model":"test-model","choices":[{"index":0,"delta":{"content":"hello"},"finish_reason":null}]}`
 		done := `{"id":"chatcmpl-gw","object":"chat.completion.chunk","created":1700000000,"model":"test-model","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}`
 
+		_, _ = fmt.Fprintf(w, "data: %s\n\n", reasoning)
 		_, _ = fmt.Fprintf(w, "data: %s\n\n", chunk)
 		_, _ = fmt.Fprintf(w, "data: %s\n\n", done)
 		_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
@@ -635,13 +638,18 @@ func TestCompletionStream(t *testing.T) {
 	})
 
 	var content strings.Builder
+	var reasoning strings.Builder
 	chunkCount := 0
 
 	for chunk := range chunks {
 		chunkCount++
 		require.Equal(t, objectChatCompletionChunk, chunk.Object)
 		if len(chunk.Choices) > 0 {
-			content.WriteString(chunk.Choices[0].Delta.Content)
+			delta := chunk.Choices[0].Delta
+			content.WriteString(delta.Content)
+			if delta.Reasoning != nil {
+				reasoning.WriteString(delta.Reasoning.Content)
+			}
 		}
 	}
 
@@ -650,6 +658,28 @@ func TestCompletionStream(t *testing.T) {
 
 	require.Greater(t, chunkCount, 0)
 	require.Equal(t, "hello", content.String())
+	require.Equal(t, "Prepare a greeting.", reasoning.String())
+}
+
+func TestMessageReasoningOptionalShapes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		payload string
+		want    *Reasoning
+	}{
+		{"object", `{"reasoning":{"content":"Prepare a greeting."}}`, &Reasoning{Content: "Prepare a greeting."}},
+		{"null", `{"reasoning":null}`, nil},
+		{"omitted", `{}`, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var msg Message
+			require.NoError(t, json.Unmarshal([]byte(tt.payload), &msg))
+			require.Equal(t, tt.want, msg.Reasoning)
+		})
+	}
 }
 
 func TestCompletionStreamToolCallIndices(t *testing.T) {
