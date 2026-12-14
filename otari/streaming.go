@@ -183,6 +183,10 @@ func startSSE[T any](
 				return ctx.Err()
 			}
 		}); err != nil {
+			// A stream error belongs to this call: carry its request ID.
+			if oe, ok := AsOtariError(err); ok && oe.RequestID == "" {
+				oe.RequestID = validHeaderID(resp.Header.Get(headerRequestID))
+			}
 			errs <- err
 		}
 	}()
