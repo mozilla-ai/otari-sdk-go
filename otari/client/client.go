@@ -156,6 +156,8 @@ type APIClient struct {
 
 	RateLimitsAPI *RateLimitsAPIService
 
+	ReceiptsAPI *ReceiptsAPIService
+
 	RerankAPI *RerankAPIService
 
 	ResponsesAPI *ResponsesAPIService
@@ -271,6 +273,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ProviderKeysAPI = (*ProviderKeysAPIService)(&c.common)
 	c.ProvidersAPI = (*ProvidersAPIService)(&c.common)
 	c.RateLimitsAPI = (*RateLimitsAPIService)(&c.common)
+	c.ReceiptsAPI = (*ReceiptsAPIService)(&c.common)
 	c.RerankAPI = (*RerankAPIService)(&c.common)
 	c.ResponsesAPI = (*ResponsesAPIService)(&c.common)
 	c.RoutingAPI = (*RoutingAPIService)(&c.common)
