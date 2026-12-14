@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.74.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.73.0...v0.74.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* GATEWAY_API_BASE, GATEWAY_API_KEY, GATEWAY_ADMIN_KEY and GATEWAY_PLATFORM_TOKEN are no longer read. Use OTARI_API_BASE, OTARI_API_KEY, OTARI_ADMIN_KEY and OTARI_AI_TOKEN instead.
+
+### Features
+
+* prefix all environment variables with OTARI_ ([#56](https://github.com/mozilla-ai/otari-sdk-go/issues/56)) ([0f1a693](https://github.com/mozilla-ai/otari-sdk-go/commit/0f1a6933f679ee51d74135b9fa001e21c5e6d1a4))
+* regenerate SDK client core from Otari OpenAPI spec ([#59](https://github.com/mozilla-ai/otari-sdk-go/issues/59)) ([844e70c](https://github.com/mozilla-ai/otari-sdk-go/commit/844e70c3da2b65271e245ecf7681ac7a7e3a66b9))
+
+
+### Bug Fixes
+
+* return mid-stream error events from streaming methods ([#46](https://github.com/mozilla-ai/otari-sdk-go/issues/46)) ([3d500e3](https://github.com/mozilla-ai/otari-sdk-go/commit/3d500e304e4537293eb5c4a5056a1b6975c14b40))
+
 ## [0.73.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.5.0...v0.73.0) (2026-12-14)
 
 
