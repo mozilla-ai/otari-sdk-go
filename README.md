@@ -14,19 +14,51 @@
 **Go client for [otari](https://github.com/mozilla-ai/otari), the open-source core that powers [otari.ai](https://otari.ai).**
 Communicate with any LLM provider through otari using a single, typed interface.
 
-[Python SDK](https://github.com/mozilla-ai/otari-sdk-python) | [TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts) | [Documentation](https://mozilla-ai.github.io/otari/) | [Platform (Beta)](https://otari.ai/)
+[Python SDK](https://github.com/mozilla-ai/otari-sdk-python) | [TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts) | [Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust) | [Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/index.md) | [Platform (Beta)](https://otari.ai/)
 
 </div>
 
 > New to otari? The [otari repo](https://github.com/mozilla-ai/otari) explains what it is and why you’d use it.
 
-## Quickstart
+Use the hosted platform or connect to a self-hosted gateway with your own provider keys.
+
+## Requirements and installation
+
+- Go 1.25 or newer
+- An [otari.ai](https://otari.ai/) workspace, or a running [self-hosted gateway](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)
+
+From a new directory:
 
 ```bash
-go get github.com/mozilla-ai/otari-sdk-go/otari
+mkdir otari-hello
+cd otari-hello
+go mod init example.com/otari-hello
+go get github.com/mozilla-ai/otari-sdk-go@latest
 ```
 
-Generate an API token at [otari.ai/organization-settings/api-tokens](https://otari.ai/organization-settings/api-tokens), then add a provider key (e.g. OpenAI) at [otari.ai/organization-settings/provider-keys](https://otari.ai/organization-settings/provider-keys) so the gateway can route requests to that provider. Then use the client:
+The basic quickstart below works with published **v0.74.0**. Features added since that
+release are marked **unreleased, available on main**. Installing `@latest` does not
+install unreleased APIs. To try those separately, use `go get github.com/mozilla-ai/otari-sdk-go@main`.
+
+Published v0.74.0 cannot decode a string `reasoning` field returned by some
+reasoning models. This is [fixed on main](https://github.com/mozilla-ai/otari-sdk-go/pull/61)
+for the next release. If you hit that decode error, use a model without that
+response field or try main in a separate project.
+
+## Quickstart
+
+1. Sign in to [otari.ai](https://otari.ai/dashboard) and open your workspace using the top-left switcher.
+2. Open **API keys**, click **Create API key**, and give it a name. Under **More options**, limit the key to the models your app needs and set an expiration if appropriate. Copy the workspace key immediately; it appears only once.
+3. On **Models**, choose an accessible model, click **Use this model**, and copy its selector.
+4. Keep credentials in the environment. This native Go SDK uses `OTARI_AI_TOKEN` for hosted authentication, even though the gateway's cURL examples use `OTARI_API_KEY`.
+
+```bash
+export OTARI_AI_TOKEN="otk_your_scoped_workspace_key"
+export OTARI_MODEL="selector-copied-from-models"
+```
+
+Save this as `main.go` in the directory created above (also available in
+[examples/quickstart/main.go](examples/quickstart/main.go)):
 
 ```go
 package main
@@ -35,96 +67,115 @@ import (
     "context"
     "fmt"
     "log"
+    "os"
+    "time"
 
     "github.com/mozilla-ai/otari-sdk-go/otari"
 )
 
 func main() {
-    client, err := otari.New(
-        otari.WithAPIKey("tk_your_api_token"),
-        otari.WithPlatformMode(),
-    )
+    model := os.Getenv("OTARI_MODEL")
+    if model == "" {
+        log.Fatal("OTARI_MODEL is required: copy a selector from the Models page")
+    }
+    client, err := otari.New(otari.WithPlatformMode())
     if err != nil {
         log.Fatal(err)
     }
-
-    resp, err := client.Completion(context.Background(), otari.CompletionParams{
-        Model:    "openai:gpt-4o-mini",
-        Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+    ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+    defer cancel()
+    maxTokens := 12
+    resp, err := client.Completion(ctx, otari.CompletionParams{
+        Model: model,
+        Messages: []otari.Message{{Role: otari.RoleUser, Content: "Say hello briefly."}},
+        MaxTokens: &maxTokens,
     })
     if err != nil {
         log.Fatal(err)
     }
-
+    if len(resp.Choices) == 0 {
+        log.Fatal("gateway returned no choices")
+    }
     fmt.Println(resp.Choices[0].Message.ContentString())
 }
 ```
 
-That's it: the client defaults to the hosted gateway at `https://api.otari.ai`, so you don't need to set a base URL. Change the model string to switch between LLM providers through the gateway.
-
-## Installation
-
-### Requirements
-
-- Go 1.25 or newer
-- An [otari.ai](https://otari.ai/) account, or a running self-hosted [otari](https://mozilla-ai.github.io/otari/gateway/overview/) instance
-
-### Install
-
 ```bash
-go get github.com/mozilla-ai/otari-sdk-go/otari
+go mod tidy
+go run .
 ```
 
-### Setting up credentials
-
-For the hosted platform, set the platform-token environment variable:
-
-```bash
-export OTARI_AI_TOKEN="tk_your_api_token"
-```
-
-For a self-hosted gateway, set the base URL and gateway API key:
-
-```bash
-export OTARI_API_BASE="http://localhost:8000"
-export OTARI_API_KEY="your-key-here"
-```
-
-Alternatively, pass credentials directly when creating the client (see [Authentication](#authentication)).
+Open **Traces**, then **Requests**, in the workspace to find the call. Hosted setup,
+model access, balance, and provider keys are covered in the
+[gateway quickstart](https://github.com/mozilla-ai/otari/blob/main/docs/quickstart.md).
 
 ## Authentication
 
-The client supports two authentication modes, matching the Python and TypeScript SDKs.
+### Hosted platform
 
-**Platform mode (recommended)** uses a platform token as standard `Authorization: Bearer` auth. On the hosted platform, generate an API token at [otari.ai/organization-settings/api-tokens](https://otari.ai/organization-settings/api-tokens) and add a provider key (e.g. OpenAI) at [otari.ai/organization-settings/provider-keys](https://otari.ai/organization-settings/provider-keys) so the gateway can route requests to that provider. The base URL defaults to the hosted gateway at `https://api.otari.ai`, so it can be omitted:
+The US origin defaults to `https://api.otari.ai`. For an EU account, set the origin explicitly:
 
-```go
-client, err := otari.New(
-    otari.WithAPIKey("tk_your_api_token"),
-    otari.WithPlatformMode(),
-)
+```bash
+export OTARI_API_BASE="https://eu.api.otari.ai"
 ```
 
-The token can also be supplied via the `OTARI_AI_TOKEN` environment variable, in which case `otari.New(otari.WithPlatformMode())` picks it up automatically.
+`otari.New(otari.WithPlatformMode())` reads `OTARI_AI_TOKEN` and sends
+`Authorization: Bearer <token>`. `OTARI_API_BASE` overrides the origin; omit it for
+the US region. `WithAPIKey(token)` can supply a token programmatically with
+`WithPlatformMode()`, but keep it out of source control.
 
-**Self-hosted mode** sends the API key via the custom `Otari-Key: Bearer …` header and requires a base URL. Run the gateway yourself following the setup in the [otari repo](https://github.com/mozilla-ai/otari), make sure it has provider keys configured, then point the SDK at it:
+### Self-hosted gateway
 
-```go
-client, err := otari.New(
-    otari.WithBaseURL("http://localhost:8000"), // or wherever you host the gateway
-    otari.WithOtariKey("your-gateway-api-key"),
-)
+Follow the [self-hosted quickstart](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)
+to configure a provider and issue an application key. Use the gateway origin and app key:
+
+```bash
+unset OTARI_AI_TOKEN
+export OTARI_API_BASE="http://localhost:8000"
+export OTARI_API_KEY="your-application-key"
 ```
 
-The base URL is the gateway origin. The SDK appends the `/api/v1` API root itself, so do not include it in the base URL. The base URL and key can also come from the `OTARI_API_BASE` and `OTARI_API_KEY` environment variables. When no explicit credentials are provided, `otari.New()` resolves the mode from the environment: a platform token (`OTARI_AI_TOKEN`) selects platform mode against the hosted gateway, otherwise `OTARI_API_BASE` + `OTARI_API_KEY` select self-hosted mode.
+Create this client in place of the quickstart constructor:
+
+```go
+client, err := otari.New()
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+`OTARI_API_KEY` selects self-hosted auth and sends `Otari-Key: Bearer <key>`.
+You can also use `WithBaseURL(origin)` and `WithOtariKey(key)` explicitly.
+Without explicit options, `OTARI_AI_TOKEN` selects hosted mode only when there is
+no self-hosted key; avoid setting both credentials. Explicit `WithPlatformMode()`
+always selects hosted auth.
+
+For both modes, **pass the origin, without `/api/v1`**, to `OTARI_API_BASE` or
+`WithBaseURL`. The native SDK appends that API root itself.
 
 ## Usage
+
+The snippets below replace the request portion of `main.go`. Keep its imports,
+client setup, `model`, and bounded `ctx`; add `errors` for error examples. Each
+snippet is independent. Choose a model that supports the endpoint: listing a
+model does not guarantee every capability or hosted policy allows it.
+
+| Methods | Availability |
+|---|---|
+| `Completion`, `CompletionStream`, `ListModels` | Hosted and self-hosted, subject to model access |
+| `Response`, `ResponseStream`, `Message`, `MessageStream`, `CountTokens` | Requires a compatible provider/model and gateway configuration |
+| `Embedding`, `Moderation`, `Rerank`, batch methods | Requires endpoint support from the provider and deployment |
+| `ControlPlane` | Management APIs require the corresponding key scopes and deployment support |
+
+See [models](https://github.com/mozilla-ai/otari/blob/main/docs/models.md) and
+[model providers](https://github.com/mozilla-ai/otari/blob/main/docs/model-providers.md).
+
 
 ### Chat completions
 
 ```go
 resp, err := client.Completion(ctx, otari.CompletionParams{
-    Model:    "openai:gpt-4o-mini",
+    Model:    model,
     Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
 })
 if err != nil {
@@ -135,11 +186,19 @@ fmt.Println(resp.Choices[0].Message.ContentString())
 
 ### Streaming
 
-Streaming methods return a channel of typed chunks and a buffered error channel. Drain the chunk channel, then check the error channel once it closes.
+Streaming methods return an event channel and a buffered error channel. Use a
+cancellable context, cancel before leaving early, and drain both channels. The
+following pattern cancels after the first chunk; remove `cancelStream()` inside
+the loop to consume the full answer. A whole-stream context deadline bounds cleanup.
+
+On main (**unreleased, available on main**), truncation and caller cancellation
+are reported on the error channel; v0.74.0 has weaker terminal-event detection.
 
 ```go
-chunks, errs := client.CompletionStream(ctx, otari.CompletionParams{
-    Model:    "openai:gpt-4o-mini",
+streamCtx, cancelStream := context.WithCancel(ctx)
+defer cancelStream()
+chunks, errs := client.CompletionStream(streamCtx, otari.CompletionParams{
+    Model:    model,
     Messages: []otari.Message{{Role: otari.RoleUser, Content: "Tell me a story."}},
 })
 
@@ -147,10 +206,10 @@ for chunk := range chunks {
     if len(chunk.Choices) > 0 {
         fmt.Print(chunk.Choices[0].Delta.Content)
     }
+    cancelStream() // Stop early, then keep draining until both channels close.
 }
-
-if err := <-errs; err != nil {
-    log.Fatal(err)
+for streamErr := range errs {
+    log.Printf("stream ended: %v", streamErr)
 }
 ```
 
@@ -160,7 +219,7 @@ The OpenAI-style Responses API is exposed via `Response` (and `ResponseStream`).
 
 ```go
 resp, err := client.Response(ctx, otari.ResponseParams{
-    Model: "openai:gpt-4o-mini",
+    Model: model,
     Input: "Write a haiku about Go.",
 })
 if err != nil {
@@ -173,7 +232,7 @@ Streaming delivers each event as a raw decoded JSON map:
 
 ```go
 events, errs := client.ResponseStream(ctx, otari.ResponseParams{
-    Model: "openai:gpt-4o-mini",
+    Model: model,
     Input: "Write a haiku about Go.",
 })
 
@@ -192,7 +251,7 @@ The Anthropic-shaped Messages API is exposed via `Message` (and `MessageStream`)
 
 ```go
 resp, err := client.Message(ctx, otari.MessageParams{
-    Model:     "anthropic:claude-3-5-sonnet",
+    Model:     model,
     MaxTokens: 1024,
     Messages: []map[string]any{
         {"role": "user", "content": "Hello!"},
@@ -208,7 +267,7 @@ Streaming delivers each event as a raw decoded JSON map:
 
 ```go
 events, errs := client.MessageStream(ctx, otari.MessageParams{
-    Model:     "anthropic:claude-3-5-sonnet",
+    Model:     model,
     MaxTokens: 1024,
     Messages: []map[string]any{
         {"role": "user", "content": "Tell me a story."},
@@ -225,6 +284,8 @@ if err := <-errs; err != nil {
 ```
 
 ### Response metadata
+
+**unreleased, available on main** (added after v0.74.0).
 
 Use `CompletionWithMetadata`, `MessageWithMetadata`, or `ResponseWithMetadata`
 to read per-call gateway metadata alongside the usual payload. The metadata
@@ -261,7 +322,7 @@ error, or when `Cost` is nil, look the call up by its request ID with
 
 ```go
 resp, metadata, err := client.CompletionWithMetadata(ctx, otari.CompletionParams{
-    Model:    "openai:gpt-4o-mini",
+    Model:    model,
     Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
 })
 if err != nil {
@@ -284,7 +345,7 @@ stream's cost arrives only on its terminal usage event (see
 
 ```go
 chunks, errs, metadata := client.CompletionStreamWithMetadata(ctx, otari.CompletionParams{
-    Model:    "openai:gpt-4o-mini",
+    Model:    model,
     Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
 })
 if response, ok := <-metadata; ok {
@@ -301,6 +362,8 @@ if err := <-errs; err != nil {
 ```
 
 #### Cost on streams
+
+**unreleased, available on main** (added after v0.74.0).
 
 The gateway reports a stream's inline cost on its terminal usage event, and
 the SDK exposes it there as the same `*otari.Cost` type:
@@ -323,7 +386,7 @@ chunk's JSON encoding.
 
 ```go
 chunks, errs := client.CompletionStream(ctx, otari.CompletionParams{
-    Model:         "openai:gpt-4o-mini",
+    Model:         model,
     Messages:      []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
     StreamOptions: &otari.StreamOptions{IncludeUsage: true},
 })
@@ -340,11 +403,18 @@ if cost != nil {
     fmt.Println("cost (USD):", cost.CostUSD, "from", cost.PricingSource)
 }
 
-events, errs := client.MessageStream(ctx, otari.MessageParams{ /* ... */ })
+events, errs := client.MessageStream(ctx, otari.MessageParams{
+    Model: model,
+    MaxTokens: 128,
+    Messages: []map[string]any{{"role": "user", "content": "Hello!"}},
+})
 for event := range events {
     if cost := otari.EventCost(event); cost != nil {
         fmt.Println("cost (USD):", cost.CostUSD)
     }
+}
+for streamErr := range errs {
+    log.Print(streamErr)
 }
 ```
 
@@ -352,7 +422,7 @@ for event := range events {
 
 ```go
 result, err := client.Embedding(ctx, otari.EmbeddingParams{
-    Model: "openai:text-embedding-3-small",
+    Model: model,
     Input: "Hello world",
 })
 if err != nil {
@@ -377,7 +447,7 @@ for _, m := range models.Data {
 
 ```go
 result, err := client.Moderation(ctx, otari.ModerationParams{
-    Model: "openai:omni-moderation-latest",
+    Model: model,
     Input: "some content to check",
 })
 if err != nil {
@@ -390,7 +460,7 @@ fmt.Printf("Flagged: %v\n", result.Results[0].Flagged)
 
 ```go
 result, err := client.Rerank(ctx, otari.RerankParams{
-    Model:     "cohere:rerank-v3.5",
+    Model:     model,
     Query:     "What is machine learning?",
     Documents: []string{"ML is a subset of AI", "The weather is nice"},
 })
@@ -404,12 +474,12 @@ for _, r := range result.Results {
 
 ### Batch operations
 
-Create a batch, poll it with `RetrieveBatch`, cancel it with `CancelBatch`, enumerate jobs with `ListBatches`, and fetch results with `RetrieveBatchResults`. Each lookup takes the batch ID and the upstream provider.
+Create a batch, poll it with `RetrieveBatch`, cancel it with `CancelBatch`, enumerate jobs with `ListBatches`, and fetch results with `RetrieveBatchResults`. Item lookups take the batch ID and upstream provider. The example assumes the batch has completed before retrieving results; real jobs may return `ErrBatchNotComplete` until then.
 
 ```go
 // Create a batch.
 batch, err := client.CreateBatch(ctx, otari.CreateBatchParams{
-    Model: "openai:gpt-4o-mini",
+    Model: model,
     Requests: []otari.BatchRequestItem{
         {CustomID: "req-1", Body: map[string]any{"messages": []any{
             map[string]any{"role": "user", "content": "Hello"},
@@ -438,6 +508,8 @@ fmt.Printf("%d results\n", len(results.Results))
 
 ### Timeouts and cancellation
 
+**unreleased, available on main** (added after v0.74.0).
+
 Every method takes a `context.Context`. It is your own control over a call
 and is never overridden: cancel it to stop a call (or a stream), or give it a
 deadline to bound the whole call, stream body included. On top of it, the SDK
@@ -455,9 +527,8 @@ client-level value. `Total` never bounds a stream body, so a stream may run as
 long as the model keeps sending. To cap a whole stream, put a deadline on its context.
 
 ```go
-client, err := otari.New(
-    otari.WithOtariKey("your-gateway-api-key"),
-    otari.WithBaseURL("http://localhost:8000"),
+timedClient, err := otari.New(
+    otari.WithPlatformMode(),
     otari.WithTimeouts(otari.Timeouts{
         Connect:       5 * time.Second,
         Total:         60 * time.Second,
@@ -465,11 +536,18 @@ client, err := otari.New(
         StreamIdle:    60 * time.Second,
     }),
 )
+if err != nil {
+    log.Fatal(err)
+}
 
 // Per call: set fields override the client's, unset fields inherit,
 // otari.NoTimeout turns a knob off for this call.
-ctx := otari.ContextWithTimeouts(ctx, otari.Timeouts{Total: 5 * time.Second})
-models, err := client.ListModels(ctx)
+ctx = otari.ContextWithTimeouts(ctx, otari.Timeouts{Total: 5 * time.Second})
+models, err := timedClient.ListModels(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(models.Data))
 ```
 
 Layering, from lowest to highest: the SDK defaults, the client options
@@ -537,6 +615,8 @@ With the SDK-built client, stream bodies are no longer capped by `WithTimeout`
 
 ### Retrying safely (Idempotency-Key)
 
+**unreleased, available on main** (added after v0.74.0).
+
 The SDK never retries a request by itself, and it never makes up an
 idempotency key. If a buffered call's outcome is unknown (a transport error,
 or a `*RequestTimeoutError`), the gateway may still have run and billed it.
@@ -544,8 +624,12 @@ To retry without running it twice, opt in to an `Idempotency-Key` before the
 first attempt and resend the **identical** request with the **same key**:
 
 ```go
-key := uuid.NewString() // github.com/google/uuid; any 1 to 255 printable ASCII characters, one per logical request
-ctx := otari.ContextWithIdempotencyKey(ctx, key)
+key := "order-123-attempt-1" // Persist a unique key per logical request; this is only an example.
+ctx = otari.ContextWithIdempotencyKey(ctx, key)
+params := otari.CompletionParams{
+    Model: model,
+    Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+}
 
 resp, metadata, err := client.CompletionWithMetadata(ctx, params)
 // On a transport error or *RequestTimeoutError, call again with the same ctx
@@ -554,6 +638,10 @@ if err == nil && metadata.IdempotentReplayed {
     // The gateway returned the stored response of an earlier attempt: no new
     // provider call and no new charge. RequestID and Cost are the original's.
 }
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(resp.Choices[0].Message.ContentString())
 ```
 
 **Where the key applies.** Only the buffered `Completion`, `Message` and
@@ -608,14 +696,21 @@ Only successful responses are stored: if the first attempt failed, the next
 attempt with the same key runs fresh. MCP's `client_execution_id` is not an
 idempotency key.
 
-### Error handling
+## Errors
 
-All errors are typed. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
+**unreleased, available on main**: code-first classifications, `ErrBudgetExceeded`,
+`ErrPermissionDenied`, `ErrProviderSetup`, `GatewayCode`, `RequestID`, and
+`AsOtariError` below were added after v0.74.0. Published v0.74.0 supports
+status-based `errors.Is`/`errors.As` checks such as `ErrRateLimit` and
+`*RateLimitError`.
+
+Gateway HTTP errors are typed. Transport and caller-context errors retain their own identities. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
 
 ```go
-import "errors"
-
-resp, err := client.Completion(ctx, params)
+_, err = client.Completion(ctx, otari.CompletionParams{
+    Model: model,
+    Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+})
 if err != nil {
     switch {
     case errors.Is(err, otari.ErrBudgetExceeded):
@@ -636,7 +731,7 @@ if err != nil {
 }
 ```
 
-Errors are classified by the gateway's stable error code first (the
+**unreleased, available on main** (added after v0.74.0): errors are classified by the gateway's stable error code first (the
 `Otari-Error-Code` header, or `code` in the body), then by HTTP status. Every
 error mapped from an HTTP response carries `StatusCode`, `GatewayCode` (empty
 when the response had no code; unknown future codes are kept) and `RequestID`
@@ -676,7 +771,9 @@ Responses with no code, or a code not listed above, fall back to the status:
 | 504 | `*TimeoutError` | `ErrTimeout` | Gateway timed out waiting for provider (a client-side timeout is `*RequestTimeoutError` instead; see [Timeouts and cancellation](#timeouts-and-cancellation)) |
 | 3xx | (wrapped transport error) | `ErrRedirect` | Gateway answered with a redirect. The SDK never follows one, because the request carries credentials; set the base URL to the address the gateway answers on |
 
-## Project Structure
+## Reference and contributing
+
+### Project structure
 
 ```
 otari-sdk-go/
@@ -704,7 +801,7 @@ otari-sdk-go/
 └── README.md
 ```
 
-## Development
+### Development
 
 ```bash
 # Run tests
@@ -720,7 +817,7 @@ go build ./...
 go vet ./...
 ```
 
-### Conformance tests
+#### Conformance tests
 
 `go test ./...` also runs the shared SDK conformance suite (tier 1, mocked
 replay) in `otari/conformance_test.go`. It drives the public API against
@@ -731,19 +828,20 @@ are expected to fail are listed in `otari/xfail.json`; one that starts passing
 fails the run. Never edit files under `conformance/pack/`: an integrity test
 checks every byte against `MANIFEST.json` and `SOURCE`.
 
-## Documentation
+### Documentation
 
-- **[Full Documentation](https://mozilla-ai.github.io/otari/)** - Complete guides and API reference
-- **[Supported Providers](https://mozilla-ai.github.io/otari/providers/)** - List of all supported LLM providers
-- **[Gateway Documentation](https://mozilla-ai.github.io/otari/gateway/overview/)** - Gateway setup and deployment
-- **[Python SDK](https://github.com/mozilla-ai/otari-sdk-python)** - The Python SDK
-- **[TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts)** - The TypeScript SDK for Node.js applications
-- **[otari Platform (Beta)](https://otari.ai/)** - Hosted control plane for key management, usage tracking, and cost visibility
+- **[Full Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/index.md)**: Complete guides and API reference
+- **[Supported Providers](https://github.com/mozilla-ai/otari/blob/main/docs/model-providers.md)**: List of all supported LLM providers
+- **[Gateway Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)**: Gateway setup and deployment
+- **[Python SDK](https://github.com/mozilla-ai/otari-sdk-python)**: The Python SDK
+- **[TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts)**: The TypeScript SDK for Node.js applications
+- **[Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust)**: The Rust SDK
+- **[otari Platform (Beta)](https://otari.ai/)**: Hosted control plane for key management, usage tracking, and cost visibility
 
-## Contributing
+### Contributing
 
 We welcome contributions from developers of all skill levels! Please see the [Contributing Guide](https://github.com/mozilla-ai/otari/blob/main/CONTRIBUTING.md) or open an issue to discuss changes.
 
-## License
+### License
 
-This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0; see the [LICENSE](LICENSE) file for details.
