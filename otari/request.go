@@ -27,7 +27,7 @@ func (c *Client) doJSON(
 	out any,
 	batchID string,
 ) error {
-	_, err := c.doJSONWithMetadata(ctx, method, path, in, out, batchID)
+	_, err := c.doJSONWithMetadata(ctx, method, path, in, out, batchID, false)
 	return err
 }
 
@@ -37,6 +37,7 @@ func (c *Client) doJSONWithMetadata(
 	in any,
 	out any,
 	batchID string,
+	withInlineCost bool,
 ) (ResponseMetadata, error) {
 	resp, err := c.doRaw(ctx, method, path, in, false)
 	if err != nil {
@@ -58,18 +59,11 @@ func (c *Client) doJSONWithMetadata(
 			return metadata, newProviderError(providerName, fmt.Errorf("decode response: %w", err))
 		}
 	}
+	if withInlineCost {
+		// Read cost from the raw body: the typed Usage struct does not carry it.
+		metadata.Cost = bodyInlineCost(body)
+	}
 	return metadata, nil
-}
-
-// ResponseMetadata contains Otari metadata from an inference HTTP response.
-type ResponseMetadata struct {
-	// RequestID is the Otari-Request-ID response header. It is empty when the
-	// header is absent or the request did not receive an HTTP response.
-	RequestID string
-}
-
-func responseMetadata(headers http.Header) ResponseMetadata {
-	return ResponseMetadata{RequestID: headers.Get("Otari-Request-ID")}
 }
 
 // doRaw opens an HTTP response through the generated client's configuration.

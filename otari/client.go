@@ -250,7 +250,7 @@ func (c *Client) CompletionWithMetadata(
 
 	body := completionBody(params, false)
 	var out ChatCompletion
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/chat/completions", body, &out, "")
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/chat/completions", body, &out, "", true)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -358,7 +358,7 @@ func (c *Client) MessageWithMetadata(
 		return nil, ResponseMetadata{}, err
 	}
 	var out map[string]any
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/messages", messageBody(params, false), &out, "")
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/messages", messageBody(params, false), &out, "", true)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -451,7 +451,7 @@ func (c *Client) ResponseWithMetadata(
 		return nil, ResponseMetadata{}, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 	}
 	var out map[string]any
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/responses", responseBody(params, false), &out, "")
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/responses", responseBody(params, false), &out, "", true)
 	if err != nil {
 		return nil, metadata, err
 	}

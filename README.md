@@ -227,10 +227,36 @@ if err := <-errs; err != nil {
 ### Response metadata
 
 Use `CompletionWithMetadata`, `MessageWithMetadata`, or `ResponseWithMetadata`
-to read the gateway's `Otari-Request-ID` alongside the usual payload. Use this
-ID to correlate a call with gateway logs or look up its usage. `RequestID` is
-empty when the gateway or proxy omits the header. Check the returned error as
-usual, including when a gateway error response carries a request ID.
+to read per-call gateway metadata alongside the usual payload. The metadata
+describes only the call that returned it; the client keeps no "last response"
+state, so parallel calls each get their own values. The plain methods
+(`Completion`, `Message`, `Response`) are unchanged.
+
+| Field | Source | Absent value |
+|---|---|---|
+| `RequestID` | `Otari-Request-ID` header | `""` |
+| `Provider` | `Otari-Provider` header: the provider instance name (for example `azure-eu`), not necessarily the provider type | `""` |
+| `Model` | `Otari-Model` header: the model sent to the provider. The gateway omits it for non-ASCII model names, and the SDK never infers it from the body | `""` |
+| `AttemptCount` | `Otari-Attempt-Count` header | `nil` |
+| `Fallback` | `Otari-Fallback` header (`true`/`false` only) | `nil` |
+| `DeploymentPaid` | `Otari-Deployment-Paid` header (`true`/`false` only) | `nil` |
+| `DurationMs` | `Otari-Response-Duration-Ms` header, in milliseconds | `nil` |
+| `Cost` | `usage.cost_usd`, `usage.pricing_source`, and `usage.tool_cost_usd` in the response body | `nil` |
+
+A field is absent when the gateway did not send it or sent a value the SDK
+could not parse; parsing never fails the call. **Absent is not zero**: check
+for `""` or `nil` before using a value. The served-by fields are sent only on
+successful Chat, Messages, and Responses calls, so after an HTTP error only
+`RequestID` can be set. Check the returned error as usual, including when a
+gateway error response carries a request ID.
+
+`Cost` keeps the gateway's exact decimal strings (for example `"0.012400"`);
+the SDK does no float conversion. `"0.000000"` is a reported zero cost.
+`Cost == nil` means **not reported inline, which is not the same as unpriced**:
+the gateway leaves it out for unpriced models, estimates, responses without
+provider usage, and older gateways alike. To recover the settled cost after an
+error, or when `Cost` is nil, look the call up by its request ID with
+`GET /api/v1/usage/requests/{request_id}` (requires the `usage:read` scope).
 
 ```go
 resp, metadata, err := client.CompletionWithMetadata(ctx, otari.CompletionParams{
@@ -240,14 +266,22 @@ resp, metadata, err := client.CompletionWithMetadata(ctx, otari.CompletionParams
 if err != nil {
     log.Fatalf("request %q failed: %v", metadata.RequestID, err)
 }
-fmt.Println(metadata.RequestID, resp.Choices[0].Message.ContentString())
+fmt.Println(metadata.RequestID, metadata.Provider, resp.Choices[0].Message.ContentString())
+if metadata.Cost != nil {
+    fmt.Println("cost (USD):", metadata.Cost.CostUSD, "from", metadata.Cost.PricingSource)
+}
 ```
 
 The corresponding `*StreamWithMetadata` methods add a buffered metadata channel
 to the event and error channels. The SDK publishes one metadata value when the
-HTTP response opens, before the first event. The channel closes without a value
-if the call never receives a response. You can read it before ranging over the
-events or skip reading it altogether.
+HTTP response opens, before the first event, with every header field above. The
+channel closes without a value if the call never receives a response. You can
+read it before ranging over the events or skip reading it altogether. Because
+the value is sent when the stream opens, its `Cost` is always `nil`; a
+stream's cost arrives only on its terminal usage event. `MessageStream` and
+`ResponseStream` deliver raw event maps, so the `usage` of the `message_delta`
+or `response.completed` event is readable there; otherwise use the request ID
+lookup above.
 
 ```go
 chunks, errs, metadata := client.CompletionStreamWithMetadata(ctx, otari.CompletionParams{
@@ -255,7 +289,7 @@ chunks, errs, metadata := client.CompletionStreamWithMetadata(ctx, otari.Complet
     Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
 })
 if response, ok := <-metadata; ok {
-    fmt.Println(response.RequestID)
+    fmt.Println(response.RequestID, response.Provider)
 }
 for chunk := range chunks {
     if len(chunk.Choices) > 0 {
