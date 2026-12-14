@@ -12483,6 +12483,220 @@ paths:
       summary: Restore Org Provider Key
       tags:
       - provider-keys
+  /api/v1/organizations/me/receipts:
+    get:
+      description: |-
+        What each Git branch cost, dearest first, within what the caller's membership lets them see.
+
+        A branch's cost is the usage of every agent session that reported working
+        on it, from that report until the session's next one. What a session used
+        before its first report counts toward its first branch. Usage outside a
+        session, usage imported from elsewhere, and sessions that reported nothing
+        are in no receipt, so the receipts need not add up to the spend. With no
+        dates, the last 30 days. `has_more` says a further page follows this one.
+      operationId: receipts-list_receipts
+      parameters:
+      - description: Return logs with timestamp >= start_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: start_date
+        required: false
+        schema:
+          description: Return logs with timestamp >= start_date (ISO 8601 or Unix
+            epoch seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: end_date
+        required: false
+        schema:
+          description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+            seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+          Several values match any of them. At most 50 per call.
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+            Several values match any of them. At most 50 per call.
+          items:
+            type: string
+          maxItems: 50
+          nullable: true
+          type: array
+        style: form
+      - description: Only usage recorded in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: "Only stored entries in this workspace. Config-file entries\
+            \ are always included, being deployment-wide. Omit to list the stored\
+            \ entries of every workspace in your organization."
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          title: Skip
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 200
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptList"
+          description: Successful Response
+        "404":
+          description: "The caller cannot read `workspace_id`, or it does not exist."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Receipts
+      tags:
+      - receipts
+  /api/v1/organizations/me/receipts/detail:
+    get:
+      description: |-
+        One branch's cost by model and by agent session, within what the caller's membership lets them see.
+
+        A query parameter names the branch rather than a path segment, because a
+        branch name holds slashes. A branch with no usage row in scope answers 404,
+        whether or not it exists elsewhere; a branch whose usage cost nothing is
+        still answered.
+      operationId: receipts-read_receipt
+      parameters:
+      - explode: true
+        in: query
+        name: repo
+        required: true
+        schema:
+          maxLength: 200
+          minLength: 1
+          title: Repo
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: branch
+        required: true
+        schema:
+          maxLength: 255
+          minLength: 1
+          title: Branch
+          type: string
+        style: form
+      - description: Return logs with timestamp >= start_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: start_date
+        required: false
+        schema:
+          description: Return logs with timestamp >= start_date (ISO 8601 or Unix
+            epoch seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: end_date
+        required: false
+        schema:
+          description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+            seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+          Several values match any of them. At most 50 per call.
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+            Several values match any of them. At most 50 per call.
+          items:
+            type: string
+          maxItems: 50
+          nullable: true
+          type: array
+        style: form
+      - description: Only usage recorded in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only usage recorded in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptDetail"
+          description: Successful Response
+        "404":
+          description: "No usage row in scope belongs to this branch, or the caller\
+            \ cannot read `workspace_id`."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Read Receipt
+      tags:
+      - receipts
   /api/v1/organizations/me/routing-policies:
     get:
       description: |-
@@ -13095,9 +13309,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only usage recorded in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -47455,6 +47667,242 @@ components:
     RatesDocument-Output:
       additionalProperties: true
       type: object
+    Receipt:
+      description: What one branch of one repository cost in the window.
+      example:
+        first_activity: first_activity
+        sessions: 1
+        cost: 0.8008281904610115
+        last_activity: last_activity
+        repo: repo
+        tokens: 5
+        requests: 6
+        branch: branch
+      properties:
+        branch:
+          title: Branch
+          type: string
+        cost:
+          title: Cost
+          type: number
+        first_activity:
+          title: First Activity
+          type: string
+        last_activity:
+          title: Last Activity
+          type: string
+        repo:
+          title: Repo
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        sessions:
+          description: How many agent sessions spent on this branch.
+          title: Sessions
+          type: integer
+        tokens:
+          description: "Billed tokens: input including both cache buckets, plus output."
+          title: Tokens
+          type: integer
+      required:
+      - branch
+      - cost
+      - first_activity
+      - last_activity
+      - repo
+      - requests
+      - sessions
+      - tokens
+      title: Receipt
+    ReceiptDetail:
+      description: "One branch's cost in the window, by model and by session."
+      example:
+        sessions:
+        - first_activity: first_activity
+          trace_id: trace_id
+          cost: 2.3021358869347655
+          last_activity: last_activity
+          user_id: user_id
+          tokens: 9
+          requests: 7
+          user_alias: user_alias
+        - first_activity: first_activity
+          trace_id: trace_id
+          cost: 2.3021358869347655
+          last_activity: last_activity
+          user_id: user_id
+          tokens: 9
+          requests: 7
+          user_alias: user_alias
+        cost: 5.962133916683182
+        by_model:
+        - cost: 0.8008281904610115
+          model: model
+          tokens: 1
+          requests: 6
+        - cost: 0.8008281904610115
+          model: model
+          tokens: 1
+          requests: 6
+        repo: repo
+        tokens: 3
+        requests: 5
+        branch: branch
+      properties:
+        branch:
+          title: Branch
+          type: string
+        by_model:
+          description: "Dearest first, at most 100. Past that, the models listed add\
+            \ up to less than `cost`."
+          items:
+            $ref: "#/components/schemas/ReceiptModel"
+          title: By Model
+          type: array
+        cost:
+          title: Cost
+          type: number
+        repo:
+          title: Repo
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        sessions:
+          description: "Newest first, at most 200."
+          items:
+            $ref: "#/components/schemas/ReceiptSession"
+          title: Sessions
+          type: array
+        tokens:
+          title: Tokens
+          type: integer
+      required:
+      - branch
+      - by_model
+      - cost
+      - repo
+      - requests
+      - sessions
+      - tokens
+      title: ReceiptDetail
+    ReceiptList:
+      description: "The window's branches, dearest first."
+      example:
+        start: start
+        end: end
+        has_more: true
+        items:
+        - first_activity: first_activity
+          sessions: 1
+          cost: 0.8008281904610115
+          last_activity: last_activity
+          repo: repo
+          tokens: 5
+          requests: 6
+          branch: branch
+        - first_activity: first_activity
+          sessions: 1
+          cost: 0.8008281904610115
+          last_activity: last_activity
+          repo: repo
+          tokens: 5
+          requests: 6
+          branch: branch
+      properties:
+        end:
+          title: End
+          type: string
+        has_more:
+          description: Whether the window holds branches past this page.
+          title: Has More
+          type: boolean
+        items:
+          items:
+            $ref: "#/components/schemas/Receipt"
+          title: Items
+          type: array
+        start:
+          title: Start
+          type: string
+      required:
+      - end
+      - has_more
+      - items
+      - start
+      title: ReceiptList
+    ReceiptModel:
+      example:
+        cost: 0.8008281904610115
+        model: model
+        tokens: 1
+        requests: 6
+      properties:
+        cost:
+          title: Cost
+          type: number
+        model:
+          title: Model
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        tokens:
+          title: Tokens
+          type: integer
+      required:
+      - cost
+      - model
+      - requests
+      - tokens
+      title: ReceiptModel
+    ReceiptSession:
+      description: One agent session's share of a branch's cost.
+      example:
+        first_activity: first_activity
+        trace_id: trace_id
+        cost: 2.3021358869347655
+        last_activity: last_activity
+        user_id: user_id
+        tokens: 9
+        requests: 7
+        user_alias: user_alias
+      properties:
+        cost:
+          title: Cost
+          type: number
+        first_activity:
+          title: First Activity
+          type: string
+        last_activity:
+          title: Last Activity
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        tokens:
+          title: Tokens
+          type: integer
+        trace_id:
+          description: "The session's trace id, as the traces API names it."
+          title: Trace Id
+          type: string
+        user_alias:
+          nullable: true
+          type: string
+        user_id:
+          nullable: true
+          type: string
+      required:
+      - cost
+      - first_activity
+      - last_activity
+      - requests
+      - tokens
+      - trace_id
+      - user_id
+      title: ReceiptSession
     RecommendationRefusal:
       description: The body of a recommendation request the gateway refuses.
       example:

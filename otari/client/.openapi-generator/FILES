@@ -946,6 +946,11 @@ docs/RateMultiplier.md
 docs/RateOverrideInput.md
 docs/RateOverrideOutput.md
 docs/RatesDocumentInput.md
+docs/Receipt.md
+docs/ReceiptDetail.md
+docs/ReceiptList.md
+docs/ReceiptModel.md
+docs/ReceiptSession.md
 docs/ReceiptsAPI.md
 docs/RecommendationRefusal.md
 docs/ReencryptSearchToolsResponse.md
@@ -1982,6 +1987,11 @@ model_rate_multiplier.go
 model_rate_override_input.go
 model_rate_override_output.go
 model_rates_document_input.go
+model_receipt.go
+model_receipt_detail.go
+model_receipt_list.go
+model_receipt_model.go
+model_receipt_session.go
 model_recommendation_refusal.go
 model_reencrypt_search_tools_response.go
 model_register_passkey_request.go
