@@ -267,6 +267,15 @@ type Reasoning struct {
 	Content string `json:"content,omitempty"`
 }
 
+// UnmarshalJSON accepts gateway reasoning text and the SDK's object form.
+func (r *Reasoning) UnmarshalJSON(data []byte) error {
+	if len(data) > 0 && data[0] == '"' {
+		return json.Unmarshal(data, &r.Content)
+	}
+	type reasoningObject Reasoning
+	return json.Unmarshal(data, (*reasoningObject)(r))
+}
+
 // RerankMeta contains provider-specific billing metadata.
 type RerankMeta struct {
 	BilledUnits map[string]float64 `json:"billed_units,omitempty"`
