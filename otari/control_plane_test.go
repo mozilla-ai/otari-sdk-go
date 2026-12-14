@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/mozilla-ai/otari-sdk-go/otari/client"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -22,6 +23,7 @@ func recordingGateway(t *testing.T, body string) (*httptest.Server, func() (meth
 		gotMethod, gotPath, gotA string
 	)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, []string{userAgent}, r.Header.Values("User-Agent"))
 		mu.Lock()
 		gotMethod, gotPath, gotA = r.Method, r.URL.Path, r.Header.Get(authorizationHeader)
 		mu.Unlock()

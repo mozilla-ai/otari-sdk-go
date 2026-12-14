@@ -121,6 +121,7 @@ func TestSpeechReturnsBytesAndSendsAuth(t *testing.T) {
 	require.Equal(t, "alloy", gotBody["voice"])
 	require.Equal(t, "mp3", gotBody["response_format"])
 	require.Equal(t, bearerPrefix+"tk_platform", gotHeader.Get(authorizationHeader))
+	require.Equal(t, []string{userAgent}, gotHeader.Values("User-Agent"))
 }
 
 func TestSpeechMapsErrors(t *testing.T) {

@@ -31,11 +31,13 @@ func TestMessageTypedDecodeAndHeaders(t *testing.T) {
 		gotPath  string
 		gotBody  map[string]any
 		gotOtari string
+		gotAgent []string
 	)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		gotPath = r.URL.Path
 		gotOtari = r.Header.Get(apiKeyHeaderName)
+		gotAgent = r.Header.Values("User-Agent")
 		raw, _ := io.ReadAll(r.Body)
 		_ = jsonUnmarshal(raw, &gotBody)
 		mu.Unlock()
@@ -66,6 +68,7 @@ func TestMessageTypedDecodeAndHeaders(t *testing.T) {
 	require.EqualValues(t, 64, gotBody["max_tokens"])
 	require.Equal(t, "anthropic:claude-3-5-sonnet", gotBody["model"])
 	require.Equal(t, bearerPrefix+"vk", gotOtari)
+	require.Equal(t, []string{userAgent}, gotAgent)
 }
 
 func TestMessageRequiresMaxTokens(t *testing.T) {
@@ -238,11 +241,13 @@ func TestChatStreamingTypedChunksAndDone(t *testing.T) {
 		mu      sync.Mutex
 		gotAcc  string
 		gotAuth string
+		gotUA   []string
 	)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		gotAcc = r.Header.Get("Accept")
 		gotAuth = r.Header.Get(authorizationHeader)
+		gotUA = r.Header.Values("User-Agent")
 		mu.Unlock()
 		w.Header().Set("Content-Type", "text/event-stream")
 		// Two typed chunks, an SSE comment, an unrelated event line, then [DONE].
@@ -279,6 +284,7 @@ func TestChatStreamingTypedChunksAndDone(t *testing.T) {
 	defer mu.Unlock()
 	require.Equal(t, "text/event-stream", gotAcc)
 	require.Equal(t, bearerPrefix+"tk", gotAuth)
+	require.Equal(t, []string{userAgent}, gotUA)
 }
 
 func TestChatStreamingErrorMapsToTypedError(t *testing.T) {
