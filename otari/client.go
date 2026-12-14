@@ -231,6 +231,9 @@ func (c *Client) Capabilities() Capabilities {
 
 // Completion performs a non-streaming chat completion request via
 // POST /api/v1/chat/completions. Gateway errors are mapped to typed errors.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) Completion(
 	ctx context.Context,
 	params CompletionParams,
@@ -240,17 +243,24 @@ func (c *Client) Completion(
 }
 
 // CompletionWithMetadata returns the chat completion and gateway response metadata.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) CompletionWithMetadata(
 	ctx context.Context,
 	params CompletionParams,
 ) (*ChatCompletion, ResponseMetadata, error) {
+	key, err := idempotencyKeyForRequest(ctx)
+	if err != nil {
+		return nil, ResponseMetadata{}, err
+	}
 	if err := validateCompletionParams(params); err != nil {
 		return nil, ResponseMetadata{}, err
 	}
 
 	body := completionBody(params, false)
 	var out ChatCompletion
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/chat/completions", body, &out, "", true)
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/chat/completions", body, &out, "", true, key)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -263,6 +273,9 @@ func (c *Client) CompletionWithMetadata(
 // CompletionStream performs a streaming chat completion request. It returns a
 // channel of typed ChatCompletionChunk values and a buffered error channel.
 // The SSE shim parses the gateway's text/event-stream and stops at [DONE].
+//
+// Streams are never replayed: a context from ContextWithIdempotencyKey makes
+// the call fail with ErrInvalidRequest before anything is sent.
 func (c *Client) CompletionStream(
 	ctx context.Context,
 	params CompletionParams,
@@ -341,6 +354,9 @@ func (c *Client) ListModels(ctx context.Context) (*ModelsResponse, error) {
 // This endpoint has no OpenAI-SDK seam and was previously missing from the SDK.
 // Its response is opaque (response_model=None on the gateway), so the decoded
 // JSON is returned as a map. max_tokens is required by the gateway.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) Message(
 	ctx context.Context,
 	params MessageParams,
@@ -350,15 +366,22 @@ func (c *Client) Message(
 }
 
 // MessageWithMetadata returns the message and gateway response metadata.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) MessageWithMetadata(
 	ctx context.Context,
 	params MessageParams,
 ) (map[string]any, ResponseMetadata, error) {
+	key, err := idempotencyKeyForRequest(ctx)
+	if err != nil {
+		return nil, ResponseMetadata{}, err
+	}
 	if err := validateMessageParams(params); err != nil {
 		return nil, ResponseMetadata{}, err
 	}
 	var out map[string]any
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/messages", messageBody(params, false), &out, "", true)
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/messages", messageBody(params, false), &out, "", true, key)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -378,6 +401,9 @@ func validateMessageParams(params MessageParams) error {
 // MessageStream streams an Anthropic-shaped message via POST /api/v1/messages.
 // The /messages event stream has no single typed chunk model, so each event is
 // delivered as the raw decoded JSON map.
+//
+// Streams are never replayed: a context from ContextWithIdempotencyKey makes
+// the call fail with ErrInvalidRequest before anything is sent.
 func (c *Client) MessageStream(
 	ctx context.Context,
 	params MessageParams,
@@ -434,6 +460,9 @@ func (c *Client) CountTokens(
 // Response creates a response via the OpenAI-style Responses API
 // (POST /api/v1/responses). Its response is opaque on the gateway, so the decoded
 // JSON is returned as a map.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) Response(
 	ctx context.Context,
 	params ResponseParams,
@@ -443,15 +472,22 @@ func (c *Client) Response(
 }
 
 // ResponseWithMetadata returns the responses payload and gateway response metadata.
+//
+// A context from ContextWithIdempotencyKey sends its key as the
+// Idempotency-Key header; see that function for the retry contract.
 func (c *Client) ResponseWithMetadata(
 	ctx context.Context,
 	params ResponseParams,
 ) (map[string]any, ResponseMetadata, error) {
+	key, err := idempotencyKeyForRequest(ctx)
+	if err != nil {
+		return nil, ResponseMetadata{}, err
+	}
 	if params.Model == "" {
 		return nil, ResponseMetadata{}, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 	}
 	var out map[string]any
-	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/responses", responseBody(params, false), &out, "", true)
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/responses", responseBody(params, false), &out, "", true, key)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -460,6 +496,9 @@ func (c *Client) ResponseWithMetadata(
 
 // ResponseStream streams a response via POST /api/v1/responses, delivering each
 // event as the raw decoded JSON map.
+//
+// Streams are never replayed: a context from ContextWithIdempotencyKey makes
+// the call fail with ErrInvalidRequest before anything is sent.
 func (c *Client) ResponseStream(
 	ctx context.Context,
 	params ResponseParams,

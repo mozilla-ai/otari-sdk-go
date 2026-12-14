@@ -152,7 +152,7 @@ func startSSE[T any](
 		body, err := prepare()
 		var resp *http.Response
 		if err == nil {
-			resp, err = c.doRaw(ctx, "POST", path, body, true)
+			resp, err = c.doRaw(ctx, "POST", path, body, true, "")
 		}
 		if metadata != nil {
 			if resp != nil {

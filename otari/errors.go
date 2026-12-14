@@ -19,6 +19,7 @@ const (
 	codeBudgetExceeded    = "budget_exceeded"
 	codeContentFilter     = "content_filter"
 	codeContextLength     = "context_length_exceeded"
+	codeIdempotencyBusy   = "idempotency_in_flight"
 	codeInsufficientFunds = "insufficient_funds"
 	codeInvalidRequest    = "invalid_request"
 	codeMissingAPIKey     = "missing_api_key"
@@ -52,6 +53,13 @@ var (
 
 	// ErrContextLength is matched by errors.Is when the context exceeds the model's limit.
 	ErrContextLength = stderrors.New("context length exceeded")
+
+	// ErrIdempotencyInFlight is matched by errors.Is when a keyed Chat,
+	// Messages or Responses call was refused because an earlier request with
+	// the same Idempotency-Key is still running (HTTP 409 with Retry-After).
+	// The SDK does not retry: wait RetryAfter seconds, then resend the
+	// identical request with the same key. See IdempotencyInFlightError.
+	ErrIdempotencyInFlight = stderrors.New("idempotent request still in progress")
 
 	// ErrInsufficientFunds is matched by errors.Is on payment-required errors (HTTP 402).
 	ErrInsufficientFunds = stderrors.New("insufficient funds")
@@ -232,6 +240,24 @@ type ContentFilterError struct {
 // ContextLengthError is returned when the context exceeds the model's limit.
 type ContextLengthError struct {
 	OtariError
+}
+
+// IdempotencyInFlightError is returned by a buffered Completion, Message or
+// Response call made with ContextWithIdempotencyKey when the gateway answered
+// HTTP 409 because an earlier request with the same key is still running.
+// The SDK classifies a 409 this way only when the request sent a key, the
+// response carried an integer Retry-After header and no gateway error code;
+// any other 409 keeps the status mapping. It matches
+// errors.Is(err, ErrIdempotencyInFlight), never ErrBatchNotComplete.
+//
+// The SDK never retries. Wait RetryAfter seconds and resend the identical
+// request with the same key; do not switch keys while the original may still
+// be running, because a new key runs and bills the request again.
+type IdempotencyInFlightError struct {
+	OtariError
+
+	// RetryAfter is the Retry-After header in seconds.
+	RetryAfter int
 }
 
 // InsufficientFundsError is returned when the account has insufficient funds (HTTP 402).
@@ -544,6 +570,44 @@ func classifyHTTPError(status int, header http.Header, body []byte, batchID, gat
 	err.StatusCode = status
 	err.invalidRequest = status == http.StatusBadRequest || status == http.StatusUnprocessableEntity
 	return err
+}
+
+// mapIdempotentHTTPError maps an error response to a request that sent an
+// Idempotency-Key. A 409 is the gateway's in-flight answer only with evidence
+// it sends: an integer Retry-After header and no gateway error code. Every
+// other response, including a 422 for a key reused with a different request,
+// goes through mapHTTPError unchanged.
+func mapIdempotentHTTPError(status int, header http.Header, body []byte) error {
+	if status == http.StatusConflict && extractGatewayCode(header, body) == "" {
+		if retryAfter, ok := retryAfterHeaderSeconds(header); ok {
+			cause := stderrors.New(errorDetail(body))
+			if attemptID := header.Get("Otari-Attempt-ID"); attemptID != "" {
+				cause = fmt.Errorf("%s (attempt_id=%s)", errorDetail(body), attemptID)
+			}
+			err := &IdempotencyInFlightError{
+				OtariError: newOtariError(codeIdempotencyBusy, providerName, cause, ErrIdempotencyInFlight),
+				RetryAfter: retryAfter,
+			}
+			err.StatusCode = status
+			err.RequestID = validHeaderID(header.Get(headerRequestID))
+			return err
+		}
+	}
+	return mapHTTPError(status, header, body, "")
+}
+
+// retryAfterHeaderSeconds parses a Retry-After header given in whole,
+// non-negative seconds, reporting false when it is absent or malformed.
+func retryAfterHeaderSeconds(header http.Header) (int, bool) {
+	raw := strings.TrimSpace(header.Get("Retry-After"))
+	if !unsignedIntPattern.MatchString(raw) {
+		return 0, false
+	}
+	secs, err := strconv.Atoi(raw)
+	if err != nil {
+		return 0, false
+	}
+	return secs, true
 }
 
 // errorForGatewayCode returns the typed error for a known gateway error code,

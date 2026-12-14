@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"regexp"
 	"strconv"
+	"strings"
 )
 
 // Otari response headers read into ResponseMetadata. Lookup is
@@ -71,6 +72,16 @@ type ResponseMetadata struct {
 	// method publishes is sent when the stream opens, before any cost exists,
 	// so its Cost is always nil.
 	Cost *Cost
+
+	// IdempotentReplayed reports whether the gateway answered from its
+	// idempotency store instead of running the request (the
+	// Otari-Idempotent-Replayed header equals "true", case-insensitively). A
+	// replay repeats the original response, including its RequestID and inline
+	// Cost, without calling the provider or billing again. False when the
+	// header is absent: the request ran, or the gateway ignored the key (for
+	// example because its idempotency store is disabled). Only a buffered
+	// call made with ContextWithIdempotencyKey can be replayed.
+	IdempotentReplayed bool
 }
 
 // Cost is an inline cost reported by the gateway. Amounts are kept as the
@@ -96,6 +107,8 @@ func responseMetadata(headers http.Header) ResponseMetadata {
 		Fallback:       headerBool(headers, headerFallback),
 		DeploymentPaid: headerBool(headers, headerDeploymentPaid),
 		DurationMs:     headerInt(headers, headerDurationMs),
+
+		IdempotentReplayed: strings.EqualFold(strings.TrimSpace(headers.Get(headerIdempotentReplayed)), "true"),
 	}
 }
 

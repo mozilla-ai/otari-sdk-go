@@ -242,6 +242,7 @@ state, so parallel calls each get their own values. The plain methods
 | `DeploymentPaid` | `Otari-Deployment-Paid` header (`true`/`false` only) | `nil` |
 | `DurationMs` | `Otari-Response-Duration-Ms` header, in milliseconds | `nil` |
 | `Cost` | `usage.cost_usd`, `usage.pricing_source`, and `usage.tool_cost_usd` in the response body | `nil` |
+| `IdempotentReplayed` | `Otari-Idempotent-Replayed` header equals `true` (case-insensitive); see [Retrying safely](#retrying-safely-idempotency-key) | `false` |
 
 A field is absent when the gateway did not send it or sent a value the SDK
 could not parse; parsing never fails the call. **Absent is not zero**: check
@@ -488,6 +489,79 @@ wraps the transport). Its limits keep applying:
 With the SDK-built client, stream bodies are no longer capped by `WithTimeout`
 (they used to be killed after 120 s by `http.Client.Timeout`).
 
+### Retrying safely (Idempotency-Key)
+
+The SDK never retries a request by itself, and it never makes up an
+idempotency key. If a buffered call's outcome is unknown (a transport error,
+or a `*RequestTimeoutError`), the gateway may still have run and billed it.
+To retry without running it twice, opt in to an `Idempotency-Key` before the
+first attempt and resend the **identical** request with the **same key**:
+
+```go
+key := uuid.NewString() // github.com/google/uuid; any 1 to 255 printable ASCII characters, one per logical request
+ctx := otari.ContextWithIdempotencyKey(ctx, key)
+
+resp, metadata, err := client.CompletionWithMetadata(ctx, params)
+// On a transport error or *RequestTimeoutError, call again with the same ctx
+// (same key) and the same params. Your code owns the retry and its backoff.
+if err == nil && metadata.IdempotentReplayed {
+    // The gateway returned the stored response of an earlier attempt: no new
+    // provider call and no new charge. RequestID and Cost are the original's.
+}
+```
+
+**Where the key applies.** Only the buffered `Completion`, `Message` and
+`Response` methods and their `WithMetadata` variants send it, as the
+`Idempotency-Key` header (never in the JSON body). Streaming methods called
+with a keyed context fail with `ErrInvalidRequest` before anything is sent,
+because the gateway does not replay streams. Every other call (embeddings,
+moderation, rerank, batches, `CountTokens`, models, the control plane, MCP)
+ignores the key and never sends it. A key that is empty, longer than 255
+characters, not printable ASCII, or that starts or ends with a space fails with
+`ErrInvalidRequest` before anything is sent.
+
+**Same request means same bytes.** The gateway hashes the endpoint, the JSON
+body, and the headers that shape a request (for example `Otari-Tags` or
+`Otari-Conversation-Id` set on your `http.Client`). Resend the same params with
+the same client configuration. A key reused with a different request is
+rejected with HTTP 422, which surfaces as `ErrInvalidRequest`
+(`StatusCode` 422); use a new key for a new request.
+
+**While the first attempt is still running** the gateway answers HTTP 409
+with `Retry-After`. With a key, the SDK reports that as
+`*IdempotencyInFlightError` (`errors.Is(err, otari.ErrIdempotencyInFlight)`)
+with `RetryAfter` in seconds. Wait that long and resend with the same key,
+backing off if it repeats. Do not switch to a new key while the original may
+still be running: a new key runs and bills the request again. A 409 without a
+key, or without the `Retry-After` header and with no gateway error code, keeps
+the usual status mapping.
+
+```go
+var inFlight *otari.IdempotencyInFlightError
+if errors.As(err, &inFlight) {
+    time.Sleep(time.Duration(inFlight.RetryAfter) * time.Second)
+    // resend with the same ctx and params
+}
+```
+
+**What the gateway guarantees, and what it does not.** Replay works only when
+the gateway's idempotency store is enabled: its retention is above zero
+(default 24 hours) and its secret key is configured (`OTARI_SECRET_KEY`;
+a SQLite gateway generates one by default). Otherwise the gateway ignores the
+header **silently** and every retry runs again, so do not assume a replay:
+check `IdempotentReplayed`. Even when enabled, a keyed retry runs and is billed
+again when:
+
+- the stored response would have been larger than 8 MiB;
+- the retention period has passed;
+- the gateway's `OTARI_SECRET_KEY` was rotated since the first attempt;
+- the gateway died after the provider answered but before storing the result;
+- the gateway's database was unreachable for about a lease (60 s by default).
+
+Only successful responses are stored: if the first attempt failed, the next
+attempt with the same key runs fresh. MCP's `client_execution_id` is not an
+idempotency key.
+
 ### Error handling
 
 All errors are typed. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
@@ -549,6 +623,7 @@ Responses with no code, or a code not listed above, fall back to the status:
 | 402 | `*InsufficientFundsError` | `ErrInsufficientFunds` | Budget or credits exhausted |
 | 404 | `*ModelNotFoundError` | `ErrModelNotFound` | Model not found, or no provider key configured for the requested provider; the error carries the gateway's detail |
 | 409 | `*BatchNotCompleteError` | `ErrBatchNotComplete` | Batch not yet finished (includes `BatchID`, `Status`) |
+| 409 with `Retry-After`, on a keyed buffered Chat, Messages or Responses call | `*IdempotencyInFlightError` (`RetryAfter`) | `ErrIdempotencyInFlight` | An earlier request with the same `Idempotency-Key` is still running; see [Retrying safely](#retrying-safely-idempotency-key) |
 | 424 | `*ProviderSetupError` | `ErrProviderSetup` | Provider or guardrail not set up; not retryable |
 | 429 | `*RateLimitError` | `ErrRateLimit` | Rate limit exceeded |
 | 502 | `*UpstreamProviderError` | `ErrUpstreamProvider` | Upstream provider unreachable |
