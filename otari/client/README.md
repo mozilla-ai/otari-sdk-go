@@ -448,6 +448,8 @@ Class | Method | HTTP request | Description
 *RateLimitsAPI* | [**RateLimitsDeleteRateLimitRule**](docs/RateLimitsAPI.md#ratelimitsdeleteratelimitrule) | **Delete** /api/v1/rate-limits/{name} | Delete Rate Limit Rule
 *RateLimitsAPI* | [**RateLimitsListRateLimitRules**](docs/RateLimitsAPI.md#ratelimitslistratelimitrules) | **Get** /api/v1/rate-limits | List Rate Limit Rules
 *RateLimitsAPI* | [**RateLimitsUpdateRateLimitRule**](docs/RateLimitsAPI.md#ratelimitsupdateratelimitrule) | **Patch** /api/v1/rate-limits/{name} | Update Rate Limit Rule
+*ReceiptsAPI* | [**ReceiptsListReceipts**](docs/ReceiptsAPI.md#receiptslistreceipts) | **Get** /api/v1/organizations/me/receipts | List Receipts
+*ReceiptsAPI* | [**ReceiptsReadReceipt**](docs/ReceiptsAPI.md#receiptsreadreceipt) | **Get** /api/v1/organizations/me/receipts/detail | Read Receipt
 *ReceiptsAPI* | [**ReceiptsReportTaskContext**](docs/ReceiptsAPI.md#receiptsreporttaskcontext) | **Post** /api/v1/agent-tasks | Report Task Context
 *RerankAPI* | [**RerankCreateRerank**](docs/RerankAPI.md#rerankcreatererank) | **Post** /api/v1/rerank | Create Rerank
 *ResponsesAPI* | [**ResponsesCreateResponse**](docs/ResponsesAPI.md#responsescreateresponse) | **Post** /api/v1/responses | Create Response
@@ -1381,6 +1383,11 @@ Class | Method | HTTP request | Description
  - [RateOverrideInput](docs/RateOverrideInput.md)
  - [RateOverrideOutput](docs/RateOverrideOutput.md)
  - [RatesDocumentInput](docs/RatesDocumentInput.md)
+ - [Receipt](docs/Receipt.md)
+ - [ReceiptDetail](docs/ReceiptDetail.md)
+ - [ReceiptList](docs/ReceiptList.md)
+ - [ReceiptModel](docs/ReceiptModel.md)
+ - [ReceiptSession](docs/ReceiptSession.md)
  - [RecommendationRefusal](docs/RecommendationRefusal.md)
  - [ReencryptSearchToolsResponse](docs/ReencryptSearchToolsResponse.md)
  - [RegisterPasskeyRequest](docs/RegisterPasskeyRequest.md)
