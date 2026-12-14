@@ -27,42 +27,67 @@ func (c *Client) doJSON(
 	out any,
 	batchID string,
 ) error {
-	resp, body, err := c.doRaw(ctx, method, path, in, false)
+	_, err := c.doJSONWithMetadata(ctx, method, path, in, out, batchID)
+	return err
+}
+
+func (c *Client) doJSONWithMetadata(
+	ctx context.Context,
+	method, path string,
+	in any,
+	out any,
+	batchID string,
+) (ResponseMetadata, error) {
+	resp, err := c.doRaw(ctx, method, path, in, false)
 	if err != nil {
-		return err
+		return ResponseMetadata{}, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 
+	metadata := responseMetadata(resp.Header)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return metadata, newProviderError(providerName, fmt.Errorf("read response: %w", err))
+	}
+
 	if resp.StatusCode >= http.StatusBadRequest {
-		return mapHTTPError(resp.StatusCode, resp.Header, body, batchID)
+		return metadata, mapHTTPError(resp.StatusCode, resp.Header, body, batchID)
 	}
 	if out != nil {
 		if err := json.Unmarshal(body, out); err != nil {
-			return newProviderError(providerName, fmt.Errorf("decode response: %w", err))
+			return metadata, newProviderError(providerName, fmt.Errorf("decode response: %w", err))
 		}
 	}
-	return nil
+	return metadata, nil
 }
 
-// doRaw builds and sends a request via the generated client's configuration,
-// returning the response together with the fully-read body. When stream is
-// true the Accept header requests text/event-stream and the body is NOT read
-// (the caller streams resp.Body); body is returned nil in that case unless the
-// response is an error (>=400), in which case it is read so the caller can map
-// it. The generated config's default headers carry the per-mode auth.
+// ResponseMetadata contains Otari metadata from an inference HTTP response.
+type ResponseMetadata struct {
+	// RequestID is the Otari-Request-ID response header. It is empty when the
+	// header is absent or the request did not receive an HTTP response.
+	RequestID string
+}
+
+func responseMetadata(headers http.Header) ResponseMetadata {
+	return ResponseMetadata{RequestID: headers.Get("Otari-Request-ID")}
+}
+
+// doRaw opens an HTTP response through the generated client's configuration.
+// The caller owns the response body. The configured default headers carry the
+// per-mode auth, and streaming requests set Accept to text/event-stream.
 func (c *Client) doRaw(
 	ctx context.Context,
 	method, path string,
 	in any,
 	stream bool,
-) (*http.Response, []byte, error) {
+) (*http.Response, error) {
 	cfg := c.api.GetConfig()
 
 	var bodyReader io.Reader
 	if in != nil {
 		raw, err := json.Marshal(in)
 		if err != nil {
-			return nil, nil, newInvalidRequestError(providerName, fmt.Errorf("marshal request: %w", err))
+			return nil, newInvalidRequestError(providerName, fmt.Errorf("marshal request: %w", err))
 		}
 		bodyReader = bytes.NewReader(raw)
 	}
@@ -70,7 +95,7 @@ func (c *Client) doRaw(
 	url := c.serverURL() + path
 	req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
 	if err != nil {
-		return nil, nil, newProviderError(providerName, err)
+		return nil, newProviderError(providerName, err)
 	}
 
 	if in != nil {
@@ -86,26 +111,10 @@ func (c *Client) doRaw(
 
 	resp, err := cfg.HTTPClient.Do(req)
 	if err != nil {
-		return nil, nil, newProviderError(providerName, err)
+		return nil, newProviderError(providerName, err)
 	}
 
-	if !stream {
-		buf, rerr := io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-		if rerr != nil {
-			return resp, nil, newProviderError(providerName, fmt.Errorf("read response: %w", rerr))
-		}
-		// Re-attach so callers may still inspect Body if needed.
-		resp.Body = io.NopCloser(bytes.NewReader(buf))
-		return resp, buf, nil
-	}
-
-	if resp.StatusCode >= http.StatusBadRequest {
-		buf, _ := io.ReadAll(resp.Body)
-		_ = resp.Body.Close()
-		return resp, buf, nil
-	}
-	return resp, nil, nil
+	return resp, nil
 }
 
 // rawPOST issues a non-streaming POST through the generated client's configured
