@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.73.0
+  version: 0.74.0
 servers:
 - url: /
 paths:
@@ -366,6 +366,45 @@ paths:
       summary: Issue Password Link
       tags:
       - admin
+  /api/v1/agent-tasks:
+    post:
+      description: |-
+        Say which repository and branch an agent's session is working in, so its spend can be added up by branch.
+
+        `otari hook` sends this when a session starts and again when its branch
+        changes, and only after `otari receipts on`. The session is the calling
+        key's own: the report attaches to the session that key's user routes under
+        the same id, and to no one else's. Sending the same report again changes
+        nothing. It takes an API key, never the master key, which has no user to
+        own a session.
+      operationId: receipts-report_task_context
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskContextReport"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskContextRecorded"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Report Task Context
+      tags:
+      - receipts
+      x-otari-key-scopes:
+      - agents:write
   /api/v1/agent-telemetry:
     delete:
       description: |-
@@ -11033,6 +11072,8 @@ paths:
         ``search`` narrows the page and the count together, so a caller offering
         these members as options can ask for the matches instead of filtering
         whatever page it happened to fetch.
+
+        The views are exclusive: no member is in two of them.
       operationId: organizations-list_active_organization_members
       parameters:
       - description: Number of records to skip
@@ -11071,6 +11112,22 @@ paths:
             \ with a colon or slash, matches too. Provider instances are the `provider`\
             \ filter's."
           maxLength: 200
+          nullable: true
+          type: string
+        style: form
+      - description: List the memberships that ended this way instead of the current
+          ones. Organization owners and admins only.
+        explode: true
+        in: query
+        name: ended
+        required: false
+        schema:
+          description: List the memberships that ended this way instead of the current
+            ones. Organization owners and admins only.
+          enum:
+          - invitation_declined
+          - invitation_revoked
+          - removed_by_admin
           nullable: true
           type: string
         style: form
@@ -11128,13 +11185,7 @@ paths:
       tags:
       - organizations
     patch:
-      description: |-
-        Change a member's role or status. Organization owners and admins only.
-
-        Setting ``status`` to ``active`` is refused with 409 for an invited
-        membership, whose holder accepts the invitation themselves, and for a
-        suspended membership unless an owner or admin removed it and its holder has
-        not refused an offer since.
+      description: Change a member's role. Organization owners and admins only.
       operationId: organizations-update_active_organization_member
       parameters:
       - explode: false
@@ -11169,6 +11220,44 @@ paths:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
       summary: Update Active Organization Member
+      tags:
+      - organizations
+  /api/v1/organizations/me/members/{organization_member_id}/restore:
+    post:
+      description: |-
+        Restore a member an owner or admin removed. Organization owners and admins only.
+
+        Refused with 409 for an invited membership, whose holder accepts the invitation themselves,
+        and for a membership that anything other than a removal by an owner or admin ended. A
+        membership that has not ended is returned unchanged.
+      operationId: organizations-restore_active_organization_member
+      parameters:
+      - explode: false
+        in: path
+        name: organization_member_id
+        required: true
+        schema:
+          format: uuid
+          title: Organization Member Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveOrganizationMemberPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Restore Active Organization Member
       tags:
       - organizations
   /api/v1/organizations/me/memberships:
@@ -12394,6 +12483,220 @@ paths:
       summary: Restore Org Provider Key
       tags:
       - provider-keys
+  /api/v1/organizations/me/receipts:
+    get:
+      description: |-
+        What each Git branch cost, dearest first, within what the caller's membership lets them see.
+
+        A branch's cost is the usage of every agent session that reported working
+        on it, from that report until the session's next one. What a session used
+        before its first report counts toward its first branch. Usage outside a
+        session, usage imported from elsewhere, and sessions that reported nothing
+        are in no receipt, so the receipts need not add up to the spend. With no
+        dates, the last 30 days. `has_more` says a further page follows this one.
+      operationId: receipts-list_receipts
+      parameters:
+      - description: Return logs with timestamp >= start_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: start_date
+        required: false
+        schema:
+          description: Return logs with timestamp >= start_date (ISO 8601 or Unix
+            epoch seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: end_date
+        required: false
+        schema:
+          description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+            seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+          Several values match any of them. At most 50 per call.
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+            Several values match any of them. At most 50 per call.
+          items:
+            type: string
+          maxItems: 50
+          nullable: true
+          type: array
+        style: form
+      - description: Only usage recorded in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: "Only stored entries in this workspace. Config-file entries\
+            \ are always included, being deployment-wide. Omit to list the stored\
+            \ entries of every workspace in your organization."
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          minimum: 0
+          title: Skip
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 200
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptList"
+          description: Successful Response
+        "404":
+          description: "The caller cannot read `workspace_id`, or it does not exist."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Receipts
+      tags:
+      - receipts
+  /api/v1/organizations/me/receipts/detail:
+    get:
+      description: |-
+        One branch's cost by model and by agent session, within what the caller's membership lets them see.
+
+        A query parameter names the branch rather than a path segment, because a
+        branch name holds slashes. A branch with no usage row in scope answers 404,
+        whether or not it exists elsewhere; a branch whose usage cost nothing is
+        still answered.
+      operationId: receipts-read_receipt
+      parameters:
+      - explode: true
+        in: query
+        name: repo
+        required: true
+        schema:
+          maxLength: 200
+          minLength: 1
+          title: Repo
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: branch
+        required: true
+        schema:
+          maxLength: 255
+          minLength: 1
+          title: Branch
+          type: string
+        style: form
+      - description: Return logs with timestamp >= start_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: start_date
+        required: false
+        schema:
+          description: Return logs with timestamp >= start_date (ISO 8601 or Unix
+            epoch seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+          seconds)
+        explode: true
+        in: query
+        name: end_date
+        required: false
+        schema:
+          description: Return logs with timestamp < end_date (ISO 8601 or Unix epoch
+            seconds)
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+          Several values match any of them. At most 50 per call.
+        explode: true
+        in: query
+        name: user_id
+        required: false
+        schema:
+          description: Filter to one or more users; repeatable (user_id=a&user_id=b).
+            Several values match any of them. At most 50 per call.
+          items:
+            type: string
+          maxItems: 50
+          nullable: true
+          type: array
+        style: form
+      - description: Only usage recorded in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only usage recorded in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiptDetail"
+          description: Successful Response
+        "404":
+          description: "No usage row in scope belongs to this branch, or the caller\
+            \ cannot read `workspace_id`."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Read Receipt
+      tags:
+      - receipts
   /api/v1/organizations/me/routing-policies:
     get:
       description: |-
@@ -13006,9 +13309,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only usage recorded in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -20747,9 +21048,11 @@ paths:
         precede them), and for an id that is unknown or belongs to another key, with
         no way to tell those apart. A stream that failed, including one the provider
         cut, always writes an error row. A stream the client abandoned before the
-        provider reported usage, with no gateway tool work, writes a row only under
-        the ``estimate`` policy, billed on an estimate, and settles as
-        ``incomplete``; otherwise it writes none, so its id stays 404.
+        provider reported usage, with no gateway tool work, on a model priced per
+        token, writes a row only under the ``estimate`` policy, billed on an
+        estimate, and settles as ``incomplete``; otherwise it writes none, so its id
+        stays 404. On a model priced per request it always writes one, charged the
+        flat rate.
       operationId: usage-get_request_settlement
       parameters:
       - explode: false
@@ -25942,19 +26245,24 @@ components:
       title: ActivationIssuedKeyPublic
     ActiveOrganizationMemberPublic:
       description: |-
-        A member row joined to the identity behind it, as the roster shows it.
+        A member row joined to the identity behind it, as a member list shows it.
 
-        Field-for-field the platform's shape, so the ported roster page is not
+        Field-for-field the platform's shape, so the ported member page is not
         rewritten around a new contract, except that ``email`` is nullable here (a
         local operator identity has no sign-in address).
 
         ``invitation_id`` and ``invitation_expires_at`` name an ``invited`` row's
-        current invitation, which may have expired, so the roster can offer to
+        current invitation, which may have expired, so a caller can offer to
         revoke or reissue it.
 
         ``is_sso_account`` records how the account came about, not whether the
         connection still admits it: an organization that repoints or drops its
         connection leaves the account provisioned by one and unable to sign in.
+
+        ``ended_reason`` says why a membership ended, and is null where the caller does
+        not manage the organization. Withheld rather than zeroed, because a null would
+        otherwise read as a membership nobody removed, and because it says that a named
+        person refused an invitation.
 
         ``attribution_user_id`` is the addition the platform has no counterpart for.
         Keys, budgets, and usage attach to the gateway's string-keyed ``users`` row,
@@ -25990,6 +26298,7 @@ components:
           workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           workspace_name: workspace_name
         email: email
+        ended_reason: invitation_declined
         status: status
       properties:
         attribution:
@@ -26009,6 +26318,16 @@ components:
           title: Created At
           type: string
         email:
+          nullable: true
+          type: string
+        ended_reason:
+          description: "Why this membership grants nothing, for a caller who manages\
+            \ the organization. Null for a membership that has not ended, and for\
+            \ every caller who does not manage it."
+          enum:
+          - invitation_declined
+          - invitation_revoked
+          - removed_by_admin
           nullable: true
           type: string
         full_name:
@@ -26060,9 +26379,18 @@ components:
       - status
       title: ActiveOrganizationMemberPublic
     ActiveOrganizationMemberUpdateRequest:
+      additionalProperties: false
+      description: |-
+        What an owner or admin may change about a member.
+
+        Not their status: a status is the result of an act, so each direction is its
+        own request. Removal ends a membership, restoring brings one back, and the
+        holder accepts their own invitation.
+
+        NOTE: Extra fields are refused rather than ignored, so a caller still sending a
+        status is told rather than answered with a change that did not happen.
       example:
         role: owner
-        status: active
       properties:
         role:
           enum:
@@ -26070,12 +26398,6 @@ components:
           - admin
           - member
           - viewer
-          nullable: true
-          type: string
-        status:
-          enum:
-          - active
-          - suspended
           nullable: true
           type: string
       title: ActiveOrganizationMemberUpdateRequest
@@ -26106,6 +26428,7 @@ components:
             workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             workspace_name: workspace_name
           email: email
+          ended_reason: invitation_declined
           status: status
         - invitation_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           is_sso_account: false
@@ -26131,6 +26454,7 @@ components:
             workspace_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             workspace_name: workspace_name
           email: email
+          ended_reason: invitation_declined
           status: status
         count: 0
       properties:
@@ -47343,6 +47667,242 @@ components:
     RatesDocument-Output:
       additionalProperties: true
       type: object
+    Receipt:
+      description: What one branch of one repository cost in the window.
+      example:
+        first_activity: first_activity
+        sessions: 1
+        cost: 0.8008281904610115
+        last_activity: last_activity
+        repo: repo
+        tokens: 5
+        requests: 6
+        branch: branch
+      properties:
+        branch:
+          title: Branch
+          type: string
+        cost:
+          title: Cost
+          type: number
+        first_activity:
+          title: First Activity
+          type: string
+        last_activity:
+          title: Last Activity
+          type: string
+        repo:
+          title: Repo
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        sessions:
+          description: How many agent sessions spent on this branch.
+          title: Sessions
+          type: integer
+        tokens:
+          description: "Billed tokens: input including both cache buckets, plus output."
+          title: Tokens
+          type: integer
+      required:
+      - branch
+      - cost
+      - first_activity
+      - last_activity
+      - repo
+      - requests
+      - sessions
+      - tokens
+      title: Receipt
+    ReceiptDetail:
+      description: "One branch's cost in the window, by model and by session."
+      example:
+        sessions:
+        - first_activity: first_activity
+          trace_id: trace_id
+          cost: 2.3021358869347655
+          last_activity: last_activity
+          user_id: user_id
+          tokens: 9
+          requests: 7
+          user_alias: user_alias
+        - first_activity: first_activity
+          trace_id: trace_id
+          cost: 2.3021358869347655
+          last_activity: last_activity
+          user_id: user_id
+          tokens: 9
+          requests: 7
+          user_alias: user_alias
+        cost: 5.962133916683182
+        by_model:
+        - cost: 0.8008281904610115
+          model: model
+          tokens: 1
+          requests: 6
+        - cost: 0.8008281904610115
+          model: model
+          tokens: 1
+          requests: 6
+        repo: repo
+        tokens: 3
+        requests: 5
+        branch: branch
+      properties:
+        branch:
+          title: Branch
+          type: string
+        by_model:
+          description: "Dearest first, at most 100. Past that, the models listed add\
+            \ up to less than `cost`."
+          items:
+            $ref: "#/components/schemas/ReceiptModel"
+          title: By Model
+          type: array
+        cost:
+          title: Cost
+          type: number
+        repo:
+          title: Repo
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        sessions:
+          description: "Newest first, at most 200."
+          items:
+            $ref: "#/components/schemas/ReceiptSession"
+          title: Sessions
+          type: array
+        tokens:
+          title: Tokens
+          type: integer
+      required:
+      - branch
+      - by_model
+      - cost
+      - repo
+      - requests
+      - sessions
+      - tokens
+      title: ReceiptDetail
+    ReceiptList:
+      description: "The window's branches, dearest first."
+      example:
+        start: start
+        end: end
+        has_more: true
+        items:
+        - first_activity: first_activity
+          sessions: 1
+          cost: 0.8008281904610115
+          last_activity: last_activity
+          repo: repo
+          tokens: 5
+          requests: 6
+          branch: branch
+        - first_activity: first_activity
+          sessions: 1
+          cost: 0.8008281904610115
+          last_activity: last_activity
+          repo: repo
+          tokens: 5
+          requests: 6
+          branch: branch
+      properties:
+        end:
+          title: End
+          type: string
+        has_more:
+          description: Whether the window holds branches past this page.
+          title: Has More
+          type: boolean
+        items:
+          items:
+            $ref: "#/components/schemas/Receipt"
+          title: Items
+          type: array
+        start:
+          title: Start
+          type: string
+      required:
+      - end
+      - has_more
+      - items
+      - start
+      title: ReceiptList
+    ReceiptModel:
+      example:
+        cost: 0.8008281904610115
+        model: model
+        tokens: 1
+        requests: 6
+      properties:
+        cost:
+          title: Cost
+          type: number
+        model:
+          title: Model
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        tokens:
+          title: Tokens
+          type: integer
+      required:
+      - cost
+      - model
+      - requests
+      - tokens
+      title: ReceiptModel
+    ReceiptSession:
+      description: One agent session's share of a branch's cost.
+      example:
+        first_activity: first_activity
+        trace_id: trace_id
+        cost: 2.3021358869347655
+        last_activity: last_activity
+        user_id: user_id
+        tokens: 9
+        requests: 7
+        user_alias: user_alias
+      properties:
+        cost:
+          title: Cost
+          type: number
+        first_activity:
+          title: First Activity
+          type: string
+        last_activity:
+          title: Last Activity
+          type: string
+        requests:
+          title: Requests
+          type: integer
+        tokens:
+          title: Tokens
+          type: integer
+        trace_id:
+          description: "The session's trace id, as the traces API names it."
+          title: Trace Id
+          type: string
+        user_alias:
+          nullable: true
+          type: string
+        user_id:
+          nullable: true
+          type: string
+      required:
+      - cost
+      - first_activity
+      - last_activity
+      - requests
+      - tokens
+      - trace_id
+      - user_id
+      title: ReceiptSession
     RecommendationRefusal:
       description: The body of a recommendation request the gateway refuses.
       example:
@@ -50298,6 +50858,71 @@ components:
       required:
       - organization_id
       title: SwitchActiveOrganizationRequest
+    TaskContextRecorded:
+      example:
+        recorded: true
+      properties:
+        recorded:
+          description: False when the session already reported this repository and
+            branch.
+          title: Recorded
+          type: boolean
+      required:
+      - recorded
+      title: TaskContextRecorded
+    TaskContextReport:
+      additionalProperties: false
+      description: "Where an agent's session is working, as the `otari hook` on its\
+        \ machine read it from Git."
+      example:
+        observed_at: 2000-01-23T04:56:07.000+00:00
+        repo: repo
+        harness: harness
+        session_id: session_id
+        branch: branch
+      properties:
+        branch:
+          description: The branch checked out.
+          maxLength: 255
+          minLength: 1
+          pattern: "^[^\\x00-\\x1f\\x7f-\\x9f]*[^\\s\\x00-\\x1f\\x7f-\\x9f][^\\x00-\\\
+            x1f\\x7f-\\x9f]*$"
+          title: Branch
+          type: string
+        harness:
+          description: The coding agent that ran the hook.
+          maxLength: 64
+          minLength: 1
+          title: Harness
+          type: string
+        observed_at:
+          description: When the hook read it. A time in the future is read as now.
+          format: date-time
+          title: Observed At
+          type: string
+        repo:
+          description: "The repository's name: `owner/name` from its origin remote,\
+            \ else its directory's name."
+          maxLength: 200
+          minLength: 1
+          pattern: "^[^\\x00-\\x1f\\x7f-\\x9f]*[^\\s\\x00-\\x1f\\x7f-\\x9f][^\\x00-\\\
+            x1f\\x7f-\\x9f]*$"
+          title: Repo
+          type: string
+        session_id:
+          description: "The harness's own id for the session, the one its requests\
+            \ carry."
+          maxLength: 512
+          minLength: 1
+          title: Session Id
+          type: string
+      required:
+      - branch
+      - harness
+      - observed_at
+      - repo
+      - session_id
+      title: TaskContextReport
     TestServiceRequest:
       description: A (typically unsaved) URL to probe for reachability.
       example:

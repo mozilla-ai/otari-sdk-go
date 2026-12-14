@@ -19,6 +19,7 @@ Method | HTTP request | Description
 [**OrganizationsListCallerPendingMemberships**](OrganizationsAPI.md#OrganizationsListCallerPendingMemberships) | **Get** /api/v1/organizations/me/pending-memberships | List Caller Pending Memberships
 [**OrganizationsReissueActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsReissueActiveOrganizationMemberInvitation) | **Post** /api/v1/organizations/me/member-invitations/{invitation_id}/reissue | Reissue Active Organization Member Invitation
 [**OrganizationsRemoveActiveOrganizationMember**](OrganizationsAPI.md#OrganizationsRemoveActiveOrganizationMember) | **Delete** /api/v1/organizations/me/members/{organization_member_id} | Remove Active Organization Member
+[**OrganizationsRestoreActiveOrganizationMember**](OrganizationsAPI.md#OrganizationsRestoreActiveOrganizationMember) | **Post** /api/v1/organizations/me/members/{organization_member_id}/restore | Restore Active Organization Member
 [**OrganizationsRevokeActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsRevokeActiveOrganizationMemberInvitation) | **Delete** /api/v1/organizations/me/member-invitations/{invitation_id} | Revoke Active Organization Member Invitation
 [**OrganizationsSetPrivateInference**](OrganizationsAPI.md#OrganizationsSetPrivateInference) | **Put** /api/v1/organizations/me/private-inference | Set Private Inference
 [**OrganizationsSwitchActiveOrganization**](OrganizationsAPI.md#OrganizationsSwitchActiveOrganization) | **Post** /api/v1/organizations/me/switch | Switch Active Organization
@@ -688,7 +689,7 @@ Other parameters are passed through a pointer to a apiOrganizationsListActiveOrg
 
 ## OrganizationsListActiveOrganizationMembers
 
-> ActiveOrganizationMembersPublic OrganizationsListActiveOrganizationMembers(ctx).Skip(skip).Limit(limit).Search(search).Execute()
+> ActiveOrganizationMembersPublic OrganizationsListActiveOrganizationMembers(ctx).Skip(skip).Limit(limit).Search(search).Ended(ended).Execute()
 
 List Active Organization Members
 
@@ -710,10 +711,11 @@ func main() {
 	skip := int32(56) // int32 | Number of records to skip (optional) (default to 0)
 	limit := int32(56) // int32 | Maximum number of records to return (optional) (default to 100)
 	search := "search_example" // string | Narrow to members whose name or email contains this text, case-insensitively. (optional)
+	ended := "ended_example" // string | List the memberships that ended this way instead of the current ones. Organization owners and admins only. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListActiveOrganizationMembers(context.Background()).Skip(skip).Limit(limit).Search(search).Execute()
+	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListActiveOrganizationMembers(context.Background()).Skip(skip).Limit(limit).Search(search).Ended(ended).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsListActiveOrganizationMembers``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -737,6 +739,7 @@ Name | Type | Description  | Notes
  **skip** | **int32** | Number of records to skip | [default to 0]
  **limit** | **int32** | Maximum number of records to return | [default to 100]
  **search** | **string** | Narrow to members whose name or email contains this text, case-insensitively. | 
+ **ended** | **string** | List the memberships that ended this way instead of the current ones. Organization owners and admins only. | 
 
 ### Return type
 
@@ -1017,6 +1020,76 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Message**](Message.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OrganizationsRestoreActiveOrganizationMember
+
+> ActiveOrganizationMemberPublic OrganizationsRestoreActiveOrganizationMember(ctx, organizationMemberId).Execute()
+
+Restore Active Organization Member
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	organizationMemberId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationsAPI.OrganizationsRestoreActiveOrganizationMember(context.Background(), organizationMemberId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsRestoreActiveOrganizationMember``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationsRestoreActiveOrganizationMember`: ActiveOrganizationMemberPublic
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsRestoreActiveOrganizationMember`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**organizationMemberId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationsRestoreActiveOrganizationMemberRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**ActiveOrganizationMemberPublic**](ActiveOrganizationMemberPublic.md)
 
 ### Authorization
 
