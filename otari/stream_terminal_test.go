@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -339,20 +338,27 @@ func TestStreamDeadline(t *testing.T) {
 	waitClosed(t, closed)
 }
 
+// TestStreamHTTPClientTimeout: the Timeout of a caller-supplied http.Client
+// still caps a stream body (the SDK never strips it), and surfaces as a
+// *RequestTimeoutError with an unknown (zero) Timeout. WithTimeout no longer
+// bounds stream bodies; see TestDeadlineB9LongStreamOutlivesWithTimeout.
 func TestStreamHTTPClientTimeout(t *testing.T) {
 	t.Parallel()
 
 	closed := make(chan struct{})
-	client := sseServer(t, stallingSSE(closed), WithTimeout(300*time.Millisecond))
+	client := sseServer(t, stallingSSE(closed), WithHTTPClient(&http.Client{Timeout: 300 * time.Millisecond}))
 
 	got, err := collectStream(t.Context(), t, client, streamMessages)
 	require.Equal(t, []string{"message_start"}, got)
-	require.ErrorIs(t, err, ErrProvider)
+	require.ErrorIs(t, err, ErrRequestTimeout)
+	require.ErrorIs(t, err, context.DeadlineExceeded)
 	require.NotErrorIs(t, err, errStreamTruncated)
 	require.NotErrorIs(t, err, context.Canceled)
-	var netErr net.Error
-	require.ErrorAs(t, err, &netErr)
-	require.True(t, netErr.Timeout())
+	require.NotErrorIs(t, err, ErrTimeout)
+	var rte *RequestTimeoutError
+	require.ErrorAs(t, err, &rte)
+	require.Equal(t, TimeoutPhaseTotal, rte.Phase)
+	require.Zero(t, rte.Timeout)
 	waitClosed(t, closed)
 }
 

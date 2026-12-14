@@ -48,6 +48,9 @@ func (c *Client) doJSONWithMetadata(
 	metadata := responseMetadata(resp.Header)
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
+		if rte := classifyTimeout(ctx, err, TimeoutPhaseTotal); rte != nil {
+			return metadata, rte
+		}
 		return metadata, newProviderError(providerName, fmt.Errorf("read response: %w", err))
 	}
 
@@ -76,6 +79,16 @@ func (c *Client) doRaw(
 	stream bool,
 ) (*http.Response, error) {
 	cfg := c.api.GetConfig()
+	if err := timeoutsFromContext(ctx).validate(); err != nil {
+		return nil, newInvalidRequestError(providerName, err)
+	}
+	phase := TimeoutPhaseTotal
+	if stream {
+		// Marks the request for deadlineTransport: StreamHeaders and
+		// StreamIdle apply instead of Total.
+		ctx = context.WithValue(ctx, streamRequestKey{}, true)
+		phase = TimeoutPhaseHeaders
+	}
 
 	var bodyReader io.Reader
 	if in != nil {
@@ -105,6 +118,9 @@ func (c *Client) doRaw(
 
 	resp, err := cfg.HTTPClient.Do(req)
 	if err != nil {
+		if rte := classifyTimeout(ctx, err, phase); rte != nil {
+			return nil, rte
+		}
 		return nil, newProviderError(providerName, err)
 	}
 
@@ -129,6 +145,9 @@ func (c *Client) rawPOST(
 	accept string,
 ) (*http.Response, []byte, error) {
 	cfg := c.api.GetConfig()
+	if err := timeoutsFromContext(ctx).validate(); err != nil {
+		return nil, nil, newInvalidRequestError(providerName, err)
+	}
 
 	var bodyReader io.Reader
 	if body != nil {
@@ -154,12 +173,18 @@ func (c *Client) rawPOST(
 
 	resp, err := cfg.HTTPClient.Do(req)
 	if err != nil {
+		if rte := classifyTimeout(ctx, err, TimeoutPhaseTotal); rte != nil {
+			return nil, nil, rte
+		}
 		return nil, nil, newProviderError(providerName, err)
 	}
 
 	buf, rerr := io.ReadAll(resp.Body)
 	_ = resp.Body.Close()
 	if rerr != nil {
+		if rte := classifyTimeout(ctx, rerr, TimeoutPhaseTotal); rte != nil {
+			return resp, nil, rte
+		}
 		return resp, nil, newProviderError(providerName, fmt.Errorf("read response: %w", rerr))
 	}
 	resp.Body = io.NopCloser(bytes.NewReader(buf))

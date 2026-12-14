@@ -389,6 +389,105 @@ if err != nil {
 fmt.Printf("%d results\n", len(results.Results))
 ```
 
+### Timeouts and cancellation
+
+Every method takes a `context.Context`. It is your own control over a call
+and is never overridden: cancel it to stop a call (or a stream), or give it a
+deadline to bound the whole call, stream body included. On top of it, the SDK
+offers four independent timeout knobs in `otari.Timeouts`:
+
+| Knob | Bounds | Default (SDK-built client) |
+|------|--------|-----------------------------|
+| `Connect` | Establishing a new connection (TCP dial and TLS handshake) | Go's own (30 s dial, 10 s TLS) |
+| `Total` | A non-streaming call, from start until the response body is read | 120 s |
+| `StreamHeaders` | A stream, from start until the response headers arrive | `Total` |
+| `StreamIdle` | A stream body: the wait for the next bytes | none |
+
+A per-call `Connect` bounds only the TCP dial; the TLS handshake uses the
+client-level value. `Total` never bounds a stream body, so a stream may run as
+long as the model keeps sending. To cap a whole stream, put a deadline on its context.
+
+```go
+client, err := otari.New(
+    otari.WithOtariKey("your-gateway-api-key"),
+    otari.WithBaseURL("http://localhost:8000"),
+    otari.WithTimeouts(otari.Timeouts{
+        Connect:       5 * time.Second,
+        Total:         60 * time.Second,
+        StreamHeaders: 30 * time.Second,
+        StreamIdle:    60 * time.Second,
+    }),
+)
+
+// Per call: set fields override the client's, unset fields inherit,
+// otari.NoTimeout turns a knob off for this call.
+ctx := otari.ContextWithTimeouts(ctx, otari.Timeouts{Total: 5 * time.Second})
+models, err := client.ListModels(ctx)
+```
+
+Layering, from lowest to highest: the SDK defaults, the client options
+(`WithTimeout`, then `WithTimeouts`, merged field by field), and per-call
+values from `ContextWithTimeouts` (also field by field). Your context composes
+with all of them, and whichever fires first wins; when both have fired, your
+context's error is reported. `WithTimeout(d)` keeps its meaning: it sets
+`Total` and `StreamHeaders` to `d`. A zero field means "unset"; a negative
+value other than `otari.NoTimeout` is rejected (by `New`, or by the call for a
+per-call value, with `ErrInvalidRequest`). The knobs apply to every method,
+including `ControlPlane` aliases and its `Raw` generated client.
+
+**Keepalives.** The gateway sends a keepalive on idle streams every 15 s by
+default (a `: keepalive` comment on chat and responses, an `event: ping` on
+messages). Any received bytes reset `StreamIdle`, so a long wait for the first
+token is not reported as idle while keepalives flow. Set `StreamIdle` to at
+least twice the keepalive interval: 30 s or more, 60 s recommended.
+
+**Which error you get.**
+
+| What ended the call | Error | Check |
+|---------------------|-------|-------|
+| An SDK knob fired | `*RequestTimeoutError` (`Phase`: `connect`, `headers`, `total` or `idle`; `Timeout`: the bound) | `errors.Is(err, otari.ErrRequestTimeout)`; also matches `context.DeadlineExceeded` |
+| Your `http.Client.Timeout` fired (see below) | `*RequestTimeoutError` with `Timeout` zero | `errors.Is(err, otari.ErrRequestTimeout)` |
+| You cancelled the context | the context's error | `errors.Is(err, context.Canceled)` |
+| Your context deadline passed | the context's error, not a `*RequestTimeoutError` | `errors.Is(err, context.DeadlineExceeded)` |
+| The gateway answered 504 | `*TimeoutError` | `errors.Is(err, otari.ErrTimeout)`; never `ErrRequestTimeout` |
+
+A timeout or cancellation in the middle of a stream is always reported on the
+error channel; the event channel never just closes as if the stream had
+completed.
+
+```go
+var rte *otari.RequestTimeoutError
+switch {
+case errors.As(err, &rte):
+    log.Printf("SDK timeout in %s phase (bound %v)", rte.Phase, rte.Timeout)
+case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+    log.Print("stopped by the caller's context")
+case errors.Is(err, otari.ErrTimeout):
+    log.Print("the gateway timed out (504)")
+}
+```
+
+**Cancelled work may still be charged.** Cancelling or timing out closes the
+connection, and the gateway stops generating, but the work it already did
+before noticing may still be billed.
+
+**Your own `http.Client`.** A client passed to `WithHTTPClient` is used as is:
+the SDK never modifies it or its `Transport` (it sends through a copy that
+wraps the transport). Its limits keep applying:
+
+- Its `Timeout` covers the whole call, and in `net/http` that includes reading
+  a stream body, so a client with a `Timeout` also caps streams. Use a client
+  with `Timeout: 0` plus `StreamIdle` if you stream for long. When its
+  `Timeout` fires, the error is a `*RequestTimeoutError` whose `Timeout` is
+  zero (the SDK does not know the value) and whose `Phase` is inferred.
+- The SDK's 120 s default does not apply. Knobs you set (`WithTimeout`,
+  `WithTimeouts`, `ContextWithTimeouts`) are added on top, so the tighter
+  bound wins.
+- `Connect` is ignored: configure dialing on your own transport.
+
+With the SDK-built client, stream bodies are no longer capped by `WithTimeout`
+(they used to be killed after 120 s by `http.Client.Timeout`).
+
 ### Error handling
 
 All errors are typed. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
@@ -452,7 +551,7 @@ Responses with no code, or a code not listed above, fall back to the status:
 | 424 | `*ProviderSetupError` | `ErrProviderSetup` | Provider or guardrail not set up; not retryable |
 | 429 | `*RateLimitError` | `ErrRateLimit` | Rate limit exceeded |
 | 502 | `*UpstreamProviderError` | `ErrUpstreamProvider` | Upstream provider unreachable |
-| 504 | `*TimeoutError` | `ErrTimeout` | Gateway timed out waiting for provider |
+| 504 | `*TimeoutError` | `ErrTimeout` | Gateway timed out waiting for provider (a client-side timeout is `*RequestTimeoutError` instead; see [Timeouts and cancellation](#timeouts-and-cancellation)) |
 | 3xx | (wrapped transport error) | `ErrRedirect` | Gateway answered with a redirect. The SDK never follows one, because the request carries credentials; set the base URL to the address the gateway answers on |
 
 ## Project Structure
