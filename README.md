@@ -599,6 +599,17 @@ go build ./...
 go vet ./...
 ```
 
+### Conformance tests
+
+`go test ./...` also runs the shared SDK conformance suite (tier 1, mocked
+replay) in `otari/conformance_test.go`. It drives the public API against
+`conformance/pack/`, a byte-identical vendored copy of the shared pack, served
+by a loopback replay server started with `python3` (3.8 or newer). Without
+`python3` the suite is skipped locally and fails when `CI=true`. Cases that
+are expected to fail are listed in `otari/xfail.json`; one that starts passing
+fails the run. Never edit files under `conformance/pack/`: an integrity test
+checks every byte against `MANIFEST.json` and `SOURCE`.
+
 ## Documentation
 
 - **[Full Documentation](https://mozilla-ai.github.io/otari/)** - Complete guides and API reference
