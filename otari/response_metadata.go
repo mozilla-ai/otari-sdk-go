@@ -29,7 +29,8 @@ const (
 // HTTP error only RequestID can be set.
 type ResponseMetadata struct {
 	// RequestID is the Otari-Request-ID response header. It is empty when the
-	// header is absent or the request did not receive an HTTP response.
+	// header is absent, is not printable non-whitespace ASCII of at most 128
+	// characters, or the request did not receive an HTTP response.
 	RequestID string
 
 	// Provider is the Otari-Provider header: the configured provider instance
@@ -88,7 +89,7 @@ type Cost struct {
 
 func responseMetadata(headers http.Header) ResponseMetadata {
 	return ResponseMetadata{
-		RequestID:      headers.Get(headerRequestID),
+		RequestID:      validHeaderID(headers.Get(headerRequestID)),
 		Provider:       headers.Get(headerProvider),
 		Model:          headers.Get(headerModel),
 		AttemptCount:   headerInt(headers, headerAttemptCount),

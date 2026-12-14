@@ -273,9 +273,26 @@ type ProviderSetupError struct {
 }
 
 // ProviderError is returned for general provider-side errors.
+//
+// A gateway HTTP 400 or 422 without a known gateway error code is a request
+// the gateway rejected as invalid: it stays a *ProviderError for
+// compatibility, and errors.Is also matches ErrInvalidRequest.
 type ProviderError struct {
 	OtariError
 	StatusCode int
+
+	// invalidRequest marks a 400/422 status fallback so that errors.Is also
+	// matches ErrInvalidRequest.
+	invalidRequest bool
+}
+
+// Is reports whether target is ErrProvider, or ErrInvalidRequest for a 400
+// or 422 status fallback.
+func (e *ProviderError) Is(target error) bool {
+	if e.invalidRequest && target == ErrInvalidRequest {
+		return true
+	}
+	return e.OtariError.Is(target)
 }
 
 // RateLimitError is returned when the API rate limit is exceeded (HTTP 429).
@@ -525,6 +542,7 @@ func classifyHTTPError(status int, header http.Header, body []byte, batchID, gat
 
 	err := newProviderError(providerName, cause)
 	err.StatusCode = status
+	err.invalidRequest = status == http.StatusBadRequest || status == http.StatusUnprocessableEntity
 	return err
 }
 
