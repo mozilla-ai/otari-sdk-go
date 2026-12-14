@@ -27,10 +27,14 @@ func (c *Client) doJSON(
 	out any,
 	batchID string,
 ) error {
-	_, err := c.doJSONWithMetadata(ctx, method, path, in, out, batchID, false)
+	_, err := c.doJSONWithMetadata(ctx, method, path, in, out, batchID, false, "")
 	return err
 }
 
+// doJSONWithMetadata is doJSON returning the response metadata.
+// idempotencyKey is sent as the Idempotency-Key header when non-empty; only
+// the buffered Chat, Messages and Responses methods pass one, already
+// validated. A keyed request maps its errors through mapIdempotentHTTPError.
 func (c *Client) doJSONWithMetadata(
 	ctx context.Context,
 	method, path string,
@@ -38,8 +42,9 @@ func (c *Client) doJSONWithMetadata(
 	out any,
 	batchID string,
 	withInlineCost bool,
+	idempotencyKey string,
 ) (ResponseMetadata, error) {
-	resp, err := c.doRaw(ctx, method, path, in, false)
+	resp, err := c.doRaw(ctx, method, path, in, false, idempotencyKey)
 	if err != nil {
 		return ResponseMetadata{}, err
 	}
@@ -55,6 +60,9 @@ func (c *Client) doJSONWithMetadata(
 	}
 
 	if resp.StatusCode >= http.StatusBadRequest {
+		if idempotencyKey != "" {
+			return metadata, mapIdempotentHTTPError(resp.StatusCode, resp.Header, body)
+		}
 		return metadata, mapHTTPError(resp.StatusCode, resp.Header, body, batchID)
 	}
 	if out != nil {
@@ -72,15 +80,24 @@ func (c *Client) doJSONWithMetadata(
 // doRaw opens an HTTP response through the generated client's configuration.
 // The caller owns the response body. The configured default headers carry the
 // per-mode auth, and streaming requests set Accept to text/event-stream.
+// idempotencyKey, when non-empty, is sent as the Idempotency-Key header after
+// the default headers. A streaming request whose context carries an
+// idempotency key (see ContextWithIdempotencyKey) fails here, before any I/O.
 func (c *Client) doRaw(
 	ctx context.Context,
 	method, path string,
 	in any,
 	stream bool,
+	idempotencyKey string,
 ) (*http.Response, error) {
 	cfg := c.api.GetConfig()
 	if err := timeoutsFromContext(ctx).validate(); err != nil {
 		return nil, newInvalidRequestError(providerName, err)
+	}
+	if stream {
+		if _, ok := idempotencyKeyFromContext(ctx); ok {
+			return nil, errIdempotencyKeyStreaming()
+		}
 	}
 	phase := TimeoutPhaseTotal
 	if stream {
@@ -114,6 +131,15 @@ func (c *Client) doRaw(
 	req.Header.Set("User-Agent", cfg.UserAgent)
 	for k, v := range cfg.DefaultHeader {
 		req.Header.Set(k, v)
+	}
+	if idempotencyKey != "" {
+		req.Header.Set(idempotencyKeyHeader, idempotencyKey)
+		// net/http's Transport treats a request with an Idempotency-Key
+		// header and a rewindable body as replayable, and resends it by
+		// itself when a reused connection fails before the response. The
+		// SDK never retries; the caller owns the retry. Without GetBody the
+		// transport cannot resend the body, so it surfaces the error.
+		req.GetBody = nil
 	}
 
 	resp, err := cfg.HTTPClient.Do(req)

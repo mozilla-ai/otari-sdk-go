@@ -33,6 +33,12 @@ before changing request behavior.
     `http.Client` has no `Timeout` for that reason. A user `WithHTTPClient` is never modified
     and keeps its own limits (its `Timeout` still caps streams); the 120 s default does not
     apply to it and `Connect` is ignored.
+  - `idempotency.go`: opt-in `ContextWithIdempotencyKey` (per-call, via context like
+    `ContextWithTimeouts`). Only buffered Chat/Messages/Responses send the `Idempotency-Key`
+    header; keyed streams fail locally with `ErrInvalidRequest`. Keyed requests clear
+    `req.GetBody` so `net/http` cannot resend them on its own: the SDK never retries.
+    A keyed 409 with `Retry-After` and no gateway code is `*IdempotencyInFlightError`
+    (`mapIdempotentHTTPError`); everything else keeps `mapHTTPError`.
   - `streaming.go`: hand-written SSE decoder (mirrors openai-go); the generated core can't
     stream. Streaming methods return `(<-chan T, <-chan error)` and honor `context` cancellation.
     A stream never ends silently: truncation, SDK timeouts and caller cancellation all reach
