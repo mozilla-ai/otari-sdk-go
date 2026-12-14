@@ -97,6 +97,15 @@ type ChatCompletionChunk struct {
 	Choices           []ChunkChoice `json:"choices"`
 	Usage             *Usage        `json:"usage,omitempty"`
 	SystemFingerprint string        `json:"system_fingerprint,omitempty"`
+
+	// Cost is the inline cost the gateway reported on the stream's terminal
+	// usage chunk: the chunk that carries usage and either has no choices
+	// (the include_usage chunk) or has a finish_reason. It is nil on every
+	// other chunk and when the gateway reported no cost. The gateway drops
+	// the include_usage chunk unless the request sets
+	// StreamOptions{IncludeUsage: true}. Cost is read from the wire by
+	// CompletionStream and is not part of the chunk's JSON encoding.
+	Cost *Cost `json:"-"`
 }
 
 // Choice represents a completion choice.
