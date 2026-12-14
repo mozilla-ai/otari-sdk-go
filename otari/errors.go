@@ -608,14 +608,14 @@ func extractGatewayCode(header http.Header, body []byte) string {
 	if json.Unmarshal(body, &parsed) != nil {
 		return ""
 	}
-	if code := validGatewayCode(jsonString(parsed.Code)); code != "" {
+	if code := validGatewayCode(jsonStringOrEmpty(parsed.Code)); code != "" {
 		return code
 	}
 	var detail struct {
 		Code json.RawMessage `json:"code"`
 	}
 	if len(parsed.Detail) > 0 && parsed.Detail[0] == '{' && json.Unmarshal(parsed.Detail, &detail) == nil {
-		return validGatewayCode(jsonString(detail.Code))
+		return validGatewayCode(jsonStringOrEmpty(detail.Code))
 	}
 	return ""
 }
@@ -627,15 +627,13 @@ func bodyStringField(body []byte, key string) string {
 	if len(body) == 0 || json.Unmarshal(body, &parsed) != nil {
 		return ""
 	}
-	return jsonString(parsed[key])
+	return jsonStringOrEmpty(parsed[key])
 }
 
-// jsonString decodes raw as a JSON string, returning "" for any other value.
-func jsonString(raw json.RawMessage) string {
-	var s string
-	if len(raw) == 0 || json.Unmarshal(raw, &s) != nil {
-		return ""
-	}
+// jsonStringOrEmpty decodes raw as a JSON string, returning "" for any other
+// value. It wraps jsonString from response_metadata.go.
+func jsonStringOrEmpty(raw json.RawMessage) string {
+	s, _ := jsonString(raw)
 	return s
 }
 
