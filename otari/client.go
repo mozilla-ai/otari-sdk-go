@@ -286,7 +286,7 @@ func (c *Client) completionStream(
 	params CompletionParams,
 	withMetadata bool,
 ) (<-chan ChatCompletionChunk, <-chan error, <-chan ResponseMetadata) {
-	return startSSE(ctx, c, "/chat/completions", func() (any, error) {
+	return startSSE(ctx, c, streamChat, "/chat/completions", func() (any, error) {
 		if err := validateCompletionParams(params); err != nil {
 			return nil, err
 		}
@@ -401,7 +401,7 @@ func (c *Client) messageStream(
 	withMetadata bool,
 ) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
 	body := messageBody(params, true)
-	return startSSE(ctx, c, "/messages", func() (any, error) {
+	return startSSE(ctx, c, streamMessages, "/messages", func() (any, error) {
 		if err := validateMessageParams(params); err != nil {
 			return nil, err
 		}
@@ -483,7 +483,7 @@ func (c *Client) responseStream(
 	withMetadata bool,
 ) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
 	body := responseBody(params, true)
-	return startSSE(ctx, c, "/responses", func() (any, error) {
+	return startSSE(ctx, c, streamResponses, "/responses", func() (any, error) {
 		if params.Model == "" {
 			return nil, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 		}
