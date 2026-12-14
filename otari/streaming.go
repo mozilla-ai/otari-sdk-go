@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 )
@@ -109,10 +110,29 @@ func eventData(e sseEvent) (payload []byte, done bool) {
 	return p, false
 }
 
+// streamKind selects the terminal rules consumeSSE applies to a stream.
+type streamKind int
+
+const (
+	// streamChat is /chat/completions: ends with [DONE], or at EOF once a
+	// choice has reported a finish_reason.
+	streamChat streamKind = iota
+	// streamResponses is /responses: ends with [DONE], or at a
+	// response.completed, response.incomplete or response.failed event.
+	streamResponses
+	// streamMessages is /messages: ends at message_stop (or [DONE]).
+	streamMessages
+)
+
+// errStreamTruncated is the cause of the ProviderError returned when a stream
+// closes cleanly before reaching its terminal event.
+var errStreamTruncated = errors.New("stream ended before completion; the response was truncated")
+
 // startSSE sends optional response metadata before decoding any events.
 func startSSE[T any](
 	ctx context.Context,
 	c *Client,
+	kind streamKind,
 	path string,
 	prepare func() (any, error),
 	decode func([]byte) (T, error),
@@ -151,7 +171,7 @@ func startSSE[T any](
 			return
 		}
 
-		if err := consumeSSE(resp, func(payload []byte) error {
+		if err := consumeSSE(ctx, resp, kind, func(payload []byte) error {
 			event, err := decode(payload)
 			if err != nil {
 				return err
@@ -170,16 +190,37 @@ func startSSE[T any](
 	return events, errs, metadata
 }
 
-// consumeSSE decodes events until the stream ends or sends [DONE]. An error
-// event sent after the stream opens ends it with a ProviderError.
-func consumeSSE(resp *http.Response, onEvent func([]byte) error) error {
+// consumeSSE decodes events and hands each payload to onEvent until the stream
+// reaches the terminal point for its kind. It returns nil only for a stream
+// that completed; every other ending is an error:
+//
+//   - an error event ends the stream with a ProviderError carrying only the
+//     gateway's message (anything after it, including [DONE], is not read);
+//   - a clean EOF before the terminal event is a truncation ProviderError;
+//   - a transport failure while reading is a ProviderError;
+//   - when ctx is done, ctx.Err() is returned (context.Canceled or
+//     context.DeadlineExceeded), never success.
+//
+// The response body is closed on every path.
+func consumeSSE(ctx context.Context, resp *http.Response, kind streamKind, onEvent func([]byte) error) error {
 	dec := newSSEDecoder(resp)
 	defer func() { _ = dec.Close() }()
 
+	finished := false // chat only: a choice reported a finish_reason
 	for dec.Next() {
-		payload, done := eventData(dec.Event())
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		evt := dec.Event()
+		payload, done := eventData(evt)
 		if done {
 			return nil
+		}
+		if evt.Type == "error" {
+			if err := streamError(payload); err != nil {
+				return err
+			}
+			return newProviderError(providerName, errors.New(defaultStreamErrorMessage))
 		}
 		if len(payload) == 0 {
 			continue
@@ -187,40 +228,152 @@ func consumeSSE(resp *http.Response, onEvent func([]byte) error) error {
 		if err := streamError(payload); err != nil {
 			return err
 		}
+
+		var terminal bool
+		switch kind {
+		case streamChat:
+			if hasFinishReason(payload) {
+				finished = true
+			}
+		case streamResponses:
+			switch eventType(payload) {
+			case "response.completed", "response.incomplete", "response.failed":
+				// response.failed is a protocol event: it is delivered to the
+				// caller like any other and ends the stream without an error.
+				terminal = true
+			}
+		case streamMessages:
+			if evt.Type == "ping" {
+				continue
+			}
+			switch eventType(payload) {
+			case "ping":
+				continue
+			case "message_stop":
+				terminal = true
+			}
+		}
+
 		if err := onEvent(payload); err != nil {
 			return err
 		}
+		if terminal {
+			return nil
+		}
+	}
+
+	// The request carries ctx, so a cancelled or expired context surfaces as
+	// a read error or an early EOF; report the context's own error instead.
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	if derr := dec.Err(); derr != nil {
 		return newProviderError(providerName, derr)
 	}
-	return nil
+	if kind == streamChat && finished {
+		return nil
+	}
+	return newProviderError(providerName, errStreamTruncated)
 }
 
-// streamError returns a ProviderError when an SSE payload carries a top-level
-// "error" object, which is how the gateway reports a failure after the response
-// status has already been sent. It returns nil for any other payload.
+// defaultStreamErrorMessage is used when an error event carries no usable
+// message.
+const defaultStreamErrorMessage = "An error occurred during streaming"
+
+// streamError returns a ProviderError when an SSE payload reports a failure,
+// which is how the gateway reports an error after the response status has
+// already been sent. A failure is a top-level "error" object (its "message"
+// is used) or a top-level "type" of "error" (the OpenAI-style passthrough, whose
+// top-level "message" is used). It returns nil for any other payload.
+//
+// Only the gateway's message (and a well-formed "code") is kept; the raw
+// payload never reaches the error.
 func streamError(payload []byte) error {
 	var event struct {
-		Error *struct {
+		Type    string          `json:"type"`
+		Message json.RawMessage `json:"message"`
+		Code    json.RawMessage `json:"code"`
+		Error   *struct {
 			Message json.RawMessage `json:"message"`
+			Code    json.RawMessage `json:"code"`
 		} `json:"error"`
 	}
-	if json.Unmarshal(payload, &event) != nil || event.Error == nil {
+	if json.Unmarshal(payload, &event) != nil {
+		return nil
+	}
+	var rawMessage, rawCode json.RawMessage
+	switch {
+	case event.Error != nil:
+		rawMessage, rawCode = event.Error.Message, event.Error.Code
+		if len(rawCode) == 0 {
+			rawCode = event.Code
+		}
+	case event.Type == "error":
+		rawMessage, rawCode = event.Message, event.Code
+	default:
 		return nil
 	}
 	var message string
-	if json.Unmarshal(event.Error.Message, &message) != nil || message == "" {
-		message = "An error occurred during streaming"
+	if json.Unmarshal(rawMessage, &message) != nil || message == "" {
+		message = defaultStreamErrorMessage
 	}
-	return newProviderError(providerName, errors.New(message))
+	perr := newProviderError(providerName, errors.New(message))
+	perr.GatewayCode = validGatewayCode(jsonStringOrEmpty(rawCode))
+	return perr
 }
 
-// jsonUnmarshal decodes an SSE payload into v, wrapping decode failures as a
-// provider error.
-func jsonUnmarshal(payload []byte, v any) error {
-	if err := json.Unmarshal(payload, v); err != nil {
-		return newProviderError(providerName, err)
+// eventType returns the top-level "type" field of a JSON payload, or "".
+func eventType(payload []byte) string {
+	var event struct {
+		Type string `json:"type"`
 	}
-	return nil
+	if json.Unmarshal(payload, &event) != nil {
+		return ""
+	}
+	return event.Type
+}
+
+// hasFinishReason reports whether any choice in a chat completion chunk has a
+// non-null finish_reason.
+func hasFinishReason(payload []byte) bool {
+	var chunk struct {
+		Choices []struct {
+			FinishReason *string `json:"finish_reason"`
+		} `json:"choices"`
+	}
+	if json.Unmarshal(payload, &chunk) != nil {
+		return false
+	}
+	for _, choice := range chunk.Choices {
+		if choice.FinishReason != nil && *choice.FinishReason != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// errStreamDecode is the fixed cause of a stream event decode failure.
+var errStreamDecode = errors.New("failed to decode stream event")
+
+// jsonUnmarshal decodes an SSE payload into v, wrapping decode failures as a
+// provider error. The error keeps only structural decoder details (offset,
+// JSON kind, target type), never the payload, since the decoder's own message
+// can quote payload bytes.
+func jsonUnmarshal(payload []byte, v any) error {
+	err := json.Unmarshal(payload, v)
+	if err == nil {
+		return nil
+	}
+	var syntaxErr *json.SyntaxError
+	var typeErr *json.UnmarshalTypeError
+	switch {
+	case errors.As(err, &syntaxErr):
+		err = fmt.Errorf("%w: invalid JSON at offset %d", errStreamDecode, syntaxErr.Offset)
+	case errors.As(err, &typeErr):
+		err = fmt.Errorf("%w: cannot decode JSON %s into %s at offset %d",
+			errStreamDecode, typeErr.Value, typeErr.Type, typeErr.Offset)
+	default:
+		err = errStreamDecode
+	}
+	return newProviderError(providerName, err)
 }
