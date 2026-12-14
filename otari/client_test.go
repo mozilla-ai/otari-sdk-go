@@ -66,6 +66,7 @@ func TestNew(t *testing.T) {
 	t.Run("auto-detects platform mode from env token", func(t *testing.T) {
 		t.Setenv(envAPIBase, "http://localhost:8000")
 		t.Setenv(envPlatformToken, "tk_auto_detected")
+		t.Setenv(envAPIKey, "")
 
 		client, err := New()
 		require.NoError(t, err)
@@ -110,7 +111,6 @@ func TestNew(t *testing.T) {
 	t.Run("platform mode defaults to hosted base URL with explicit API key", func(t *testing.T) {
 		t.Setenv(envAPIBase, "")
 		t.Setenv(envPlatformToken, "")
-		t.Setenv(envPlatformTokenLegacy, "")
 
 		client, err := New(
 			WithAPIKey("tk_x"),
@@ -125,7 +125,6 @@ func TestNew(t *testing.T) {
 	t.Run("platform mode defaults to hosted base URL with OTARI_AI_TOKEN env", func(t *testing.T) {
 		t.Setenv(envAPIBase, "")
 		t.Setenv(envPlatformToken, "tk_from_env")
-		t.Setenv(envPlatformTokenLegacy, "")
 		t.Setenv(envAPIKey, "")
 
 		client, err := New()
@@ -139,7 +138,6 @@ func TestNew(t *testing.T) {
 	t.Run("non-platform mode still requires base URL when none provided", func(t *testing.T) {
 		t.Setenv(envAPIBase, "")
 		t.Setenv(envPlatformToken, "")
-		t.Setenv(envPlatformTokenLegacy, "")
 		t.Setenv(envAPIKey, "")
 
 		client, err := New(WithOtariKey("gw_key"))
@@ -148,37 +146,9 @@ func TestNew(t *testing.T) {
 		require.Contains(t, err.Error(), "otari base URL is required")
 	})
 
-	t.Run("OTARI_AI_TOKEN takes precedence over legacy env var", func(t *testing.T) {
-		t.Setenv(envAPIBase, "")
-		t.Setenv(envPlatformToken, "tk_canonical")
-		t.Setenv(envPlatformTokenLegacy, "tk_legacy")
-		t.Setenv(envAPIKey, "")
-
-		client, err := New()
-		require.NoError(t, err)
-		require.NotNil(t, client)
-		require.True(t, client.platformMode)
-		require.Equal(t, "tk_canonical", client.platformToken)
-	})
-
-	t.Run("legacy GATEWAY_PLATFORM_TOKEN works when canonical is unset", func(t *testing.T) {
-		t.Setenv(envAPIBase, "")
-		t.Setenv(envPlatformToken, "")
-		t.Setenv(envPlatformTokenLegacy, "tk_legacy")
-		t.Setenv(envAPIKey, "")
-
-		client, err := New()
-		require.NoError(t, err)
-		require.NotNil(t, client)
-		require.True(t, client.platformMode)
-		require.Equal(t, "tk_legacy", client.platformToken)
-		require.Equal(t, defaultPlatformBaseURL, client.apiBase)
-	})
-
 	t.Run("explicit base URL overrides hosted default in platform mode", func(t *testing.T) {
 		t.Setenv(envAPIBase, "")
 		t.Setenv(envPlatformToken, "")
-		t.Setenv(envPlatformTokenLegacy, "")
 
 		client, err := New(
 			WithBaseURL("http://localhost:8000"),
@@ -321,7 +291,6 @@ func TestPlatformModeDetection(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(envAPIBase, "http://localhost:8000")
 			t.Setenv(envPlatformToken, tc.envPlatformToken)
-			t.Setenv(envPlatformTokenLegacy, "")
 			t.Setenv(envAPIKey, tc.envAPIKey)
 
 			var opts []Option
@@ -376,7 +345,7 @@ func TestExtraValueHandling(t *testing.T) {
 			wantAuthorization: "",
 		},
 		{
-			name:              "empty-string otari_key falls through to GATEWAY_API_KEY env var",
+			name:              "empty-string otari_key falls through to OTARI_API_KEY env var",
 			extraKey:          extraKeyOtariKey,
 			extraValue:        "",
 			envAPIKey:         "env_fallback_key",
@@ -2155,7 +2124,7 @@ func TestIntegrationCompletion(t *testing.T) {
 
 	otariURL, token := otariCredentials()
 	if otariURL == "" || token == "" {
-		t.Skip("GATEWAY_API_BASE and GATEWAY_PLATFORM_TOKEN not set")
+		t.Skip("OTARI_API_BASE and OTARI_AI_TOKEN not set")
 	}
 
 	client, err := New(
@@ -2191,7 +2160,7 @@ func TestIntegrationCompletionStream(t *testing.T) {
 
 	otariURL, token := otariCredentials()
 	if otariURL == "" || token == "" {
-		t.Skip("GATEWAY_API_BASE and GATEWAY_PLATFORM_TOKEN not set")
+		t.Skip("OTARI_API_BASE and OTARI_AI_TOKEN not set")
 	}
 
 	client, err := New(
@@ -2235,7 +2204,7 @@ func TestIntegrationModeration(t *testing.T) {
 
 	otariURL, token := otariCredentials()
 	if otariURL == "" || token == "" {
-		t.Skip("GATEWAY_API_BASE and GATEWAY_PLATFORM_TOKEN not set")
+		t.Skip("OTARI_API_BASE and OTARI_AI_TOKEN not set")
 	}
 
 	client, err := New(

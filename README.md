@@ -81,14 +81,13 @@ For the hosted platform, set the platform-token environment variable:
 
 ```bash
 export OTARI_AI_TOKEN="tk_your_api_token"
-# GATEWAY_PLATFORM_TOKEN is still accepted as a legacy alias.
 ```
 
 For a self-hosted gateway, set the base URL and gateway API key:
 
 ```bash
-export GATEWAY_API_BASE="http://localhost:8000"
-export GATEWAY_API_KEY="your-key-here"
+export OTARI_API_BASE="http://localhost:8000"
+export OTARI_API_KEY="your-key-here"
 ```
 
 Alternatively, pass credentials directly when creating the client (see [Authentication](#authentication)).
@@ -106,7 +105,7 @@ client, err := otari.New(
 )
 ```
 
-The token can also be supplied via the `OTARI_AI_TOKEN` environment variable (legacy alias `GATEWAY_PLATFORM_TOKEN`), in which case `otari.New(otari.WithPlatformMode())` picks it up automatically.
+The token can also be supplied via the `OTARI_AI_TOKEN` environment variable, in which case `otari.New(otari.WithPlatformMode())` picks it up automatically.
 
 **Self-hosted mode** sends the API key via the custom `Otari-Key: Bearer …` header and requires a base URL. Run the gateway yourself following the setup in the [otari repo](https://github.com/mozilla-ai/otari), make sure it has provider keys configured, then point the SDK at it:
 
@@ -117,7 +116,7 @@ client, err := otari.New(
 )
 ```
 
-The base URL is the gateway origin. The SDK appends the `/api/v1` API root itself, so do not include it in the base URL. The base URL and key can also come from the `GATEWAY_API_BASE` and `GATEWAY_API_KEY` environment variables. When no explicit credentials are provided, `otari.New()` resolves the mode from the environment: a platform token (`OTARI_AI_TOKEN` / `GATEWAY_PLATFORM_TOKEN`) selects platform mode against the hosted gateway, otherwise `GATEWAY_API_BASE` + `GATEWAY_API_KEY` select self-hosted mode.
+The base URL is the gateway origin. The SDK appends the `/api/v1` API root itself, so do not include it in the base URL. The base URL and key can also come from the `OTARI_API_BASE` and `OTARI_API_KEY` environment variables. When no explicit credentials are provided, `otari.New()` resolves the mode from the environment: a platform token (`OTARI_AI_TOKEN`) selects platform mode against the hosted gateway, otherwise `OTARI_API_BASE` + `OTARI_API_KEY` select self-hosted mode.
 
 ## Usage
 

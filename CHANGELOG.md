@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.73.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.5.0...v0.73.0) (2026-12-14)
+
+
+### Features
+
+* regenerate SDK client core from Otari OpenAPI spec ([#52](https://github.com/mozilla-ai/otari-sdk-go/issues/52)) ([0dcef58](https://github.com/mozilla-ai/otari-sdk-go/commit/0dcef58c8d8c82c6b9a2eaac7dc0ff3d052b79c4))
+
+
+### Continuous Integration
+
+* version the SDK with the Otari release it is generated from ([#54](https://github.com/mozilla-ai/otari-sdk-go/issues/54)) ([4810c4d](https://github.com/mozilla-ai/otari-sdk-go/commit/4810c4d8e9fb722831c32ad0e837f886810ea33f))
+
+## [0.5.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.4.0...v0.5.0) (2026-12-14)
+
+
+### Features
+
+* regenerate SDK client core from Otari OpenAPI spec ([#50](https://github.com/mozilla-ai/otari-sdk-go/issues/50)) ([90bee64](https://github.com/mozilla-ai/otari-sdk-go/commit/90bee642a5baf632f43218088c9575251fb9d27f))
+
+## [0.4.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.3.1...v0.4.0) (2026-12-14)
+
+
+### Features
+
+* regenerate SDK client core from Otari OpenAPI spec ([#44](https://github.com/mozilla-ai/otari-sdk-go/issues/44)) ([8d9d4dc](https://github.com/mozilla-ai/otari-sdk-go/commit/8d9d4dcb376caf4a0750f04430e3fd2549260fe1))
+* regenerate SDK client core from Otari OpenAPI spec ([#45](https://github.com/mozilla-ai/otari-sdk-go/issues/45)) ([b55a550](https://github.com/mozilla-ai/otari-sdk-go/commit/b55a550173b17fe54ca1801f38c4b679a122b8d7))
+* regenerate SDK client core from Otari OpenAPI spec ([#48](https://github.com/mozilla-ai/otari-sdk-go/issues/48)) ([2dee9e3](https://github.com/mozilla-ai/otari-sdk-go/commit/2dee9e303b7fee1cfad4de5dbc21423b207f3de9))
+* regenerate SDK client core from Otari OpenAPI spec ([#49](https://github.com/mozilla-ai/otari-sdk-go/issues/49)) ([f129447](https://github.com/mozilla-ai/otari-sdk-go/commit/f129447cb796bce98c21296186d1f07f2408f241))
+
+
+### Bug Fixes
+
+* build against the regenerated client core (otari v0.73.0) ([#41](https://github.com/mozilla-ai/otari-sdk-go/issues/41)) ([e90b46b](https://github.com/mozilla-ai/otari-sdk-go/commit/e90b46b261c765806dafd1a03dddd58ceeaf23ad))
+* preserve streaming tool call indices ([#40](https://github.com/mozilla-ai/otari-sdk-go/issues/40)) ([635b425](https://github.com/mozilla-ai/otari-sdk-go/commit/635b4256b4528bf10dda62ceaf843375d447bc2d))
+* refuse to follow redirects ([7fa6869](https://github.com/mozilla-ai/otari-sdk-go/commit/7fa68694cc8e43c6e91fa44ac46a70752ab93451))
+
 ## [0.3.1](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.3.0...v0.3.1) (2026-09-25)
 
 
