@@ -21,8 +21,10 @@ type config struct {
 	// extra holds provider-specific configuration options.
 	extra map[string]any
 
-	// timeout is the request timeout. If zero, a default timeout is used.
-	timeout time.Duration
+	// timeouts holds the client-level timeout knobs set by WithTimeout and
+	// WithTimeouts. Unset fields fall back to defaultTimeout only when the
+	// SDK builds the HTTP client.
+	timeouts Timeouts
 
 	// httpClient is a custom HTTP client. Access via httpClientValue() method which
 	// handles lazy creation with the configured timeout if not explicitly set.
@@ -35,9 +37,7 @@ type Option func(*config) error
 
 // newConfig creates a config with the given options applied.
 func newConfig(opts ...Option) (*config, error) {
-	cfg := &config{
-		timeout: 120 * time.Second,
-	}
+	cfg := &config{}
 
 	for _, opt := range opts {
 		if opt == nil {
@@ -87,6 +87,15 @@ func WithBaseURL(baseURL string) Option {
 
 // WithHTTPClient sets a custom HTTP client. The SDK uses a copy of it that
 // refuses redirects (see ErrRedirect), so its CheckRedirect is not called.
+// The client itself and its Transport are never modified.
+//
+// The client's own limits keep applying, including its Timeout, which in
+// net/http also caps reading a stream body; use a client with Timeout 0 and
+// the Timeouts knobs to bound streams by idle time instead. When the client's
+// Timeout fires, the error is a *RequestTimeoutError whose Timeout is zero.
+// The SDK's default timeout does not apply to a custom client: only knobs set
+// with WithTimeout, WithTimeouts or ContextWithTimeouts are added on top, as
+// tighter bounds. Timeouts.Connect is ignored.
 func WithHTTPClient(client *http.Client) Option {
 	return func(c *config) error {
 		if client == nil {
@@ -97,13 +106,32 @@ func WithHTTPClient(client *http.Client) Option {
 	}
 }
 
-// WithTimeout sets the request timeout.
+// WithTimeout bounds non-streaming requests (Timeouts.Total) and the wait for
+// a stream's response headers (Timeouts.StreamHeaders) by d. It does not bound
+// a stream body; see WithTimeouts for StreamIdle. The default, when the SDK
+// builds the HTTP client, is 120 seconds.
 func WithTimeout(d time.Duration) Option {
 	return func(c *config) error {
 		if d <= 0 {
 			return fmt.Errorf("timeout must be positive, got %v", d)
 		}
-		c.timeout = d
+		c.timeouts.Total = d
+		c.timeouts.StreamHeaders = d
+		return nil
+	}
+}
+
+// WithTimeouts sets the client-level timeout knobs. Fields are merged one by
+// one over earlier options (such as WithTimeout): a zero field leaves the
+// current value, NoTimeout turns the knob off. A negative value other than
+// NoTimeout is an error. Per-call values set with ContextWithTimeouts
+// override these field by field.
+func WithTimeouts(t Timeouts) Option {
+	return func(c *config) error {
+		if err := t.validate(); err != nil {
+			return err
+		}
+		c.timeouts = c.timeouts.merge(t)
 		return nil
 	}
 }
@@ -147,15 +175,26 @@ func (c *config) extraValue(key string) (any, bool) {
 }
 
 // httpClientValue returns the HTTP client the SDK sends with: a copy of the
-// custom client, or one built with the configured timeout. Either way it
-// refuses redirects.
+// custom client, or one the SDK builds. Either way it refuses redirects, and
+// its transport (wrapped, never modified) enforces the Timeouts knobs.
+//
+// The SDK-built client has no http.Client.Timeout: that field would also cap
+// stream bodies. Total is enforced per request by the transport instead.
 func (c *config) httpClientValue() *http.Client {
 	c.httpClientOnce.Do(func() {
-		hc := &http.Client{Timeout: c.timeout}
+		var hc *http.Client
+		dt := &deadlineTransport{defaults: c.timeouts}
 		if c.httpClient != nil {
 			custom := *c.httpClient
 			hc = &custom
+			dt.base = custom.Transport
+		} else {
+			hc = &http.Client{}
+			// An unset StreamHeaders falls back to Total (see effective).
+			dt.defaults = Timeouts{Total: defaultTimeout}.merge(c.timeouts)
+			dt.base, dt.sdkDial = sdkTransport(dt.defaults.effective().Connect)
 		}
+		hc.Transport = dt
 		hc.CheckRedirect = refuseRedirect
 		c.httpClient = hc
 	})

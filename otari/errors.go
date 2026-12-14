@@ -1,6 +1,7 @@
 package otari
 
 import (
+	"context"
 	"encoding/json"
 	stderrors "errors"
 	"fmt"
@@ -8,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Error codes used in OtariError.Code field.
@@ -666,4 +668,66 @@ func batchStatusFromBody(body []byte, detail string) string {
 		return m[1]
 	}
 	return ""
+}
+
+// ErrRequestTimeout is matched by errors.Is when a timeout the SDK enforces
+// fired (see Timeouts), or when the caller's own http.Client timed out. It is
+// distinct from ErrTimeout, which is the gateway's HTTP 504, and from the
+// caller's context ending, which surfaces as context.Canceled or
+// context.DeadlineExceeded without a *RequestTimeoutError.
+var ErrRequestTimeout = stderrors.New("otari: request timeout")
+
+// Timeout phases reported in RequestTimeoutError.Phase.
+const (
+	// TimeoutPhaseConnect: establishing the connection took too long.
+	TimeoutPhaseConnect = "connect"
+	// TimeoutPhaseHeaders: a stream's response headers took too long.
+	TimeoutPhaseHeaders = "headers"
+	// TimeoutPhaseTotal: a non-streaming request took too long, or the
+	// caller's http.Client.Timeout fired.
+	TimeoutPhaseTotal = "total"
+	// TimeoutPhaseIdle: a stream body went quiet for too long.
+	TimeoutPhaseIdle = "idle"
+)
+
+// RequestTimeoutError is returned when a client-side timeout fired before the
+// request completed: one of the SDK's Timeouts knobs, or a limit of an
+// http.Client supplied with WithHTTPClient. It matches
+// errors.Is(err, ErrRequestTimeout) and errors.Is(err, context.DeadlineExceeded),
+// never ErrTimeout (the gateway's 504).
+type RequestTimeoutError struct {
+	// Phase is the phase that timed out: TimeoutPhaseConnect,
+	// TimeoutPhaseHeaders, TimeoutPhaseTotal or TimeoutPhaseIdle.
+	Phase string
+
+	// Timeout is the configured bound that fired. It is zero when the
+	// timeout came from a limit the SDK did not configure, such as the
+	// Timeout of an http.Client passed to WithHTTPClient.
+	Timeout time.Duration
+
+	// cause is the transport error, kept for the message only.
+	cause error
+}
+
+// Error implements the error interface.
+func (e *RequestTimeoutError) Error() string {
+	msg := fmt.Sprintf("otari: request timeout in %s phase", e.Phase)
+	if e.Timeout > 0 {
+		msg += fmt.Sprintf(" after %v", e.Timeout)
+	}
+	if e.cause != nil {
+		msg += ": " + e.cause.Error()
+	}
+	return msg
+}
+
+// Is reports whether target is ErrRequestTimeout.
+func (e *RequestTimeoutError) Is(target error) bool {
+	return target == ErrRequestTimeout
+}
+
+// Unwrap returns context.DeadlineExceeded, so existing
+// errors.Is(err, context.DeadlineExceeded) checks keep matching.
+func (e *RequestTimeoutError) Unwrap() error {
+	return context.DeadlineExceeded
 }

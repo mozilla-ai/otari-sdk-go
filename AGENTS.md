@@ -25,13 +25,25 @@ before changing request behavior.
     (`Completion`/`CompletionStream`, `Message`/`MessageStream`, `Response`/`ResponseStream`,
     `Embedding`, `ListModels`).
   - `config.go`: functional options (`WithAPIKey`, `WithBaseURL`, `WithHTTPClient`,
-    `WithTimeout`, `WithOtariKey`, `WithPlatformMode`).
+    `WithTimeout`, `WithTimeouts`, `WithOtariKey`, `WithPlatformMode`).
+  - `deadline.go`: timeout knobs (`Timeouts{Connect, Total, StreamHeaders, StreamIdle}`,
+    `NoTimeout`, per-call `ContextWithTimeouts`). They are enforced by `deadlineTransport`, a
+    `RoundTripper` wrapped around the HTTP client's transport, so hand-written, generated and
+    `ControlPlane().Raw` calls all get them. `Total` never bounds a stream body; the SDK-built
+    `http.Client` has no `Timeout` for that reason. A user `WithHTTPClient` is never modified
+    and keeps its own limits (its `Timeout` still caps streams); the 120 s default does not
+    apply to it and `Connect` is ignored.
   - `streaming.go`: hand-written SSE decoder (mirrors openai-go); the generated core can't
     stream. Streaming methods return `(<-chan T, <-chan error)` and honor `context` cancellation.
+    A stream never ends silently: truncation, SDK timeouts and caller cancellation all reach
+    the error channel.
   - `errors.go`: typed error hierarchy with **sentinel errors** (`ErrAuthentication`,
     `ErrRateLimit`, `ErrInsufficientFunds`, `ErrUpstreamProvider`, `ErrTimeout`,
     `ErrBatchNotComplete`, `ErrUnsupported`, ...) plus structs carrying fields (e.g.
     `BatchNotCompleteError{BatchID, Status}`); HTTP status → typed error in one place.
+    Client-side timeouts are `*RequestTimeoutError` / `ErrRequestTimeout` (also matching
+    `context.DeadlineExceeded`); keep them distinct from the gateway 504 (`ErrTimeout`) and
+    from the caller's own context errors, which must win when both fired.
   - `batch.go`, `moderation.go`, `rerank.go`, `control_plane.go`: endpoint wrappers
     (`control_plane.go` exposes the management API: keys/users/budgets/pricing/usage).
   - `types.go`, `conversion.go`, `request.go`, `transport.go`: request/response types,
@@ -85,6 +97,8 @@ and skip when one is not available.
   still classify errors in both auth modes.
 - Touched streaming → exercise the channel-based stream tests; verify context cancellation closes
   channels.
+- Touched timeouts or the HTTP client → `go test -race ./otari/ -run 'Deadline|Stream'`
+  (`deadline_test.go` covers the knobs, error identity and the user `http.Client` cases).
 - Added/removed an endpoint wrapper → update the canonical `sdk-endpoints.txt` in `mozilla-ai/otari` (`scripts/sdk_codegen/`); the copy here is regenerated.
 - Always run `gofmt -l .` (expect empty), `go vet ./...`, and `go test ./...` before a PR.
 

@@ -197,7 +197,8 @@ func startSSE[T any](
 //   - an error event ends the stream with a ProviderError carrying only the
 //     gateway's message (anything after it, including [DONE], is not read);
 //   - a clean EOF before the terminal event is a truncation ProviderError;
-//   - a transport failure while reading is a ProviderError;
+//   - a transport failure while reading is a ProviderError, except a
+//     client-side timeout, which is a *RequestTimeoutError;
 //   - when ctx is done, ctx.Err() is returned (context.Canceled or
 //     context.DeadlineExceeded), never success.
 //
@@ -268,6 +269,11 @@ func consumeSSE(ctx context.Context, resp *http.Response, kind streamKind, onEve
 		return err
 	}
 	if derr := dec.Err(); derr != nil {
+		// An SDK timer (StreamHeaders, StreamIdle) or the caller's own
+		// http.Client.Timeout ended the read.
+		if rte := classifyTimeout(ctx, derr, TimeoutPhaseTotal); rte != nil {
+			return rte
+		}
 		return newProviderError(providerName, derr)
 	}
 	if kind == streamChat && finished {

@@ -14,11 +14,16 @@ import (
 // the same way as inference via errors.Is/errors.As. When the generated call
 // returns an error for an HTTP error status (>= 400), it surfaces the
 // corresponding typed error (e.g. *AuthenticationError, *RateLimitError)
-// instead of the raw *client.GenericOpenAPIError. Transport-level failures
-// (no response) and successes pass through unchanged.
-func translate(resp *http.Response, err error) error {
+// instead of the raw *client.GenericOpenAPIError. A client-side timeout (an
+// SDK Timeouts knob, or the caller's http.Client.Timeout) surfaces as a
+// *RequestTimeoutError. Other transport-level failures (no response) and
+// successes pass through unchanged.
+func translate(ctx context.Context, resp *http.Response, err error) error {
 	if err == nil {
 		return nil
+	}
+	if rte := classifyTimeout(ctx, err, TimeoutPhaseTotal); rte != nil {
+		return rte
 	}
 	if resp == nil || resp.StatusCode < 400 {
 		return err
@@ -64,12 +69,12 @@ type KeysResource struct{ api *client.KeysAPIService }
 
 func (r KeysResource) Create(ctx context.Context, req client.CreateKeyRequest) (*client.CreateKeyResponse, *http.Response, error) {
 	v, resp, err := r.api.KeysCreateKey(ctx).CreateKeyRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r KeysResource) Get(ctx context.Context, keyID string) (*client.KeyInfo, *http.Response, error) {
 	v, resp, err := r.api.KeysGetKey(ctx, keyID).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r KeysResource) List(ctx context.Context, skip, limit *int32) ([]client.KeyInfo, *http.Response, error) {
@@ -81,17 +86,17 @@ func (r KeysResource) List(ctx context.Context, skip, limit *int32) ([]client.Ke
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r KeysResource) Update(ctx context.Context, keyID string, req client.UpdateKeyRequest) (*client.KeyInfo, *http.Response, error) {
 	v, resp, err := r.api.KeysUpdateKey(ctx, keyID).UpdateKeyRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r KeysResource) Delete(ctx context.Context, keyID string) (*http.Response, error) {
 	resp, err := r.api.KeysDeleteKey(ctx, keyID).Execute()
-	return resp, translate(resp, err)
+	return resp, translate(ctx, resp, err)
 }
 
 // UsersResource exposes ergonomic aliases for the users management endpoints.
@@ -99,12 +104,12 @@ type UsersResource struct{ api *client.UsersAPIService }
 
 func (r UsersResource) Create(ctx context.Context, req client.CreateUserRequest) (*client.UserResponse, *http.Response, error) {
 	v, resp, err := r.api.UsersCreateUser(ctx).CreateUserRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r UsersResource) Get(ctx context.Context, userID string) (*client.UserResponse, *http.Response, error) {
 	v, resp, err := r.api.UsersGetUser(ctx, userID).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r UsersResource) List(ctx context.Context, skip, limit *int32) ([]client.UserResponse, *http.Response, error) {
@@ -116,17 +121,17 @@ func (r UsersResource) List(ctx context.Context, skip, limit *int32) ([]client.U
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r UsersResource) Update(ctx context.Context, userID string, req client.UpdateUserRequest) (*client.UserResponse, *http.Response, error) {
 	v, resp, err := r.api.UsersUpdateUser(ctx, userID).UpdateUserRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r UsersResource) Delete(ctx context.Context, userID string) (*http.Response, error) {
 	resp, err := r.api.UsersDeleteUser(ctx, userID).Execute()
-	return resp, translate(resp, err)
+	return resp, translate(ctx, resp, err)
 }
 
 func (r UsersResource) GetUsage(ctx context.Context, userID string, skip, limit *int32) ([]client.UsageLogResponse, *http.Response, error) {
@@ -138,7 +143,7 @@ func (r UsersResource) GetUsage(ctx context.Context, userID string, skip, limit 
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 // BudgetsResource exposes ergonomic aliases for the budgets management endpoints.
@@ -146,12 +151,12 @@ type BudgetsResource struct{ api *client.BudgetsAPIService }
 
 func (r BudgetsResource) Create(ctx context.Context, req client.CreateBudgetRequest) (*client.BudgetResponse, *http.Response, error) {
 	v, resp, err := r.api.BudgetsCreateBudget(ctx).CreateBudgetRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r BudgetsResource) Get(ctx context.Context, budgetID string) (*client.BudgetResponse, *http.Response, error) {
 	v, resp, err := r.api.BudgetsGetBudget(ctx, budgetID).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r BudgetsResource) List(ctx context.Context, skip, limit *int32) ([]client.BudgetResponse, *http.Response, error) {
@@ -163,17 +168,17 @@ func (r BudgetsResource) List(ctx context.Context, skip, limit *int32) ([]client
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r BudgetsResource) Update(ctx context.Context, budgetID string, req client.UpdateBudgetRequest) (*client.BudgetResponse, *http.Response, error) {
 	v, resp, err := r.api.BudgetsUpdateBudget(ctx, budgetID).UpdateBudgetRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r BudgetsResource) Delete(ctx context.Context, budgetID string) (*http.Response, error) {
 	resp, err := r.api.BudgetsDeleteBudget(ctx, budgetID).Execute()
-	return resp, translate(resp, err)
+	return resp, translate(ctx, resp, err)
 }
 
 // PricingResource exposes ergonomic aliases for the model-pricing management endpoints.
@@ -188,7 +193,7 @@ func (r PricingResource) List(ctx context.Context, skip, limit *int32) ([]client
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r PricingResource) Get(ctx context.Context, modelKey string, asOf *time.Time) (*client.PricingResponse, *http.Response, error) {
@@ -197,12 +202,12 @@ func (r PricingResource) Get(ctx context.Context, modelKey string, asOf *time.Ti
 		req = req.AsOf(*asOf)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r PricingResource) Set(ctx context.Context, req client.SetPricingRequest) (*client.PricingResponse, *http.Response, error) {
 	v, resp, err := r.api.PricingSetPricing(ctx).SetPricingRequest(req).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 func (r PricingResource) Delete(ctx context.Context, modelKey string, effectiveAt *time.Time) (*http.Response, error) {
@@ -211,12 +216,12 @@ func (r PricingResource) Delete(ctx context.Context, modelKey string, effectiveA
 		req = req.EffectiveAt(*effectiveAt)
 	}
 	resp, err := req.Execute()
-	return resp, translate(resp, err)
+	return resp, translate(ctx, resp, err)
 }
 
 func (r PricingResource) GetHistory(ctx context.Context, modelKey string) ([]client.PricingResponse, *http.Response, error) {
 	v, resp, err := r.api.PricingGetPricingHistory(ctx, modelKey).Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 // UsageResource exposes ergonomic aliases for the usage-log management endpoints.
@@ -243,7 +248,7 @@ func (r UsageResource) List(ctx context.Context, startDate, endDate *time.Time, 
 		req = req.Limit(*limit)
 	}
 	v, resp, err := req.Execute()
-	return v, resp, translate(resp, err)
+	return v, resp, translate(ctx, resp, err)
 }
 
 // ControlPlane returns a typed client for the gateway management endpoints
