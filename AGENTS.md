@@ -40,7 +40,7 @@ before changing request behavior.
 ### Two auth modes (must both keep working)
 - **Platform** (`WithPlatformMode()` + token, env `OTARI_AI_TOKEN`): `Authorization: Bearer`,
   base URL defaults to the hosted gateway.
-- **Self-hosted** (`WithOtariKey()`, env `GATEWAY_API_KEY` / `GATEWAY_API_BASE`): `Otari-Key`
+- **Self-hosted** (`WithOtariKey()`, env `OTARI_API_KEY` / `OTARI_API_BASE`): `Otari-Key`
   header. Auth headers are set as defaults on the generated client's configuration.
 Typed error mapping applies in both modes.
 

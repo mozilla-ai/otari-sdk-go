@@ -30,20 +30,15 @@ const (
 
 	// envAPIBase is the environment variable read for the base URL
 	// when WithBaseURL is not passed to New.
-	envAPIBase = "GATEWAY_API_BASE"
+	envAPIBase = "OTARI_API_BASE"
 
 	// envAPIKey is the environment variable read for the API key used
 	// in non-platform mode when WithOtariKey is not passed to New.
-	envAPIKey = "GATEWAY_API_KEY"
+	envAPIKey = "OTARI_API_KEY"
 
-	// envPlatformToken is the canonical environment variable read for the
-	// platform token used as Bearer auth in platform mode.
+	// envPlatformToken is the environment variable read for the platform
+	// token used as Bearer auth in platform mode.
 	envPlatformToken = "OTARI_AI_TOKEN"
-
-	// envPlatformTokenLegacy is the legacy alias for the platform token
-	// environment variable. It is consulted only when envPlatformToken
-	// (OTARI_AI_TOKEN) is unset; the canonical name takes precedence.
-	envPlatformTokenLegacy = "GATEWAY_PLATFORM_TOKEN"
 
 	// defaultPlatformBaseURL is the hosted gateway base URL used when the
 	// client is in platform mode and no base URL is otherwise provided.
@@ -106,25 +101,24 @@ type Client struct {
 //
 // In platform mode the base URL defaults to the hosted gateway at
 // https://api.otari.ai, so it can be omitted. It can still be overridden via
-// WithBaseURL() or the GATEWAY_API_BASE environment variable. In non-platform
+// WithBaseURL() or the OTARI_API_BASE environment variable. In non-platform
 // mode a base URL is required.
 //
 // Authentication mode is determined as follows:
 //   - If WithPlatformMode() is passed, platform mode is used. The token is
-//     resolved from WithAPIKey(), then the OTARI_AI_TOKEN environment variable
-//     (legacy alias GATEWAY_PLATFORM_TOKEN).
-//   - If a platform token env var (OTARI_AI_TOKEN, or legacy
-//     GATEWAY_PLATFORM_TOKEN) is set and no explicit API key or otari key is
-//     provided, platform mode is auto-detected.
+//     resolved from WithAPIKey(), then the OTARI_AI_TOKEN environment
+//     variable.
+//   - If the OTARI_AI_TOKEN environment variable is set and no explicit API
+//     key or otari key is provided, platform mode is auto-detected.
 //   - Otherwise, non-platform mode is used with the key from WithOtariKey()
-//     or GATEWAY_API_KEY, sent via the Otari-Key header.
+//     or OTARI_API_KEY, sent via the Otari-Key header.
 func New(opts ...Option) (*Client, error) {
 	cfg, err := newConfig(opts...)
 	if err != nil {
 		return nil, fmt.Errorf("invalid options: %w", err)
 	}
 
-	// Resolve otari key from extras or GATEWAY_API_KEY env var.
+	// Resolve otari key from extras or OTARI_API_KEY env var.
 	var otariKey string
 	if v, ok := cfg.extraValue(extraKeyOtariKey); ok {
 		if key, ok := v.(string); ok && key != "" {
