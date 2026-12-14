@@ -399,17 +399,48 @@ import "errors"
 resp, err := client.Completion(ctx, params)
 if err != nil {
     switch {
+    case errors.Is(err, otari.ErrBudgetExceeded):
+        var budget *otari.BudgetExceededError
+        errors.As(err, &budget)
+        log.Fatalf("Budget exceeded (scope %s), retry in %ds", budget.BudgetScope, budget.RetryAfter)
+    case errors.Is(err, otari.ErrPermissionDenied):
+        log.Fatal("Refused by policy (model not allowed, user blocked, ...)")
     case errors.Is(err, otari.ErrAuthentication):
         log.Fatal("Invalid credentials")
     case errors.Is(err, otari.ErrRateLimit):
         log.Fatal("Rate limited, try again later")
     case errors.Is(err, otari.ErrInsufficientFunds):
-        log.Fatal("Budget exceeded")
+        log.Fatal("Out of funds")
     default:
         log.Fatal(err)
     }
 }
 ```
+
+Errors are classified by the gateway's stable error code first (the
+`Otari-Error-Code` header, or `code` in the body), then by HTTP status. Every
+error mapped from an HTTP response carries `StatusCode`, `GatewayCode` (empty
+when the response had no code; unknown future codes are kept) and `RequestID`
+(the `Otari-Request-ID` header, empty when absent). `AsOtariError` reads them
+from any typed error:
+
+```go
+if e, ok := otari.AsOtariError(err); ok {
+    log.Printf("status=%d code=%s request_id=%s", e.StatusCode, e.GatewayCode, e.RequestID)
+}
+```
+
+| Gateway code | Error Type | Sentinel |
+|--------------|-----------|----------|
+| `budget_exceeded` | `*BudgetExceededError` (`BudgetScope`, `RetryAfter`, `EndUser`, `EndUserBudget`) | `ErrBudgetExceeded` and `ErrPermissionDenied` |
+| `model_not_allowed`, `model_not_serving`, `user_blocked`, `user_mismatch`, `private_inference_not_allowed`, `country_not_supported`, `web_access_disabled`, `end_user_budget_not_allowed`, `end_user_limit_reached`, `guardrail_violation` | `*PermissionDeniedError` | `ErrPermissionDenied` |
+| `provider_not_configured`, `provider_credential_rejected`, `guardrail_not_configured` | `*ProviderSetupError` | `ErrProviderSetup` |
+| `rate_limited`, `upstream_rate_limited` | `*RateLimitError` | `ErrRateLimit` |
+| `insufficient_funds`, `pricing_required` | `*InsufficientFundsError` | `ErrInsufficientFunds` |
+| `model_not_found`, `invalid_model` | `*ModelNotFoundError` | `ErrModelNotFound` |
+| `context_length_exceeded` | `*ContextLengthError` | `ErrContextLength` |
+
+Responses with no code, or a code not listed above, fall back to the status:
 
 | HTTP Status | Error Type | Sentinel | Description |
 |------------|-----------|----------|-------------|
@@ -418,6 +449,7 @@ if err != nil {
 | 402 | `*InsufficientFundsError` | `ErrInsufficientFunds` | Budget or credits exhausted |
 | 404 | `*ModelNotFoundError` | `ErrModelNotFound` | Model not found, or no provider key configured for the requested provider; the error carries the gateway's detail |
 | 409 | `*BatchNotCompleteError` | `ErrBatchNotComplete` | Batch not yet finished (includes `BatchID`, `Status`) |
+| 424 | `*ProviderSetupError` | `ErrProviderSetup` | Provider or guardrail not set up; not retryable |
 | 429 | `*RateLimitError` | `ErrRateLimit` | Rate limit exceeded |
 | 502 | `*UpstreamProviderError` | `ErrUpstreamProvider` | Upstream provider unreachable |
 | 504 | `*TimeoutError` | `ErrTimeout` | Gateway timed out waiting for provider |
