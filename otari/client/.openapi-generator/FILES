@@ -57,7 +57,6 @@ api_provider_endpoints.go
 api_provider_keys.go
 api_providers.go
 api_rate_limits.go
-api_receipts.go
 api_rerank.go
 api_responses.go
 api_routing.go
@@ -946,12 +945,6 @@ docs/RateMultiplier.md
 docs/RateOverrideInput.md
 docs/RateOverrideOutput.md
 docs/RatesDocumentInput.md
-docs/Receipt.md
-docs/ReceiptDetail.md
-docs/ReceiptList.md
-docs/ReceiptModel.md
-docs/ReceiptSession.md
-docs/ReceiptsAPI.md
 docs/RecommendationRefusal.md
 docs/ReencryptSearchToolsResponse.md
 docs/RegisterPasskeyRequest.md
@@ -1035,8 +1028,6 @@ docs/SubagentSavingsTotals.md
 docs/SubagentUsageLine.md
 docs/SwitchActiveOrganizationRequest.md
 docs/System.md
-docs/TaskContextRecorded.md
-docs/TaskContextReport.md
 docs/TestServiceRequest.md
 docs/TestServiceResponse.md
 docs/TextContent.md
@@ -1987,11 +1978,6 @@ model_rate_multiplier.go
 model_rate_override_input.go
 model_rate_override_output.go
 model_rates_document_input.go
-model_receipt.go
-model_receipt_detail.go
-model_receipt_list.go
-model_receipt_model.go
-model_receipt_session.go
 model_recommendation_refusal.go
 model_reencrypt_search_tools_response.go
 model_register_passkey_request.go
@@ -2071,8 +2057,6 @@ model_subagent_savings_totals.go
 model_subagent_usage_line.go
 model_switch_active_organization_request.go
 model_system.go
-model_task_context_recorded.go
-model_task_context_report.go
 model_test_service_request.go
 model_test_service_response.go
 model_text_content.go
@@ -2255,7 +2239,6 @@ test/api_provider_endpoints_test.go
 test/api_provider_keys_test.go
 test/api_providers_test.go
 test/api_rate_limits_test.go
-test/api_receipts_test.go
 test/api_rerank_test.go
 test/api_responses_test.go
 test/api_routing_test.go
