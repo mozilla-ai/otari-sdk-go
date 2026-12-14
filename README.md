@@ -121,7 +121,9 @@ export OTARI_API_BASE="https://eu.api.otari.ai"
 
 `otari.New(otari.WithPlatformMode())` reads `OTARI_AI_TOKEN` and sends
 `Authorization: Bearer <token>`. `OTARI_API_BASE` overrides the origin; omit it for
-the US region. `WithAPIKey(token)` can supply a token programmatically with
+the US region. If you set `OTARI_API_BASE` for a self-hosted gateway earlier,
+`unset OTARI_API_BASE` (US) or set it to the EU origin before using a hosted
+token, so the token is not sent to the wrong origin. `WithAPIKey(token)` can supply a token programmatically with
 `WithPlatformMode()`, but keep it out of source control.
 
 ### Self-hosted gateway
@@ -135,7 +137,8 @@ export OTARI_API_BASE="http://localhost:8000"
 export OTARI_API_KEY="your-application-key"
 ```
 
-Create this client in place of the quickstart constructor:
+Use `https://` for any gateway that is not on your own machine. Create this
+client in place of the quickstart constructor:
 
 ```go
 client, err := otari.New()
@@ -191,8 +194,9 @@ cancellable context, cancel before leaving early, and drain both channels. The
 following pattern cancels after the first chunk; remove `cancelStream()` inside
 the loop to consume the full answer. A whole-stream context deadline bounds cleanup.
 
-On main (**unreleased, available on main**), truncation and caller cancellation
-are reported on the error channel; v0.74.0 has weaker terminal-event detection.
+On main (**unreleased, available on main**), a stream that ends before its
+terminal event is reported on the error channel as truncated; v0.74.0 closes it
+silently. Caller cancellation is reported on the error channel in both.
 
 ```go
 streamCtx, cancelStream := context.WithCancel(ctx)
@@ -624,7 +628,7 @@ To retry without running it twice, opt in to an `Idempotency-Key` before the
 first attempt and resend the **identical** request with the **same key**:
 
 ```go
-key := "order-123-attempt-1" // Persist a unique key per logical request; this is only an example.
+key := "order-123-chat" // One key per logical request, reused on every retry; this is only an example.
 ctx = otari.ContextWithIdempotencyKey(ctx, key)
 params := otari.CompletionParams{
     Model: model,
@@ -699,9 +703,12 @@ idempotency key.
 ## Errors
 
 **unreleased, available on main**: code-first classifications, `ErrBudgetExceeded`,
-`ErrPermissionDenied`, `ErrProviderSetup`, `GatewayCode`, `RequestID`, and
-`AsOtariError` below were added after v0.74.0. Published v0.74.0 supports
-status-based `errors.Is`/`errors.As` checks such as `ErrRateLimit` and
+`ErrPermissionDenied`, `ErrProviderSetup` / `*ProviderSetupError` (424),
+`ErrIdempotencyInFlight` / `*IdempotencyInFlightError`, `ErrRequestTimeout` /
+`*RequestTimeoutError`, `GatewayCode`, `RequestID`, and `AsOtariError` below
+were added after v0.74.0, so the first example below needs main. Published
+v0.74.0 supports status-based `errors.Is`/`errors.As` checks such as
+`ErrRateLimit`, `ErrAuthentication`, `ErrInsufficientFunds` and
 `*RateLimitError`.
 
 Gateway HTTP errors are typed. Transport and caller-context errors retain their own identities. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
@@ -787,6 +794,10 @@ otari-sdk-go/
 │   ├── moderation.go       # Content moderation
 │   ├── rerank.go           # Document reranking
 │   ├── control_plane.go    # Control-plane API (keys/users/budgets/pricing/usage)
+│   ├── audio.go, image.go  # Audio and image endpoints
+│   ├── deadline.go         # Timeout knobs and per-call ContextWithTimeouts (unreleased)
+│   ├── idempotency.go      # Opt-in ContextWithIdempotencyKey (unreleased)
+│   ├── response_metadata.go # Per-call response metadata and inline cost (unreleased)
 │   ├── conversion.go       # Type conversions
 │   ├── request.go          # HTTP request helpers
 │   ├── transport.go        # HTTP transport helpers
