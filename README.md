@@ -234,7 +234,7 @@ state, so parallel calls each get their own values. The plain methods
 
 | Field | Source | Absent value |
 |---|---|---|
-| `RequestID` | `Otari-Request-ID` header | `""` |
+| `RequestID` | `Otari-Request-ID` header (printable non-whitespace ASCII, at most 128 characters; otherwise treated as absent) | `""` |
 | `Provider` | `Otari-Provider` header: the provider instance name (for example `azure-eu`), not necessarily the provider type | `""` |
 | `Model` | `Otari-Model` header: the model sent to the provider. The gateway omits it for non-ASCII model names, and the SDK never infers it from the body | `""` |
 | `AttemptCount` | `Otari-Attempt-Count` header | `nil` |
@@ -544,6 +544,7 @@ Responses with no code, or a code not listed above, fall back to the status:
 | HTTP Status | Error Type | Sentinel | Description |
 |------------|-----------|----------|-------------|
 | 400 (capability) | `*UnsupportedCapabilityError` | `ErrUnsupported` | Provider does not support the requested capability |
+| 400, 422 | `*ProviderError` | `ErrProvider` and `ErrInvalidRequest` | Request rejected as invalid (`StatusCode` holds the status) |
 | 401, 403 | `*AuthenticationError` | `ErrAuthentication` | Invalid or missing credentials |
 | 402 | `*InsufficientFundsError` | `ErrInsufficientFunds` | Budget or credits exhausted |
 | 404 | `*ModelNotFoundError` | `ErrModelNotFound` | Model not found, or no provider key configured for the requested provider; the error carries the gateway's detail |
