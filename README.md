@@ -122,14 +122,17 @@ export OTARI_API_BASE="https://eu.api.otari.ai"
 `otari.New(otari.WithPlatformMode())` reads `OTARI_AI_TOKEN` and sends
 `Authorization: Bearer <token>`. `OTARI_API_BASE` overrides the origin; omit it for
 the US region. If you set `OTARI_API_BASE` for a self-hosted gateway earlier,
-`unset OTARI_API_BASE` (US) or set it to the EU origin before using a hosted
-token, so the token is not sent to the wrong origin. `WithAPIKey(token)` can supply a token programmatically with
+`unset OTARI_API_BASE` (US, `https://api.otari.ai`) or set it to the official EU
+origin `https://eu.api.otari.ai` before using a hosted token. A custom origin
+(`OTARI_API_BASE` or `WithBaseURL`) is still supported; point credentials only at
+an origin you trust, because the SDK sends them to whatever origin is configured. `WithAPIKey(token)` can supply a token programmatically with
 `WithPlatformMode()`, but keep it out of source control.
 
 ### Self-hosted gateway
 
 Follow the [self-hosted quickstart](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)
-to configure a provider and issue an application key. Use the gateway origin and app key:
+to configure a provider and issue an application key. Unset the hosted token so it
+is not sent to your gateway, then use the gateway origin and app key:
 
 ```bash
 unset OTARI_AI_TOKEN
