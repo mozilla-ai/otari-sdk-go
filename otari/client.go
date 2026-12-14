@@ -235,19 +235,29 @@ func (c *Client) Completion(
 	ctx context.Context,
 	params CompletionParams,
 ) (*ChatCompletion, error) {
+	result, _, err := c.CompletionWithMetadata(ctx, params)
+	return result, err
+}
+
+// CompletionWithMetadata returns the chat completion and gateway response metadata.
+func (c *Client) CompletionWithMetadata(
+	ctx context.Context,
+	params CompletionParams,
+) (*ChatCompletion, ResponseMetadata, error) {
 	if err := validateCompletionParams(params); err != nil {
-		return nil, err
+		return nil, ResponseMetadata{}, err
 	}
 
 	body := completionBody(params, false)
 	var out ChatCompletion
-	if err := c.doJSON(ctx, "POST", "/chat/completions", body, &out, ""); err != nil {
-		return nil, err
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/chat/completions", body, &out, "")
+	if err != nil {
+		return nil, metadata, err
 	}
 	if out.Object == "" {
 		out.Object = objectChatCompletion
 	}
-	return &out, nil
+	return &out, metadata, nil
 }
 
 // CompletionStream performs a streaming chat completion request. It returns a
@@ -257,39 +267,40 @@ func (c *Client) CompletionStream(
 	ctx context.Context,
 	params CompletionParams,
 ) (<-chan ChatCompletionChunk, <-chan error) {
-	chunks := make(chan ChatCompletionChunk)
-	errs := make(chan error, 1)
-
-	go func() {
-		defer close(chunks)
-		defer close(errs)
-
-		if err := validateCompletionParams(params); err != nil {
-			errs <- err
-			return
-		}
-
-		body := completionBody(params, true)
-		if err := streamSSE(ctx, c, "/chat/completions", body, func(payload []byte) error {
-			var chunk ChatCompletionChunk
-			if err := jsonUnmarshal(payload, &chunk); err != nil {
-				return err
-			}
-			if chunk.Object == "" {
-				chunk.Object = objectChatCompletionChunk
-			}
-			select {
-			case chunks <- chunk:
-				return nil
-			case <-ctx.Done():
-				return ctx.Err()
-			}
-		}); err != nil {
-			errs <- err
-		}
-	}()
-
+	chunks, errs, _ := c.completionStream(ctx, params, false)
 	return chunks, errs
+}
+
+// CompletionStreamWithMetadata also returns a buffered channel that receives
+// response metadata before the first chunk. It closes after one value, or
+// without a value if no HTTP response was received.
+func (c *Client) CompletionStreamWithMetadata(
+	ctx context.Context,
+	params CompletionParams,
+) (<-chan ChatCompletionChunk, <-chan error, <-chan ResponseMetadata) {
+	return c.completionStream(ctx, params, true)
+}
+
+func (c *Client) completionStream(
+	ctx context.Context,
+	params CompletionParams,
+	withMetadata bool,
+) (<-chan ChatCompletionChunk, <-chan error, <-chan ResponseMetadata) {
+	return startSSE(ctx, c, "/chat/completions", func() (any, error) {
+		if err := validateCompletionParams(params); err != nil {
+			return nil, err
+		}
+		return completionBody(params, true), nil
+	}, func(payload []byte) (ChatCompletionChunk, error) {
+		var chunk ChatCompletionChunk
+		if err := jsonUnmarshal(payload, &chunk); err != nil {
+			return chunk, err
+		}
+		if chunk.Object == "" {
+			chunk.Object = objectChatCompletionChunk
+		}
+		return chunk, nil
+	}, withMetadata)
 }
 
 // ConvertError is retained for API compatibility. It returns the error as-is
@@ -334,18 +345,34 @@ func (c *Client) Message(
 	ctx context.Context,
 	params MessageParams,
 ) (map[string]any, error) {
+	result, _, err := c.MessageWithMetadata(ctx, params)
+	return result, err
+}
+
+// MessageWithMetadata returns the message and gateway response metadata.
+func (c *Client) MessageWithMetadata(
+	ctx context.Context,
+	params MessageParams,
+) (map[string]any, ResponseMetadata, error) {
+	if err := validateMessageParams(params); err != nil {
+		return nil, ResponseMetadata{}, err
+	}
+	var out map[string]any
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/messages", messageBody(params, false), &out, "")
+	if err != nil {
+		return nil, metadata, err
+	}
+	return out, metadata, nil
+}
+
+func validateMessageParams(params MessageParams) error {
 	if params.Model == "" {
-		return nil, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
+		return newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 	}
 	if params.MaxTokens <= 0 {
-		return nil, newInvalidRequestError(providerName, fmt.Errorf("max_tokens is required"))
+		return newInvalidRequestError(providerName, fmt.Errorf("max_tokens is required"))
 	}
-	body := messageBody(params, false)
-	var out map[string]any
-	if err := c.doJSON(ctx, "POST", "/messages", body, &out, ""); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return nil
 }
 
 // MessageStream streams an Anthropic-shaped message via POST /api/v1/messages.
@@ -355,15 +382,31 @@ func (c *Client) MessageStream(
 	ctx context.Context,
 	params MessageParams,
 ) (<-chan map[string]any, <-chan error) {
-	return c.rawStream(ctx, "/messages", messageBody(params, true), func() error {
-		if params.Model == "" {
-			return newInvalidRequestError(providerName, fmt.Errorf("model is required"))
+	events, errs, _ := c.messageStream(ctx, params, false)
+	return events, errs
+}
+
+// MessageStreamWithMetadata also returns response metadata with the same
+// channel semantics as CompletionStreamWithMetadata.
+func (c *Client) MessageStreamWithMetadata(
+	ctx context.Context,
+	params MessageParams,
+) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
+	return c.messageStream(ctx, params, true)
+}
+
+func (c *Client) messageStream(
+	ctx context.Context,
+	params MessageParams,
+	withMetadata bool,
+) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
+	body := messageBody(params, true)
+	return startSSE(ctx, c, "/messages", func() (any, error) {
+		if err := validateMessageParams(params); err != nil {
+			return nil, err
 		}
-		if params.MaxTokens <= 0 {
-			return newInvalidRequestError(providerName, fmt.Errorf("max_tokens is required"))
-		}
-		return nil
-	})
+		return body, nil
+	}, decodeRawEvent, withMetadata)
 }
 
 // CountTokens counts the input tokens an Anthropic-shaped /messages request
@@ -395,15 +438,24 @@ func (c *Client) Response(
 	ctx context.Context,
 	params ResponseParams,
 ) (map[string]any, error) {
+	result, _, err := c.ResponseWithMetadata(ctx, params)
+	return result, err
+}
+
+// ResponseWithMetadata returns the responses payload and gateway response metadata.
+func (c *Client) ResponseWithMetadata(
+	ctx context.Context,
+	params ResponseParams,
+) (map[string]any, ResponseMetadata, error) {
 	if params.Model == "" {
-		return nil, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
+		return nil, ResponseMetadata{}, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 	}
-	body := responseBody(params, false)
 	var out map[string]any
-	if err := c.doJSON(ctx, "POST", "/responses", body, &out, ""); err != nil {
-		return nil, err
+	metadata, err := c.doJSONWithMetadata(ctx, "POST", "/responses", responseBody(params, false), &out, "")
+	if err != nil {
+		return nil, metadata, err
 	}
-	return out, nil
+	return out, metadata, nil
 }
 
 // ResponseStream streams a response via POST /api/v1/responses, delivering each
@@ -412,48 +464,35 @@ func (c *Client) ResponseStream(
 	ctx context.Context,
 	params ResponseParams,
 ) (<-chan map[string]any, <-chan error) {
-	return c.rawStream(ctx, "/responses", responseBody(params, true), func() error {
-		if params.Model == "" {
-			return newInvalidRequestError(providerName, fmt.Errorf("model is required"))
-		}
-		return nil
-	})
+	events, errs, _ := c.responseStream(ctx, params, false)
+	return events, errs
 }
 
-// rawStream runs the SSE shim for endpoints whose events have no typed chunk
-// model, delivering each event as a decoded JSON map. validate runs first.
-func (c *Client) rawStream(
+// ResponseStreamWithMetadata also returns response metadata with the same
+// channel semantics as CompletionStreamWithMetadata.
+func (c *Client) ResponseStreamWithMetadata(
 	ctx context.Context,
-	path string,
-	body any,
-	validate func() error,
-) (<-chan map[string]any, <-chan error) {
-	events := make(chan map[string]any)
-	errs := make(chan error, 1)
+	params ResponseParams,
+) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
+	return c.responseStream(ctx, params, true)
+}
 
-	go func() {
-		defer close(events)
-		defer close(errs)
-
-		if err := validate(); err != nil {
-			errs <- err
-			return
+func (c *Client) responseStream(
+	ctx context.Context,
+	params ResponseParams,
+	withMetadata bool,
+) (<-chan map[string]any, <-chan error, <-chan ResponseMetadata) {
+	body := responseBody(params, true)
+	return startSSE(ctx, c, "/responses", func() (any, error) {
+		if params.Model == "" {
+			return nil, newInvalidRequestError(providerName, fmt.Errorf("model is required"))
 		}
-		if err := streamSSE(ctx, c, path, body, func(payload []byte) error {
-			var evt map[string]any
-			if err := jsonUnmarshal(payload, &evt); err != nil {
-				return err
-			}
-			select {
-			case events <- evt:
-				return nil
-			case <-ctx.Done():
-				return ctx.Err()
-			}
-		}); err != nil {
-			errs <- err
-		}
-	}()
+		return body, nil
+	}, decodeRawEvent, withMetadata)
+}
 
-	return events, errs
+func decodeRawEvent(payload []byte) (map[string]any, error) {
+	var event map[string]any
+	err := jsonUnmarshal(payload, &event)
+	return event, err
 }

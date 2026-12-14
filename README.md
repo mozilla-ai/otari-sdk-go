@@ -224,6 +224,49 @@ if err := <-errs; err != nil {
 }
 ```
 
+### Response metadata
+
+Use `CompletionWithMetadata`, `MessageWithMetadata`, or `ResponseWithMetadata`
+to read the gateway's `Otari-Request-ID` alongside the usual payload. Use this
+ID to correlate a call with gateway logs or look up its usage. `RequestID` is
+empty when the gateway or proxy omits the header. Check the returned error as
+usual, including when a gateway error response carries a request ID.
+
+```go
+resp, metadata, err := client.CompletionWithMetadata(ctx, otari.CompletionParams{
+    Model:    "openai:gpt-4o-mini",
+    Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+})
+if err != nil {
+    log.Fatalf("request %q failed: %v", metadata.RequestID, err)
+}
+fmt.Println(metadata.RequestID, resp.Choices[0].Message.ContentString())
+```
+
+The corresponding `*StreamWithMetadata` methods add a buffered metadata channel
+to the event and error channels. The SDK publishes one metadata value when the
+HTTP response opens, before the first event. The channel closes without a value
+if the call never receives a response. You can read it before ranging over the
+events or skip reading it altogether.
+
+```go
+chunks, errs, metadata := client.CompletionStreamWithMetadata(ctx, otari.CompletionParams{
+    Model:    "openai:gpt-4o-mini",
+    Messages: []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+})
+if response, ok := <-metadata; ok {
+    fmt.Println(response.RequestID)
+}
+for chunk := range chunks {
+    if len(chunk.Choices) > 0 {
+        fmt.Print(chunk.Choices[0].Delta.Content)
+    }
+}
+if err := <-errs; err != nil {
+    log.Fatal(err)
+}
+```
+
 ### Embeddings
 
 ```go

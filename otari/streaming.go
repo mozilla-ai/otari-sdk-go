@@ -109,27 +109,70 @@ func eventData(e sseEvent) (payload []byte, done bool) {
 	return p, false
 }
 
-// streamSSE opens a raw streaming POST through the generated client's
-// configured transport (carrying the per-mode auth default header) and invokes
-// onEvent for each decoded SSE data payload, stopping at the [DONE] sentinel.
-// A failed (>=400) response is mapped through the same unified error mapper, and
-// an error event sent after the stream started ends it with a ProviderError.
-func streamSSE(
+// startSSE sends optional response metadata before decoding any events.
+func startSSE[T any](
 	ctx context.Context,
 	c *Client,
 	path string,
-	body any,
-	onEvent func(payload []byte) error,
-) error {
-	resp, errBody, err := c.doRaw(ctx, "POST", path, body, true)
-	if err != nil {
-		return err
-	}
-	if resp.StatusCode >= http.StatusBadRequest {
-		_ = resp.Body.Close()
-		return mapHTTPError(resp.StatusCode, resp.Header, errBody, "")
+	prepare func() (any, error),
+	decode func([]byte) (T, error),
+	withMetadata bool,
+) (<-chan T, <-chan error, <-chan ResponseMetadata) {
+	events := make(chan T)
+	errs := make(chan error, 1)
+	var metadata chan ResponseMetadata
+	if withMetadata {
+		metadata = make(chan ResponseMetadata, 1)
 	}
 
+	go func() {
+		defer close(events)
+		defer close(errs)
+
+		body, err := prepare()
+		var resp *http.Response
+		if err == nil {
+			resp, err = c.doRaw(ctx, "POST", path, body, true)
+		}
+		if metadata != nil {
+			if resp != nil {
+				metadata <- responseMetadata(resp.Header)
+			}
+			close(metadata)
+		}
+		if err != nil {
+			errs <- err
+			return
+		}
+		if resp.StatusCode >= http.StatusBadRequest {
+			errBody, _ := io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
+			errs <- mapHTTPError(resp.StatusCode, resp.Header, errBody, "")
+			return
+		}
+
+		if err := consumeSSE(resp, func(payload []byte) error {
+			event, err := decode(payload)
+			if err != nil {
+				return err
+			}
+			select {
+			case events <- event:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}); err != nil {
+			errs <- err
+		}
+	}()
+
+	return events, errs, metadata
+}
+
+// consumeSSE decodes events until the stream ends or sends [DONE]. An error
+// event sent after the stream opens ends it with a ProviderError.
+func consumeSSE(resp *http.Response, onEvent func([]byte) error) error {
 	dec := newSSEDecoder(resp)
 	defer func() { _ = dec.Close() }()
 
