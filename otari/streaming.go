@@ -160,13 +160,17 @@ func streamSSE(
 func streamError(payload []byte) error {
 	var event struct {
 		Error *struct {
-			Message string `json:"message"`
+			Message json.RawMessage `json:"message"`
 		} `json:"error"`
 	}
 	if json.Unmarshal(payload, &event) != nil || event.Error == nil {
 		return nil
 	}
-	return newProviderError(providerName, errors.New(event.Error.Message))
+	var message string
+	if json.Unmarshal(event.Error.Message, &message) != nil || message == "" {
+		message = "An error occurred during streaming"
+	}
+	return newProviderError(providerName, errors.New(message))
 }
 
 // jsonUnmarshal decodes an SSE payload into v, wrapping decode failures as a

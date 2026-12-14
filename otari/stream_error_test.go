@@ -1,7 +1,6 @@
 package otari
 
 import (
-	"context"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -19,13 +18,19 @@ func TestStreamingErrorEventIsReturned(t *testing.T) {
 	tests := []struct {
 		name   string
 		body   string
-		stream func(context.Context, *Client) error
+		stream func(*testing.T, *Client) error
 	}{
 		{
 			name: "chat completion",
-			body: "data: " + failure + "\n\ndata: [DONE]\n\n",
-			stream: func(ctx context.Context, c *Client) error {
-				chunks, errs := c.CompletionStream(ctx, CompletionParams{Model: "m", Messages: messages})
+			body: "data: " + `{"id":"partial","choices":[{"index":0,"delta":{"content":"hi"}}]}` +
+				"\n\ndata: " + failure + "\n\ndata: [DONE]\n\n",
+			stream: func(t *testing.T, c *Client) error {
+				chunks, errs := c.CompletionStream(t.Context(), CompletionParams{Model: "m", Messages: messages})
+				chunk, ok := <-chunks
+				require.True(t, ok)
+				require.Equal(t, "partial", chunk.ID)
+				require.Len(t, chunk.Choices, 1)
+				require.Equal(t, "hi", chunk.Choices[0].Delta.Content)
 				for chunk := range chunks {
 					t.Errorf("unexpected chunk: %+v", chunk)
 				}
@@ -36,8 +41,8 @@ func TestStreamingErrorEventIsReturned(t *testing.T) {
 			name: "message",
 			body: "event: error\ndata: " +
 				`{"type":"error","error":{"type":"api_error","message":"An error occurred during streaming"}}` + "\n\n",
-			stream: func(ctx context.Context, c *Client) error {
-				events, errs := c.MessageStream(ctx, MessageParams{Model: "m", Messages: []map[string]any{{"role": "user", "content": "hi"}}, MaxTokens: 16})
+			stream: func(t *testing.T, c *Client) error {
+				events, errs := c.MessageStream(t.Context(), MessageParams{Model: "m", Messages: []map[string]any{{"role": "user", "content": "hi"}}, MaxTokens: 16})
 				for evt := range events {
 					t.Errorf("unexpected event: %v", evt)
 				}
@@ -47,8 +52,8 @@ func TestStreamingErrorEventIsReturned(t *testing.T) {
 		{
 			name: "response",
 			body: "event: error\ndata: " + failure + "\n\n",
-			stream: func(ctx context.Context, c *Client) error {
-				events, errs := c.ResponseStream(ctx, ResponseParams{Model: "m", Input: "hi"})
+			stream: func(t *testing.T, c *Client) error {
+				events, errs := c.ResponseStream(t.Context(), ResponseParams{Model: "m", Input: "hi"})
 				for evt := range events {
 					t.Errorf("unexpected event: %v", evt)
 				}
@@ -70,9 +75,24 @@ func TestStreamingErrorEventIsReturned(t *testing.T) {
 			client, err := New(WithBaseURL(srv.URL), WithOtariKey("k"))
 			require.NoError(t, err)
 
-			err = tc.stream(context.Background(), client)
+			err = tc.stream(t, client)
 			require.ErrorIs(t, err, ErrProvider)
 			require.ErrorContains(t, err, "An error occurred during streaming")
 		})
+	}
+}
+
+func TestStreamErrorWithoutUsableMessage(t *testing.T) {
+	t.Parallel()
+
+	for _, payload := range []string{
+		`{"error":{}}`,
+		`{"error":{"message":""}}`,
+		`{"error":{"message":null}}`,
+		`{"error":{"message":{"unrecognized":"value"}}}`,
+	} {
+		err := streamError([]byte(payload))
+		require.ErrorIs(t, err, ErrProvider, "payload: %s", payload)
+		require.ErrorContains(t, err, "An error occurred during streaming", "payload: %s", payload)
 	}
 }
