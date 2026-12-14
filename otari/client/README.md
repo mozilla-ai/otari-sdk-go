@@ -448,6 +448,7 @@ Class | Method | HTTP request | Description
 *RateLimitsAPI* | [**RateLimitsDeleteRateLimitRule**](docs/RateLimitsAPI.md#ratelimitsdeleteratelimitrule) | **Delete** /api/v1/rate-limits/{name} | Delete Rate Limit Rule
 *RateLimitsAPI* | [**RateLimitsListRateLimitRules**](docs/RateLimitsAPI.md#ratelimitslistratelimitrules) | **Get** /api/v1/rate-limits | List Rate Limit Rules
 *RateLimitsAPI* | [**RateLimitsUpdateRateLimitRule**](docs/RateLimitsAPI.md#ratelimitsupdateratelimitrule) | **Patch** /api/v1/rate-limits/{name} | Update Rate Limit Rule
+*ReceiptsAPI* | [**ReceiptsReportTaskContext**](docs/ReceiptsAPI.md#receiptsreporttaskcontext) | **Post** /api/v1/agent-tasks | Report Task Context
 *RerankAPI* | [**RerankCreateRerank**](docs/RerankAPI.md#rerankcreatererank) | **Post** /api/v1/rerank | Create Rerank
 *ResponsesAPI* | [**ResponsesCreateResponse**](docs/ResponsesAPI.md#responsescreateresponse) | **Post** /api/v1/responses | Create Response
 *RoutingAPI* | [**RoutingDeleteOrganizationRoutingPolicy**](docs/RoutingAPI.md#routingdeleteorganizationroutingpolicy) | **Delete** /api/v1/organizations/me/routing-policies/{name} | Delete Organization Routing Policy
@@ -1456,6 +1457,8 @@ Class | Method | HTTP request | Description
  - [SubagentUsageLine](docs/SubagentUsageLine.md)
  - [SwitchActiveOrganizationRequest](docs/SwitchActiveOrganizationRequest.md)
  - [System](docs/System.md)
+ - [TaskContextRecorded](docs/TaskContextRecorded.md)
+ - [TaskContextReport](docs/TaskContextReport.md)
  - [TestServiceRequest](docs/TestServiceRequest.md)
  - [TestServiceResponse](docs/TestServiceResponse.md)
  - [TextContent](docs/TextContent.md)
