@@ -279,10 +279,8 @@ HTTP response opens, before the first event, with every header field above. The
 channel closes without a value if the call never receives a response. You can
 read it before ranging over the events or skip reading it altogether. Because
 the value is sent when the stream opens, its `Cost` is always `nil`; a
-stream's cost arrives only on its terminal usage event. `MessageStream` and
-`ResponseStream` deliver raw event maps, so the `usage` of the `message_delta`
-or `response.completed` event is readable there; otherwise use the request ID
-lookup above.
+stream's cost arrives only on its terminal usage event (see
+[Cost on streams](#cost-on-streams)).
 
 ```go
 chunks, errs, metadata := client.CompletionStreamWithMetadata(ctx, otari.CompletionParams{
@@ -299,6 +297,54 @@ for chunk := range chunks {
 }
 if err := <-errs; err != nil {
     log.Fatal(err)
+}
+```
+
+#### Cost on streams
+
+The gateway reports a stream's inline cost on its terminal usage event, and
+the SDK exposes it there as the same `*otari.Cost` type:
+
+| Stream | Where the cost is | How to read it |
+|---|---|---|
+| `CompletionStream` | the last chunk that has `usage` and either no choices (the `include_usage` chunk) or a `finish_reason` | `chunk.Cost` |
+| `MessageStream` | the `usage` of the `message_delta` event | `otari.EventCost(event)` |
+| `ResponseStream` | the `response.usage` of the `response.completed` event | `otari.EventCost(event)` |
+
+`chunk.Cost` and `otari.EventCost` are `nil` on every other chunk or event.
+For chat, the gateway drops the `include_usage` chunk unless the request asks
+for it, so set `StreamOptions: &otari.StreamOptions{IncludeUsage: true}`. As
+for buffered calls, `nil` means not reported inline (not the same as
+unpriced) and `"0.000000"` is a reported zero cost. A stream that ends before
+its terminal event, for example because you cancelled it, has no inline cost:
+use the request ID from the metadata channel with
+`GET /api/v1/usage/requests/{request_id}` instead. `Cost` is not part of a
+chunk's JSON encoding.
+
+```go
+chunks, errs := client.CompletionStream(ctx, otari.CompletionParams{
+    Model:         "openai:gpt-4o-mini",
+    Messages:      []otari.Message{{Role: otari.RoleUser, Content: "Hello!"}},
+    StreamOptions: &otari.StreamOptions{IncludeUsage: true},
+})
+var cost *otari.Cost
+for chunk := range chunks {
+    if chunk.Cost != nil {
+        cost = chunk.Cost
+    }
+}
+if err := <-errs; err != nil {
+    log.Fatal(err)
+}
+if cost != nil {
+    fmt.Println("cost (USD):", cost.CostUSD, "from", cost.PricingSource)
+}
+
+events, errs := client.MessageStream(ctx, otari.MessageParams{ /* ... */ })
+for event := range events {
+    if cost := otari.EventCost(event); cost != nil {
+        fmt.Println("cost (USD):", cost.CostUSD)
+    }
 }
 ```
 

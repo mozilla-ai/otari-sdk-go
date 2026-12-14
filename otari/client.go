@@ -312,6 +312,7 @@ func (c *Client) completionStream(
 		if chunk.Object == "" {
 			chunk.Object = objectChatCompletionChunk
 		}
+		chunk.Cost = chunkInlineCost(payload)
 		return chunk, nil
 	}, withMetadata)
 }

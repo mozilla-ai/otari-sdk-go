@@ -70,7 +70,9 @@ type ResponseMetadata struct {
 	// Cost is set by the buffered CompletionWithMetadata, MessageWithMetadata,
 	// and ResponseWithMetadata only. The metadata value a *StreamWithMetadata
 	// method publishes is sent when the stream opens, before any cost exists,
-	// so its Cost is always nil.
+	// so its Cost is always nil. Read a stream's cost from its terminal event
+	// instead: ChatCompletionChunk.Cost for chat, EventCost for Messages and
+	// Responses.
 	Cost *Cost
 
 	// IdempotentReplayed reports whether the gateway answered from its
@@ -195,4 +197,56 @@ func jsonString(raw json.RawMessage) (string, bool) {
 		return "", false
 	}
 	return s, true
+}
+
+// chunkInlineCost reads the inline cost of a chat completion chunk payload.
+// Only the terminal usage chunk carries cost: one with usage and either no
+// choices or a finish_reason. Any other chunk is nil.
+func chunkInlineCost(payload []byte) *Cost {
+	var chunk struct {
+		Choices []json.RawMessage `json:"choices"`
+		Usage   json.RawMessage   `json:"usage"`
+	}
+	if json.Unmarshal(payload, &chunk) != nil {
+		return nil
+	}
+	if len(chunk.Choices) > 0 && !hasFinishReason(payload) {
+		return nil
+	}
+	return inlineCost(chunk.Usage)
+}
+
+// EventCost returns the inline cost carried by a terminal stream event from
+// MessageStream or ResponseStream, or nil when the event reports none.
+//
+// The gateway reports a stream's cost on its terminal usage event only: the
+// "usage" of a Messages "message_delta" event, and the "response.usage" of a
+// Responses "response.completed" event. Every other event, including one
+// that has a usage object, returns nil. As with ResponseMetadata.Cost, nil
+// means not reported inline, which is not the same as unpriced, and
+// "0.000000" is a reported zero cost. A stream that ends before its terminal
+// event (for example because the caller cancelled it) has no inline cost;
+// look the request up by its request ID instead.
+func EventCost(event map[string]any) *Cost {
+	var usage any
+	switch event["type"] {
+	case "message_delta":
+		usage = event["usage"]
+	case "response.completed":
+		response, ok := event["response"].(map[string]any)
+		if !ok {
+			return nil
+		}
+		usage = response["usage"]
+	default:
+		return nil
+	}
+	if _, ok := usage.(map[string]any); !ok {
+		return nil
+	}
+	raw, err := json.Marshal(usage)
+	if err != nil {
+		return nil
+	}
+	return inlineCost(raw)
 }
