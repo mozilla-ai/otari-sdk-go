@@ -29,10 +29,10 @@
 //
 //   - Platform mode: uses a platform token as standard Bearer authentication.
 //     Enable with [WithPlatformMode] and provide the token via [WithAPIKey]
-//     or the GATEWAY_PLATFORM_TOKEN environment variable.
+//     or the OTARI_AI_TOKEN environment variable.
 //
 //   - Non-platform mode: sends an API key via the Otari-Key header. Provide
-//     the key via [WithOtariKey] or the GATEWAY_API_KEY environment variable.
+//     the key via [WithOtariKey] or the OTARI_API_KEY environment variable.
 //
 // # Error Handling
 //

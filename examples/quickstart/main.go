@@ -15,9 +15,9 @@ func main() {
 	if apiBase == "" {
 		apiBase = "http://localhost:8100"
 	}
-	token := os.Getenv("OTARI_PLATFORM_TOKEN")
+	token := os.Getenv("OTARI_AI_TOKEN")
 	if token == "" {
-		log.Fatal("OTARI_PLATFORM_TOKEN is required")
+		log.Fatal("OTARI_AI_TOKEN is required")
 	}
 
 	client, err := otari.New(
