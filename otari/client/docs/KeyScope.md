@@ -13,6 +13,10 @@
 
 * `BATCHES_WRITE` (value: `"batches:write"`)
 
+* `VECTOR_STORES_READ` (value: `"vector-stores:read"`)
+
+* `VECTOR_STORES_WRITE` (value: `"vector-stores:write"`)
+
 * `WEB_SEARCH` (value: `"web:search"`)
 
 * `WEB_FETCH` (value: `"web:fetch"`)

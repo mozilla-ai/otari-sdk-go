@@ -72,6 +72,7 @@ api_traces.go
 api_update_check.go
 api_usage.go
 api_users.go
+api_vector_stores.go
 api_videos.go
 api_web_search_keys.go
 api_workspace_activation.go
@@ -142,6 +143,7 @@ docs/AudioSpeechRequest.md
 docs/AuthAPI.md
 docs/AuthenticatePasskeyRequest.md
 docs/AuthorizeResponse.md
+docs/AutoChunkingStrategy.md
 docs/AutomaticFallbackPublic.md
 docs/AutomaticFallbacksResponse.md
 docs/BATCHBatchError.md
@@ -273,6 +275,7 @@ docs/CodeExecutionOutputFile.md
 docs/CodeExecutor.md
 docs/ConfigField.md
 docs/ConfigSearchToolSchema.md
+docs/ConnectionProbe.md
 docs/Container.md
 docs/Content.md
 docs/Content1.md
@@ -359,6 +362,7 @@ docs/EndpointAuthPublic.md
 docs/EndpointAuthRequest.md
 docs/EndpointAuthState.md
 docs/ExecutionState.md
+docs/ExpiresAfter.md
 docs/ExplainRequest.md
 docs/ExplainResponse.md
 docs/ExternalEventsRequest.md
@@ -377,7 +381,10 @@ docs/FeedbackSubmission.md
 docs/FetchAPI.md
 docs/FetchRequest.md
 docs/FetchResponse.md
+docs/FileCounts.md
 docs/FilesAPI.md
+docs/ForgottenVectorStoreList.md
+docs/ForgottenVectorStorePublic.md
 docs/GateDefinitionRequest.md
 docs/GateResultResponse.md
 docs/GateSummaryPublic.md
@@ -471,6 +478,7 @@ docs/KeyScope.md
 docs/KeysAPI.md
 docs/KnownProviderSchema.md
 docs/KnownProviderSummarySchema.md
+docs/LastError.md
 docs/Limit.md
 docs/ListedSearchToolSchema.md
 docs/LocationInner.md
@@ -991,6 +999,8 @@ docs/ScopedBudgetResponse.md
 docs/ScopedBudgetsAPI.md
 docs/ScoreQuestion.md
 docs/SearchAPI.md
+docs/SearchChargeLinePublic.md
+docs/SearchChargePublic.md
 docs/SearchProviderOptionSchema.md
 docs/SearchProviderSchema.md
 docs/SearchRequest.md
@@ -1023,6 +1033,8 @@ docs/SsoLookupRequest.md
 docs/SsoLookupResponse.md
 docs/SsoSessionPublic.md
 docs/State.md
+docs/StaticChunking.md
+docs/StaticChunkingStrategy.md
 docs/Stop.md
 docs/StoredCountryDatabasePublic.md
 docs/StoredPricingTier.md
@@ -1113,6 +1125,21 @@ docs/ValidationError.md
 docs/Value.md
 docs/Value1.md
 docs/VariantLicense.md
+docs/VectorDatabaseConnectionPublic.md
+docs/VectorDatabaseConnectionUpdate.md
+docs/VectorDatabaseConnectionWrite.md
+docs/VectorStoreCreateRequest.md
+docs/VectorStoreCreateRequestChunkingStrategy.md
+docs/VectorStoreDeleted.md
+docs/VectorStoreFileCreateRequest.md
+docs/VectorStoreFileDeleted.md
+docs/VectorStoreFileList.md
+docs/VectorStoreFileObject.md
+docs/VectorStoreFileUpdateRequest.md
+docs/VectorStoreList.md
+docs/VectorStoreObject.md
+docs/VectorStoreUpdateRequest.md
+docs/VectorStoresAPI.md
 docs/VerifyEmailRequest.md
 docs/VerifyEmailResponse.md
 docs/VideoError.md
@@ -1234,6 +1261,7 @@ model_audio_content.go
 model_audio_speech_request.go
 model_authenticate_passkey_request.go
 model_authorize_response.go
+model_auto_chunking_strategy.go
 model_automatic_fallback_public.go
 model_automatic_fallbacks_response.go
 model_backend_type.go
@@ -1359,6 +1387,7 @@ model_code_execution_output_file.go
 model_code_executor.go
 model_config_field.go
 model_config_search_tool_schema.go
+model_connection_probe.go
 model_container.go
 model_content.go
 model_content_1.go
@@ -1442,6 +1471,7 @@ model_endpoint_auth_public.go
 model_endpoint_auth_request.go
 model_endpoint_auth_state.go
 model_execution_state.go
+model_expires_after.go
 model_explain_request.go
 model_explain_response.go
 model_external_events_request.go
@@ -1458,6 +1488,9 @@ model_federation_token_response.go
 model_feedback_submission.go
 model_fetch_request.go
 model_fetch_response.go
+model_file_counts.go
+model_forgotten_vector_store_list.go
+model_forgotten_vector_store_public.go
 model_gate_definition_request.go
 model_gate_result_response.go
 model_gate_summary_public.go
@@ -1543,6 +1576,7 @@ model_key_limit_update.go
 model_key_scope.go
 model_known_provider_schema.go
 model_known_provider_summary_schema.go
+model_last_error.go
 model_limit.go
 model_listed_search_tool_schema.go
 model_location_inner.go
@@ -2029,6 +2063,8 @@ model_savings_by_agent_type.go
 model_savings_by_swap.go
 model_scoped_budget_response.go
 model_score_question.go
+model_search_charge_line_public.go
+model_search_charge_public.go
 model_search_provider_option_schema.go
 model_search_provider_schema.go
 model_search_request.go
@@ -2059,6 +2095,8 @@ model_sso_lookup_request.go
 model_sso_lookup_response.go
 model_sso_session_public.go
 model_state.go
+model_static_chunking.go
+model_static_chunking_strategy.go
 model_stop.go
 model_stored_country_database_public.go
 model_stored_pricing_tier.go
@@ -2142,6 +2180,20 @@ model_validation_error.go
 model_value.go
 model_value_1.go
 model_variant_license.go
+model_vector_database_connection_public.go
+model_vector_database_connection_update.go
+model_vector_database_connection_write.go
+model_vector_store_create_request.go
+model_vector_store_create_request_chunking_strategy.go
+model_vector_store_deleted.go
+model_vector_store_file_create_request.go
+model_vector_store_file_deleted.go
+model_vector_store_file_list.go
+model_vector_store_file_object.go
+model_vector_store_file_update_request.go
+model_vector_store_list.go
+model_vector_store_object.go
+model_vector_store_update_request.go
 model_verify_email_request.go
 model_verify_email_response.go
 model_video_error.go
@@ -2270,6 +2322,7 @@ test/api_traces_test.go
 test/api_update_check_test.go
 test/api_usage_test.go
 test/api_users_test.go
+test/api_vector_stores_test.go
 test/api_videos_test.go
 test/api_web_search_keys_test.go
 test/api_workspace_activation_test.go

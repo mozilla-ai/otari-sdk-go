@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **Role** | Pointer to **NullableString** |  | [optional] 
 **ToolCalls** | Pointer to [**[]CCKChoiceDeltaToolCall**](CCKChoiceDeltaToolCall.md) |  | [optional] 
 **Reasoning** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**Annotations** | Pointer to **[]map[string]interface{}** |  | [optional] 
 **ExtraContent** | Pointer to **map[string]interface{}** |  | [optional] 
 **Images** | Pointer to [**[]CCKImageContent**](CCKImageContent.md) |  | [optional] 
 
@@ -278,6 +279,41 @@ HasReasoning returns a boolean if a field has been set.
 `func (o *CCKChoiceDelta) UnsetReasoning()`
 
 UnsetReasoning ensures that no value is present for Reasoning, not even an explicit nil
+### GetAnnotations
+
+`func (o *CCKChoiceDelta) GetAnnotations() []map[string]interface{}`
+
+GetAnnotations returns the Annotations field if non-nil, zero value otherwise.
+
+### GetAnnotationsOk
+
+`func (o *CCKChoiceDelta) GetAnnotationsOk() (*[]map[string]interface{}, bool)`
+
+GetAnnotationsOk returns a tuple with the Annotations field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAnnotations
+
+`func (o *CCKChoiceDelta) SetAnnotations(v []map[string]interface{})`
+
+SetAnnotations sets Annotations field to given value.
+
+### HasAnnotations
+
+`func (o *CCKChoiceDelta) HasAnnotations() bool`
+
+HasAnnotations returns a boolean if a field has been set.
+
+### SetAnnotationsNil
+
+`func (o *CCKChoiceDelta) SetAnnotationsNil(b bool)`
+
+ SetAnnotationsNil sets the value for Annotations to be an explicit nil
+
+### UnsetAnnotations
+`func (o *CCKChoiceDelta) UnsetAnnotations()`
+
+UnsetAnnotations ensures that no value is present for Annotations, not even an explicit nil
 ### GetExtraContent
 
 `func (o *CCKChoiceDelta) GetExtraContent() map[string]interface{}`

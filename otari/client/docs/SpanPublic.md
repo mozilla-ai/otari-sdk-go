@@ -31,6 +31,8 @@ Name | Type | Description | Notes
 **ReasoningTokens** | **NullableInt32** | Output tokens spent reasoning. | 
 **Recovered** | **bool** |  | 
 **RequestId** | **NullableString** |  | 
+**SearchCharge** | [**NullableSearchChargePublic**](SearchChargePublic.md) | On a search node, what settlement charged for that search, beside and never inside any cost total. Null where no per-search figure applies: no charged line, a line whose calls were not all priced at one rate, a provider that bills per request, a failed search, or a provider whose search nodes do not tell a billed search apart. | 
+**SearchChargeLines** | [**[]SearchChargeLinePublic**](SearchChargeLinePublic.md) | On a model request, the web search lines settlement charged on its usage row. Empty otherwise. | 
 **SpanId** | **string** |  | 
 **StartTime** | **NullableTime** |  | 
 **ToolCallId** | **NullableString** |  | 
@@ -41,7 +43,7 @@ Name | Type | Description | Notes
 
 ### NewSpanPublic
 
-`func NewSpanPublic(approximate bool, attributes map[string]AttributesValue, cacheReadTokens NullableInt32, cacheWriteTokens NullableInt32, content map[string]string, contextWindow NullableInt32, cost NullableFloat32, durationMs NullableInt32, endTime NullableTime, errorClass NullableString, inputTokens NullableInt32, kind string, model NullableString, name string, opensTurn bool, operation NullableString, origin string, otelSpanId NullableString, otelTraceId NullableString, outcome string, outputTokens NullableInt32, parentSpanId NullableString, provider NullableString, reasoningTokens NullableInt32, recovered bool, requestId NullableString, spanId string, startTime NullableTime, toolCallId NullableString, toolName NullableString, toolType NullableString, ) *SpanPublic`
+`func NewSpanPublic(approximate bool, attributes map[string]AttributesValue, cacheReadTokens NullableInt32, cacheWriteTokens NullableInt32, content map[string]string, contextWindow NullableInt32, cost NullableFloat32, durationMs NullableInt32, endTime NullableTime, errorClass NullableString, inputTokens NullableInt32, kind string, model NullableString, name string, opensTurn bool, operation NullableString, origin string, otelSpanId NullableString, otelTraceId NullableString, outcome string, outputTokens NullableInt32, parentSpanId NullableString, provider NullableString, reasoningTokens NullableInt32, recovered bool, requestId NullableString, searchCharge NullableSearchChargePublic, searchChargeLines []SearchChargeLinePublic, spanId string, startTime NullableTime, toolCallId NullableString, toolName NullableString, toolType NullableString, ) *SpanPublic`
 
 NewSpanPublic instantiates a new SpanPublic object
 This constructor will assign default values to properties that have it defined,
@@ -771,6 +773,56 @@ SetRequestId sets RequestId field to given value.
 `func (o *SpanPublic) UnsetRequestId()`
 
 UnsetRequestId ensures that no value is present for RequestId, not even an explicit nil
+### GetSearchCharge
+
+`func (o *SpanPublic) GetSearchCharge() SearchChargePublic`
+
+GetSearchCharge returns the SearchCharge field if non-nil, zero value otherwise.
+
+### GetSearchChargeOk
+
+`func (o *SpanPublic) GetSearchChargeOk() (*SearchChargePublic, bool)`
+
+GetSearchChargeOk returns a tuple with the SearchCharge field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSearchCharge
+
+`func (o *SpanPublic) SetSearchCharge(v SearchChargePublic)`
+
+SetSearchCharge sets SearchCharge field to given value.
+
+
+### SetSearchChargeNil
+
+`func (o *SpanPublic) SetSearchChargeNil(b bool)`
+
+ SetSearchChargeNil sets the value for SearchCharge to be an explicit nil
+
+### UnsetSearchCharge
+`func (o *SpanPublic) UnsetSearchCharge()`
+
+UnsetSearchCharge ensures that no value is present for SearchCharge, not even an explicit nil
+### GetSearchChargeLines
+
+`func (o *SpanPublic) GetSearchChargeLines() []SearchChargeLinePublic`
+
+GetSearchChargeLines returns the SearchChargeLines field if non-nil, zero value otherwise.
+
+### GetSearchChargeLinesOk
+
+`func (o *SpanPublic) GetSearchChargeLinesOk() (*[]SearchChargeLinePublic, bool)`
+
+GetSearchChargeLinesOk returns a tuple with the SearchChargeLines field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSearchChargeLines
+
+`func (o *SpanPublic) SetSearchChargeLines(v []SearchChargeLinePublic)`
+
+SetSearchChargeLines sets SearchChargeLines field to given value.
+
+
 ### GetSpanId
 
 `func (o *SpanPublic) GetSpanId() string`
