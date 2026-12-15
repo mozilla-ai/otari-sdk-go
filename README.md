@@ -36,15 +36,6 @@ go mod init example.com/otari-hello
 go get github.com/mozilla-ai/otari-sdk-go@latest
 ```
 
-The basic quickstart below works with published **v0.74.0**. Features added since that
-release are marked **unreleased, available on main**. Installing `@latest` does not
-install unreleased APIs. To try those separately, use `go get github.com/mozilla-ai/otari-sdk-go@main`.
-
-Published v0.74.0 cannot decode a string `reasoning` field returned by some
-reasoning models. This is [fixed on main](https://github.com/mozilla-ai/otari-sdk-go/pull/61)
-for the next release. If you hit that decode error, use a model without that
-response field or try main in a separate project.
-
 ## Quickstart
 
 1. Sign in to [otari.ai](https://otari.ai/dashboard) and open your workspace using the top-left switcher.
@@ -197,9 +188,8 @@ cancellable context, cancel before leaving early, and drain both channels. The
 following pattern cancels after the first chunk; remove `cancelStream()` inside
 the loop to consume the full answer. A whole-stream context deadline bounds cleanup.
 
-On main (**unreleased, available on main**), a stream that ends before its
-terminal event is reported on the error channel as truncated; v0.74.0 closes it
-silently. Caller cancellation is reported on the error channel in both.
+A stream that ends before its terminal event reports a truncation error.
+Caller cancellation also appears on the error channel.
 
 ```go
 streamCtx, cancelStream := context.WithCancel(ctx)
@@ -292,8 +282,6 @@ if err := <-errs; err != nil {
 
 ### Response metadata
 
-**unreleased, available on main** (added after v0.74.0).
-
 Use `CompletionWithMetadata`, `MessageWithMetadata`, or `ResponseWithMetadata`
 to read per-call gateway metadata alongside the usual payload. The metadata
 describes only the call that returned it; the client keeps no "last response"
@@ -369,8 +357,6 @@ if err := <-errs; err != nil {
 ```
 
 #### Cost on streams
-
-**unreleased, available on main** (added after v0.74.0).
 
 The gateway reports a stream's inline cost on its terminal usage event, and
 the SDK exposes it there as the same `*otari.Cost` type:
@@ -515,8 +501,6 @@ fmt.Printf("%d results\n", len(results.Results))
 
 ### Timeouts and cancellation
 
-**unreleased, available on main** (added after v0.74.0).
-
 Every method takes a `context.Context`. It is your own control over a call
 and is never overridden: cancel it to stop a call (or a stream), or give it a
 deadline to bound the whole call, stream body included. On top of it, the SDK
@@ -622,8 +606,6 @@ With the SDK-built client, stream bodies are no longer capped by `WithTimeout`
 
 ### Retrying safely (Idempotency-Key)
 
-**unreleased, available on main** (added after v0.74.0).
-
 The SDK never retries a request by itself, and it never makes up an
 idempotency key. If a buffered call's outcome is unknown (a transport error,
 or a `*RequestTimeoutError`), the gateway may still have run and billed it.
@@ -705,15 +687,6 @@ idempotency key.
 
 ## Errors
 
-**unreleased, available on main**: code-first classifications, `ErrBudgetExceeded`,
-`ErrPermissionDenied`, `ErrProviderSetup` / `*ProviderSetupError` (424),
-`ErrIdempotencyInFlight` / `*IdempotencyInFlightError`, `ErrRequestTimeout` /
-`*RequestTimeoutError`, `GatewayCode`, `RequestID`, and `AsOtariError` below
-were added after v0.74.0, so the first example below needs main. Published
-v0.74.0 supports status-based `errors.Is`/`errors.As` checks such as
-`ErrRateLimit`, `ErrAuthentication`, `ErrInsufficientFunds` and
-`*RateLimitError`.
-
 Gateway HTTP errors are typed. Transport and caller-context errors retain their own identities. Use `errors.Is` for sentinel checks and `errors.As` for typed details:
 
 ```go
@@ -741,7 +714,7 @@ if err != nil {
 }
 ```
 
-**unreleased, available on main** (added after v0.74.0): errors are classified by the gateway's stable error code first (the
+Errors are classified by the gateway's stable error code first (the
 `Otari-Error-Code` header, or `code` in the body), then by HTTP status. Every
 error mapped from an HTTP response carries `StatusCode`, `GatewayCode` (empty
 when the response had no code; unknown future codes are kept) and `RequestID`
@@ -798,9 +771,9 @@ otari-sdk-go/
 │   ├── rerank.go           # Document reranking
 │   ├── control_plane.go    # Control-plane API (keys/users/budgets/pricing/usage)
 │   ├── audio.go, image.go  # Audio and image endpoints
-│   ├── deadline.go         # Timeout knobs and per-call ContextWithTimeouts (unreleased)
-│   ├── idempotency.go      # Opt-in ContextWithIdempotencyKey (unreleased)
-│   ├── response_metadata.go # Per-call response metadata and inline cost (unreleased)
+│   ├── deadline.go         # Timeout knobs and per-call ContextWithTimeouts
+│   ├── idempotency.go      # Opt-in ContextWithIdempotencyKey
+│   ├── response_metadata.go # Per-call response metadata and inline cost
 │   ├── conversion.go       # Type conversions
 │   ├── request.go          # HTTP request helpers
 │   ├── transport.go        # HTTP transport helpers
