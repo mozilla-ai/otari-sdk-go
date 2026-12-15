@@ -1,3 +1,3 @@
 package client
 
-const SpecVersion = "0.75.0"
+const SpecVersion = "0.75.1"
