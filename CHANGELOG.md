@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.75.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.74.0...v0.75.0) (2026-12-15)
+
+
+### Features
+
+* add deadline and cancellation controls ([#68](https://github.com/mozilla-ai/otari-sdk-go/issues/68)) ([5126c58](https://github.com/mozilla-ai/otari-sdk-go/commit/5126c58c813e80f798c408a5b0eec8828ad22e2f))
+* add opt-in idempotency key replay ([#70](https://github.com/mozilla-ai/otari-sdk-go/issues/70)) ([a31d518](https://github.com/mozilla-ai/otari-sdk-go/commit/a31d51844e6457ec6cdc0d60e835dbb554c49270))
+* expose inference request IDs ([#63](https://github.com/mozilla-ai/otari-sdk-go/issues/63)) ([c5d6fd5](https://github.com/mozilla-ai/otari-sdk-go/commit/c5d6fd52300e9e6f6f82af9a07567e19819bff8c))
+* expose inline cost from terminal stream events ([#71](https://github.com/mozilla-ai/otari-sdk-go/issues/71)) ([aae35d2](https://github.com/mozilla-ai/otari-sdk-go/commit/aae35d29f5bba7dfdcccd67e98debd4d30520ac4))
+* expose served-by headers and inline cost in response metadata ([#64](https://github.com/mozilla-ai/otari-sdk-go/issues/64)) ([0b0c1c9](https://github.com/mozilla-ai/otari-sdk-go/commit/0b0c1c9f6a4d5ccaec981d40e1a84fe0c1cf0353))
+* map gateway error codes to typed errors ([#65](https://github.com/mozilla-ai/otari-sdk-go/issues/65)) ([2acf0f3](https://github.com/mozilla-ai/otari-sdk-go/commit/2acf0f33ad1fe585c1f0af526ada3cfcb9827b48))
+* regenerate SDK client core from Otari OpenAPI spec ([#75](https://github.com/mozilla-ai/otari-sdk-go/issues/75)) ([057d0bc](https://github.com/mozilla-ai/otari-sdk-go/commit/057d0bc5ab9d97f597ccbb3dfd6bbad6c2757b27))
+
+
+### Bug Fixes
+
+* close conformance gaps in stream request IDs, 400 fallback and metadata ([#69](https://github.com/mozilla-ai/otari-sdk-go/issues/69)) ([6823842](https://github.com/mozilla-ai/otari-sdk-go/commit/6823842c84816b2824120b3ea362e5f804a7749f))
+* decode string reasoning in chat responses ([#61](https://github.com/mozilla-ai/otari-sdk-go/issues/61)) ([1781e5e](https://github.com/mozilla-ai/otari-sdk-go/commit/1781e5effda0929c87b7a5f5ac97973d77a99ce6))
+* enforce terminal rules for SSE streams ([#66](https://github.com/mozilla-ai/otari-sdk-go/issues/66)) ([53d1d10](https://github.com/mozilla-ai/otari-sdk-go/commit/53d1d1016fadd4c204780c2c346b6b5a4ac34781))
+* identify Go SDK requests as otari-go ([#62](https://github.com/mozilla-ai/otari-sdk-go/issues/62)) ([55a26bc](https://github.com/mozilla-ai/otari-sdk-go/commit/55a26bc47fc0c08b56134197ad4ab91c9bba1546))
+
 ## [0.74.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.73.0...v0.74.0) (2026-12-14)
 
 
