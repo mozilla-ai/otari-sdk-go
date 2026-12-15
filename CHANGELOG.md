@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.75.1](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.75.0...v0.75.1) (2026-12-15)
+
+
+### Features
+
+* regenerate SDK client core from Otari OpenAPI spec ([#80](https://github.com/mozilla-ai/otari-sdk-go/issues/80)) ([49f52f6](https://github.com/mozilla-ai/otari-sdk-go/commit/49f52f6c501f0a8a6c7bbfb266d8ffa16bcef36e))
+
+
+### Bug Fixes
+
+* restore Apache license detection on pkg.go.dev ([#79](https://github.com/mozilla-ai/otari-sdk-go/issues/79)) ([065301c](https://github.com/mozilla-ai/otari-sdk-go/commit/065301cbcb6bc9e067feb73a858a96251299a199))
+
 ## [0.75.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.74.0...v0.75.0) (2026-12-15)
 
 
