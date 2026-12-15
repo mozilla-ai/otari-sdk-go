@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.74.0
+  version: 0.75.0
 servers:
 - url: /
 paths:
@@ -4434,6 +4434,98 @@ paths:
       - files
       x-otari-key-scopes:
       - files:read
+  /api/v1/forgotten-vector-stores:
+    get:
+      description: |-
+        One page of every workspace's forgotten-store records, deleted workspaces' included. The operator only.
+
+        For whoever cleans up the databases those stores were on: each record names the collections where chunks may
+        remain and the provider. A store on a workspace's own database also names the connection and its address. A
+        store on a former deployment database names neither (``connection_id`` and ``api_base`` are null): the operator
+        identifies that database from the deployment's own configuration.
+      operationId: vector-stores-list_all_forgotten_vector_stores
+      parameters:
+      - description: Only this workspace's records.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: "Only stored entries in this workspace. Config-file entries\
+            \ are always included, being deployment-wide. Omit to list the stored\
+            \ entries of every workspace in your organization."
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: "How many to return, 1 to 100."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          description: "How many to return, 1 to 100."
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Sort by created_at.
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: desc
+          description: Sort by created_at.
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: after
+        required: false
+        schema:
+          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
+            \ 'claude_code.commit.count')"
+          nullable: true
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: before
+        required: false
+        schema:
+          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
+            \ 'claude_code.commit.count')"
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgottenVectorStoreList"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List All Forgotten Vector Stores
+      tags:
+      - vector-stores
   /api/v1/health:
     get:
       description: |-
@@ -22058,6 +22150,506 @@ paths:
       summary: Get User Usage
       tags:
       - users
+  /api/v1/vector_stores:
+    get:
+      description: List the key's workspace's vector stores.
+      operationId: vector-stores-list_vector_stores
+      parameters:
+      - description: "How many to return, 1 to 100."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          description: "How many to return, 1 to 100."
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Sort by created_at.
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: desc
+          description: Sort by created_at.
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: after
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: before
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreList"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Vector Stores
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:read
+    post:
+      description: |-
+        Create a vector store in the key's workspace, pinned to an embedding model.
+
+        The model is ``embedding_model``, else the default of the workspace's vector database connection, else the
+        deployment's. When its dimension is known the store's collection is created in the database at once.
+        ``file_ids`` are attached as ``POST /vector_stores/{id}/files`` would.
+      operationId: vector-stores-create_vector_store
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorStoreCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Create Vector Store
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
+  /api/v1/vector_stores/{vector_store_id}:
+    delete:
+      description: |-
+        Delete a vector store: its collection in the vector database first, then Otari's records of it.
+
+        If the database cannot be reached or does not confirm the drop, the answer is 502 and Otari keeps its records
+        of the store, so the delete can be retried.
+        The files themselves stay in the Files API.
+      operationId: vector-stores-delete_vector_store
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreDeleted"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+        "502":
+          description: The vector database could not be reached or did not confirm
+            the delete. Otari kept its records and could not confirm what the database
+            did.
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Delete Vector Store
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
+    get:
+      description: Retrieve a vector store.
+      operationId: vector-stores-get_vector_store
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Get Vector Store
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:read
+    post:
+      description: "Change a vector store's name, metadata or expiry. Its embedding\
+        \ model cannot be changed (400)."
+      operationId: vector-stores-modify_vector_store
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorStoreUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Modify Vector Store
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
+  /api/v1/vector_stores/{vector_store_id}/files:
+    get:
+      description: List the files attached to a vector store.
+      operationId: vector-stores-list_vector_store_files
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      - description: "How many to return, 1 to 100."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          description: "How many to return, 1 to 100."
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Sort by created_at.
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: desc
+          description: Sort by created_at.
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: after
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: before
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      - description: Only files at this status.
+        explode: true
+        in: query
+        name: filter
+        required: false
+        schema:
+          description: Only files at this status.
+          enum:
+          - in_progress
+          - completed
+          - failed
+          - cancelled
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreFileList"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Vector Store Files
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:read
+    post:
+      description: |-
+        Attach a file to a vector store. The file must be one the Files API serves this key.
+
+        The file is queued for ingestion and answered as ``in_progress``.
+      operationId: vector-stores-create_vector_store_file
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorStoreFileCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreFileObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Create Vector Store File
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
+  /api/v1/vector_stores/{vector_store_id}/files/{file_id}:
+    delete:
+      description: |-
+        Remove a file from a vector store: its chunks in the vector database first, then Otari's records of them.
+
+        If the database cannot be reached or does not confirm the removal, the answer is 502 and Otari keeps the file
+        attached, so the removal can be retried. The file itself stays in the Files API.
+      operationId: vector-stores-delete_vector_store_file
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: file_id
+        required: true
+        schema:
+          title: File Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreFileDeleted"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+        "502":
+          description: The vector database could not be reached or did not confirm
+            the removal. Otari kept its records and could not confirm what the database
+            did.
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Delete Vector Store File
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
+    get:
+      description: Retrieve a file attached to a vector store.
+      operationId: vector-stores-get_vector_store_file
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: file_id
+        required: true
+        schema:
+          title: File Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreFileObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Get Vector Store File
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:read
+    post:
+      description: Replace the attributes of a file attached to a vector store.
+      operationId: vector-stores-update_vector_store_file
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: file_id
+        required: true
+        schema:
+          title: File Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorStoreFileUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreFileObject"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Update Vector Store File
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:write
   /api/v1/videos:
     get:
       description: |-
@@ -25508,6 +26100,320 @@ paths:
       summary: Delete Workspace Trace Content
       tags:
       - workspaces
+  /api/v1/workspaces/{workspace_id}/vector-database:
+    delete:
+      description: Remove the workspace's connection. Refused (409) while vector stores
+        use it. Workspace owners and admins only.
+      operationId: vector-stores-delete_vector_database_connection
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Delete Vector Database Connection
+      tags:
+      - vector-stores
+    get:
+      description: "The workspace's vector database connection, without its key. Any\
+        \ member of the workspace may read it."
+      operationId: vector-stores-get_vector_database_connection
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorDatabaseConnectionPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Get Vector Database Connection
+      tags:
+      - vector-stores
+    patch:
+      description: |-
+        Change the fields sent. Workspace owners and admins only.
+
+        A new ``api_base`` on a connection that holds a key needs that key in the same request.
+      operationId: vector-stores-update_vector_database_connection
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorDatabaseConnectionUpdate"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorDatabaseConnectionPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Update Vector Database Connection
+      tags:
+      - vector-stores
+    put:
+      description: |-
+        Connect the workspace's vector database, or replace the connection. Workspace owners and admins only.
+
+        ``api_base`` must reach public addresses only. A connection that vector stores use cannot move to another
+        database; only its key and defaults can change.
+      operationId: vector-stores-put_vector_database_connection
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorDatabaseConnectionWrite"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorDatabaseConnectionPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Put Vector Database Connection
+      tags:
+      - vector-stores
+  /api/v1/workspaces/{workspace_id}/vector-database/test:
+    post:
+      description: |-
+        Ask the database what it can do and record the answer. Workspace owners and admins only.
+
+        An unreachable database is a failed test, not an error: ``last_probe.ok`` is false and ``last_probe.error``
+        names the kind of failure.
+      operationId: vector-stores-test_vector_database_connection
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorDatabaseConnectionPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Test Vector Database Connection
+      tags:
+      - vector-stores
+  /api/v1/workspaces/{workspace_id}/vector-stores/forgotten:
+    get:
+      description: |-
+        One page of the records forgotten stores left in the workspace. Any member of the workspace may read them.
+
+        Once the workspace is deleted its records are read through ``GET /forgotten-vector-stores``, by the operator.
+      operationId: vector-stores-list_forgotten_vector_stores
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      - description: "How many to return, 1 to 100."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          description: "How many to return, 1 to 100."
+          maximum: 100
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Sort by created_at.
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: desc
+          description: Sort by created_at.
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: after
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      - description: An id from a previous page.
+        explode: true
+        in: query
+        name: before
+        required: false
+        schema:
+          description: An id from a previous page.
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgottenVectorStoreList"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Forgotten Vector Stores
+      tags:
+      - vector-stores
+  /api/v1/workspaces/{workspace_id}/vector-stores/{vector_store_id}/forget:
+    post:
+      description: |-
+        Remove Otari's records of a store without reaching its vector database. Workspace owners and admins only.
+
+        For a store whose database is gone for good, which ``DELETE /vector_stores/{id}`` refuses (502) to delete. The
+        store, its files, chunk ids and jobs are removed, so its connection and workspace can be deleted afterward.
+        Nothing in the database is deleted: the answer, kept and listed under ``/forgotten``, names the collections
+        where chunks may remain and the connection with its address, or, for a store on a former deployment database,
+        only the provider. A store on the deployment's database while that is still configured is refused (409).
+      operationId: vector-stores-forget_vector_store
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgottenVectorStorePublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Forget Vector Store
+      tags:
+      - vector-stores
   /api/v1/workspaces/{workspace_id}/web-search:
     delete:
       description: |-
@@ -27904,6 +28810,17 @@ components:
       - authorization_url
       - state
       title: AuthorizeResponse
+    AutoChunkingStrategy:
+      example:
+        type: auto
+      properties:
+        type:
+          default: auto
+          enum:
+          - auto
+          title: Type
+          type: string
+      title: AutoChunkingStrategy
     AutomaticFallbackPublic:
       description: "One model the caller's organization used in the window, and the\
         \ fallback a catalog ID gives it."
@@ -31353,6 +32270,38 @@ components:
       - price_source
       - provider
       title: ConfigSearchToolSchema
+    ConnectionProbe:
+      description: "What the last connection test found. ``error`` is an any-vector\
+        \ error tag, never the database's text."
+      example:
+        capabilities:
+        - capabilities
+        - capabilities
+        tested_at: 2000-01-23T04:56:07.000+00:00
+        error: error
+        ok: true
+      properties:
+        capabilities:
+          items:
+            type: string
+          nullable: true
+          type: array
+        error:
+          nullable: true
+          type: string
+        ok:
+          nullable: true
+          type: boolean
+        tested_at:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - capabilities
+      - error
+      - ok
+      - tested_at
+      title: ConnectionProbe
     ContentReadListPublic:
       example:
         has_more: true
@@ -33886,6 +34835,23 @@ components:
       - completed
       title: ExecutionState
       type: string
+    ExpiresAfter:
+      description: "When an unused store expires: ``days`` after it was last active."
+      properties:
+        anchor:
+          default: last_active_at
+          enum:
+          - last_active_at
+          title: Anchor
+          type: string
+        days:
+          maximum: 365.0
+          minimum: 1.0
+          title: Days
+          type: integer
+      required:
+      - days
+      title: ExpiresAfter
     ExplainRequest:
       description: |-
         Ask what a policy would do, without dispatching anything.
@@ -34648,6 +35614,157 @@ components:
       - truncated
       - url
       title: FetchResponse
+    FileCounts:
+      example:
+        in_progress: 7
+        total: 9
+        cancelled: 5
+        completed: 5
+        failed: 2
+      properties:
+        cancelled:
+          default: 0
+          title: Cancelled
+          type: integer
+        completed:
+          default: 0
+          title: Completed
+          type: integer
+        failed:
+          default: 0
+          title: Failed
+          type: integer
+        in_progress:
+          default: 0
+          title: In Progress
+          type: integer
+        total:
+          default: 0
+          title: Total
+          type: integer
+      title: FileCounts
+    ForgottenVectorStoreList:
+      description: "One page of records, in the shape the vector store lists use:\
+        \ ids are the records' own."
+      example:
+        first_id: first_id
+        data:
+        - forgotten_at: 2000-01-23T04:56:07.000+00:00
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          forgotten_by: forgotten_by
+          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          provider: provider
+          api_base: api_base
+          vector_store_name: vector_store_name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          collection_names:
+          - collection_names
+          - collection_names
+          vector_store_id: vector_store_id
+        - forgotten_at: 2000-01-23T04:56:07.000+00:00
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          forgotten_by: forgotten_by
+          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          provider: provider
+          api_base: api_base
+          vector_store_name: vector_store_name
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          collection_names:
+          - collection_names
+          - collection_names
+          vector_store_id: vector_store_id
+        last_id: last_id
+        has_more: true
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/ForgottenVectorStorePublic"
+          title: Data
+          type: array
+        first_id:
+          nullable: true
+          type: string
+        has_more:
+          title: Has More
+          type: boolean
+        last_id:
+          nullable: true
+          type: string
+      required:
+      - data
+      - first_id
+      - has_more
+      - last_id
+      title: ForgottenVectorStoreList
+    ForgottenVectorStorePublic:
+      description: |-
+        What forgetting a store left behind: where its chunks may still be, and who forgot it when.
+
+        ``api_base`` is the connection's, without any query, fragment or user info it carried. For a store on a former
+        deployment database there is no connection: ``connection_id`` and ``api_base`` are null, and ``provider``
+        is the only address it gives.
+      example:
+        forgotten_at: 2000-01-23T04:56:07.000+00:00
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        forgotten_by: forgotten_by
+        connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        provider: provider
+        api_base: api_base
+        vector_store_name: vector_store_name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        collection_names:
+        - collection_names
+        - collection_names
+        vector_store_id: vector_store_id
+      properties:
+        api_base:
+          nullable: true
+          type: string
+        collection_names:
+          items:
+            type: string
+          title: Collection Names
+          type: array
+        connection_id:
+          format: uuid
+          nullable: true
+          type: string
+        forgotten_at:
+          format: date-time
+          title: Forgotten At
+          type: string
+        forgotten_by:
+          title: Forgotten By
+          type: string
+        id:
+          format: uuid
+          title: Id
+          type: string
+        provider:
+          title: Provider
+          type: string
+        vector_store_id:
+          title: Vector Store Id
+          type: string
+        vector_store_name:
+          nullable: true
+          type: string
+        workspace_id:
+          format: uuid
+          title: Workspace Id
+          type: string
+      required:
+      - api_base
+      - collection_names
+      - connection_id
+      - forgotten_at
+      - forgotten_by
+      - id
+      - provider
+      - vector_store_id
+      - vector_store_name
+      - workspace_id
+      title: ForgottenVectorStorePublic
     GateDefinitionRequest:
       additionalProperties: false
       description: "One gate of a guardrail version: what it is, when it runs, and\
@@ -38438,6 +39555,8 @@ components:
       - files:write
       - batches:read
       - batches:write
+      - vector-stores:read
+      - vector-stores:write
       - web:search
       - web:fetch
       - code:execute
@@ -38515,6 +39634,22 @@ components:
       - id
       - name
       title: KnownProviderSummarySchema
+    LastError:
+      properties:
+        code:
+          enum:
+          - server_error
+          - unsupported_file
+          - invalid_file
+          title: Code
+          type: string
+        message:
+          title: Message
+          type: string
+      required:
+      - code
+      - message
+      title: LastError
     ListedSearchToolSchema:
       description: "A stored instance as the listing shows it: with what one of its\
         \ calls costs."
@@ -49052,6 +50187,65 @@ components:
       - instructions
       - type
       title: ScoreQuestion
+    SearchChargeLinePublic:
+      description: One web search charge line settled on a model request's usage row.
+      example:
+        cost: 1.0246457001441578
+        label: label
+        units: 1
+        per: search
+      properties:
+        cost:
+          description: USD the line charged.
+          title: Cost
+          type: number
+        label:
+          title: Label
+          type: string
+        per:
+          description: Whether the provider bills each search or once per request.
+            Null on a row settled before lines said.
+          enum:
+          - search
+          - request
+          nullable: true
+          type: string
+        units:
+          description: "Searches the line bills, which may differ from the search\
+            \ nodes observed."
+          title: Units
+          type: integer
+      required:
+      - cost
+      - label
+      - per
+      - units
+      title: SearchChargeLinePublic
+    SearchChargePublic:
+      description: "What settlement charged for one search: its charge line's per-search\
+        \ rate, for display only."
+      properties:
+        amount:
+          description: "USD charged for this one search, at the settled per-search\
+            \ rate."
+          title: Amount
+          type: number
+        basis:
+          description: "Always `settled_rate`: the line's per-search rate, never a\
+            \ share of a total."
+          enum:
+          - settled_rate
+          title: Basis
+          type: string
+        label:
+          description: "The charge line's label, which names what ran the search."
+          title: Label
+          type: string
+      required:
+      - amount
+      - basis
+      - label
+      title: SearchChargePublic
     SearchProviderOptionSchema:
       description: "One native option a provider accepts, under the provider's own\
         \ name."
@@ -50032,6 +51226,7 @@ components:
         end_time: 2000-01-23T04:56:07.000+00:00
         opens_turn: true
         input_tokens: 4
+        search_charge: ""
         duration_ms: 2
         start_time: 2000-01-23T04:56:07.000+00:00
         recovered: true
@@ -50041,6 +51236,15 @@ components:
           key: Attributes_value
         operation: operation
         request_id: request_id
+        search_charge_lines:
+        - cost: 1.0246457001441578
+          label: label
+          units: 1
+          per: search
+        - cost: 1.0246457001441578
+          label: label
+          units: 1
+          per: search
       properties:
         approximate:
           description: True when the start was inferred rather than measured.
@@ -50153,6 +51357,22 @@ components:
         request_id:
           nullable: true
           type: string
+        search_charge:
+          allOf:
+          - $ref: "#/components/schemas/SearchChargePublic"
+          description: "On a search node, what settlement charged for that search,\
+            \ beside and never inside any cost total. Null where no per-search figure\
+            \ applies: no charged line, a line whose calls were not all priced at\
+            \ one rate, a provider that bills per request, a failed search, or a provider\
+            \ whose search nodes do not tell a billed search apart."
+          nullable: true
+        search_charge_lines:
+          description: "On a model request, the web search lines settlement charged\
+            \ on its usage row. Empty otherwise."
+          items:
+            $ref: "#/components/schemas/SearchChargeLinePublic"
+          title: Search Charge Lines
+          type: array
         span_id:
           title: Span Id
           type: string
@@ -50196,6 +51416,8 @@ components:
       - reasoning_tokens
       - recovered
       - request_id
+      - search_charge
+      - search_charge_lines
       - span_id
       - start_time
       - tool_call_id
@@ -50346,6 +51568,42 @@ components:
       - expires_at
       - user_id
       title: SsoSessionPublic
+    StaticChunking:
+      example:
+        max_chunk_size_tokens: 2508
+        chunk_overlap_tokens: 0
+      properties:
+        chunk_overlap_tokens:
+          minimum: 0.0
+          title: Chunk Overlap Tokens
+          type: integer
+        max_chunk_size_tokens:
+          maximum: 4096.0
+          minimum: 100.0
+          title: Max Chunk Size Tokens
+          type: integer
+      required:
+      - chunk_overlap_tokens
+      - max_chunk_size_tokens
+      title: StaticChunking
+    StaticChunkingStrategy:
+      example:
+        static:
+          max_chunk_size_tokens: 2508
+          chunk_overlap_tokens: 0
+        type: static
+      properties:
+        static:
+          $ref: "#/components/schemas/StaticChunking"
+        type:
+          default: static
+          enum:
+          - static
+          title: Type
+          type: string
+      required:
+      - static
+      title: StaticChunkingStrategy
     StoredCountryDatabasePublic:
       description: "The country file stored in the database, which every replica reads."
       properties:
@@ -51083,16 +52341,16 @@ components:
       description: "An estimate of what one tool call cost, from the model requests\
         \ either side of it."
       example:
-        total: 9.965781217890562
-        calls_sharing_result: 6
+        total: 6.683562403749608
+        calls_sharing_result: 1
         span_id: span_id
-        calls_sharing_request: 1
-        calling: 1.0246457001441578
-        subagent: 5.025004791520295
-        writing: 9.369310271410669
-        rereading: 1.1730742509559433
-        later_requests: 7
-        result_tokens: 4
+        calls_sharing_request: 7
+        calling: 6.84685269835264
+        subagent: 9.369310271410669
+        writing: 8.762042012749001
+        rereading: 5.025004791520295
+        later_requests: 4
+        result_tokens: 9
       properties:
         calling:
           description: Its share of the output of the request that called it.
@@ -51460,6 +52718,7 @@ components:
           end_time: 2000-01-23T04:56:07.000+00:00
           opens_turn: true
           input_tokens: 4
+          search_charge: ""
           duration_ms: 2
           start_time: 2000-01-23T04:56:07.000+00:00
           recovered: true
@@ -51469,6 +52728,15 @@ components:
             key: Attributes_value
           operation: operation
           request_id: request_id
+          search_charge_lines:
+          - cost: 1.0246457001441578
+            label: label
+            units: 1
+            per: search
+          - cost: 1.0246457001441578
+            label: label
+            units: 1
+            per: search
         - approximate: true
           origin: gateway
           otel_trace_id: otel_trace_id
@@ -51494,6 +52762,7 @@ components:
           end_time: 2000-01-23T04:56:07.000+00:00
           opens_turn: true
           input_tokens: 4
+          search_charge: ""
           duration_ms: 2
           start_time: 2000-01-23T04:56:07.000+00:00
           recovered: true
@@ -51503,62 +52772,71 @@ components:
             key: Attributes_value
           operation: operation
           request_id: request_id
+          search_charge_lines:
+          - cost: 1.0246457001441578
+            label: label
+            units: 1
+            per: search
+          - cost: 1.0246457001441578
+            label: label
+            units: 1
+            per: search
         tool_costs:
-        - total: 9.965781217890562
-          calls_sharing_result: 6
+        - total: 6.683562403749608
+          calls_sharing_result: 1
           span_id: span_id
-          calls_sharing_request: 1
-          calling: 1.0246457001441578
-          subagent: 5.025004791520295
-          writing: 9.369310271410669
-          rereading: 1.1730742509559433
-          later_requests: 7
-          result_tokens: 4
-        - total: 9.965781217890562
-          calls_sharing_result: 6
+          calls_sharing_request: 7
+          calling: 6.84685269835264
+          subagent: 9.369310271410669
+          writing: 8.762042012749001
+          rereading: 5.025004791520295
+          later_requests: 4
+          result_tokens: 9
+        - total: 6.683562403749608
+          calls_sharing_result: 1
           span_id: span_id
-          calls_sharing_request: 1
-          calling: 1.0246457001441578
-          subagent: 5.025004791520295
-          writing: 9.369310271410669
-          rereading: 1.1730742509559433
-          later_requests: 7
-          result_tokens: 4
+          calls_sharing_request: 7
+          calling: 6.84685269835264
+          subagent: 9.369310271410669
+          writing: 8.762042012749001
+          rereading: 5.025004791520295
+          later_requests: 4
+          result_tokens: 9
         content_access: none
         truncated: true
         content_share: ""
         state: active
         turns:
-        - llm_calls: 6
-          cost: 8.762042012749001
+        - llm_calls: 2
+          cost: 6.438423552598547
           continued: true
           index: 6
-          cache_read_tokens: 6
-          input_tokens: 3
+          cache_read_tokens: 9
+          input_tokens: 1
           step_ids:
           - step_ids
           - step_ids
           started_at: 2000-01-23T04:56:07.000+00:00
-          output_tokens: 1
-          tool_calls: 2
+          output_tokens: 6
+          tool_calls: 6
           state: active
           ended_at: 2000-01-23T04:56:07.000+00:00
-          errors: 9
-        - llm_calls: 6
-          cost: 8.762042012749001
+          errors: 3
+        - llm_calls: 2
+          cost: 6.438423552598547
           continued: true
           index: 6
-          cache_read_tokens: 6
-          input_tokens: 3
+          cache_read_tokens: 9
+          input_tokens: 1
           step_ids:
           - step_ids
           - step_ids
           started_at: 2000-01-23T04:56:07.000+00:00
-          output_tokens: 1
-          tool_calls: 2
+          output_tokens: 6
+          tool_calls: 6
           state: active
           ended_at: 2000-01-23T04:56:07.000+00:00
-          errors: 9
+          errors: 3
       properties:
         content_access:
           default: none
@@ -51986,21 +53264,21 @@ components:
     TurnPublic:
       description: One user prompt and the steps it caused.
       example:
-        llm_calls: 6
-        cost: 8.762042012749001
+        llm_calls: 2
+        cost: 6.438423552598547
         continued: true
         index: 6
-        cache_read_tokens: 6
-        input_tokens: 3
+        cache_read_tokens: 9
+        input_tokens: 1
         step_ids:
         - step_ids
         - step_ids
         started_at: 2000-01-23T04:56:07.000+00:00
-        output_tokens: 1
-        tool_calls: 2
+        output_tokens: 6
+        tool_calls: 6
         state: active
         ended_at: 2000-01-23T04:56:07.000+00:00
-        errors: 9
+        errors: 3
       properties:
         cache_read_tokens:
           title: Cache Read Tokens
@@ -54264,6 +55542,608 @@ components:
       - license
       - model_id
       title: VariantLicense
+    VectorDatabaseConnectionPublic:
+      description: "A workspace's connection as it is shown: never the key, only its\
+        \ last four characters."
+      example:
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        last4: last4
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        provider: provider
+        default_embedding_dimension: 0
+        api_base: api_base
+        default_embedding_model: default_embedding_model
+        last_probe:
+          capabilities:
+          - capabilities
+          - capabilities
+          tested_at: 2000-01-23T04:56:07.000+00:00
+          error: error
+          ok: true
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        has_api_key: true
+      properties:
+        api_base:
+          title: Api Base
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        default_embedding_dimension:
+          nullable: true
+          type: integer
+        default_embedding_model:
+          nullable: true
+          type: string
+        has_api_key:
+          title: Has Api Key
+          type: boolean
+        id:
+          format: uuid
+          title: Id
+          type: string
+        last4:
+          nullable: true
+          type: string
+        last_probe:
+          $ref: "#/components/schemas/ConnectionProbe"
+        provider:
+          title: Provider
+          type: string
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        workspace_id:
+          format: uuid
+          title: Workspace Id
+          type: string
+      required:
+      - api_base
+      - created_at
+      - default_embedding_dimension
+      - default_embedding_model
+      - has_api_key
+      - id
+      - last4
+      - last_probe
+      - provider
+      - updated_at
+      - workspace_id
+      title: VectorDatabaseConnectionPublic
+    VectorDatabaseConnectionUpdate:
+      additionalProperties: false
+      description: |-
+        A change to a connection. Only the fields sent change; ``null`` clears an optional one.
+
+        A new ``api_base`` on a connection that holds a key needs that key again in the
+        same request, since the next call would send it to the new address.
+      example:
+        api_key: api_key
+        provider: provider
+        default_embedding_dimension: 5249
+        api_base: api_base
+        default_embedding_model: default_embedding_model
+      properties:
+        api_base:
+          maxLength: 1024
+          minLength: 1
+          nullable: true
+          type: string
+        api_key:
+          maxLength: 4096
+          nullable: true
+          type: string
+        default_embedding_dimension:
+          maximum: 65536.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        default_embedding_model:
+          maxLength: 255
+          minLength: 1
+          nullable: true
+          type: string
+        provider:
+          maxLength: 64
+          minLength: 1
+          nullable: true
+          type: string
+      title: VectorDatabaseConnectionUpdate
+    VectorDatabaseConnectionWrite:
+      additionalProperties: false
+      description: "A workspace's vector database, as a person connects it."
+      example:
+        api_key: api_key
+        provider: provider
+        default_embedding_dimension: 5249
+        api_base: api_base
+        default_embedding_model: default_embedding_model
+      properties:
+        api_base:
+          description: The database's URL. It must reach public addresses only.
+          maxLength: 1024
+          minLength: 1
+          title: Api Base
+          type: string
+        api_key:
+          description: "The database's key, if it takes one."
+          maxLength: 4096
+          nullable: true
+          type: string
+        default_embedding_dimension:
+          maximum: 65536.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        default_embedding_model:
+          maxLength: 255
+          minLength: 1
+          nullable: true
+          type: string
+        provider:
+          description: "The any-vector provider, such as qdrant."
+          maxLength: 64
+          minLength: 1
+          title: Provider
+          type: string
+      required:
+      - api_base
+      - provider
+      title: VectorDatabaseConnectionWrite
+    VectorStoreCreateRequest:
+      description: "OpenAI's create request, plus the embedding model the store is\
+        \ pinned to."
+      example:
+        chunking_strategy:
+          type: auto
+        metadata:
+          key: metadata
+        expires_after: ""
+        embedding_model: embedding_model
+        file_ids:
+        - file_ids
+        - file_ids
+        - file_ids
+        - file_ids
+        - file_ids
+        name: name
+        embedding_dimension: 5249
+      properties:
+        chunking_strategy:
+          $ref: "#/components/schemas/VectorStoreCreateRequest_chunking_strategy"
+        embedding_dimension:
+          description: The dimension of the model's vectors. When it is known the
+            store's collection is created at once; otherwise the first ingested file
+            sets it.
+          maximum: 65536.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        embedding_model:
+          description: "The embedding model the store is pinned to, as provider:model.\
+            \ Defaults to the workspace's connection's default, then the deployment's.\
+            \ It cannot be changed later."
+          maxLength: 255
+          minLength: 1
+          nullable: true
+          type: string
+        expires_after:
+          allOf:
+          - $ref: "#/components/schemas/ExpiresAfter"
+          nullable: true
+        file_ids:
+          items:
+            type: string
+          maxItems: 100
+          nullable: true
+          type: array
+        metadata:
+          additionalProperties:
+            maxLength: 512
+            type: string
+          nullable: true
+        name:
+          maxLength: 512
+          nullable: true
+          type: string
+      title: VectorStoreCreateRequest
+    VectorStoreDeleted:
+      example:
+        deleted: true
+        id: id
+        object: vector_store.deleted
+      properties:
+        deleted:
+          default: true
+          title: Deleted
+          type: boolean
+        id:
+          title: Id
+          type: string
+        object:
+          default: vector_store.deleted
+          enum:
+          - vector_store.deleted
+          title: Object
+          type: string
+      required:
+      - id
+      title: VectorStoreDeleted
+    VectorStoreFileCreateRequest:
+      example:
+        chunking_strategy:
+          type: auto
+        file_id: file_id
+        attributes:
+          key: Attributes_value
+      properties:
+        attributes:
+          additionalProperties:
+            $ref: "#/components/schemas/Attributes_value"
+          nullable: true
+        chunking_strategy:
+          $ref: "#/components/schemas/VectorStoreCreateRequest_chunking_strategy"
+        file_id:
+          maxLength: 255
+          minLength: 1
+          title: File Id
+          type: string
+      required:
+      - file_id
+      title: VectorStoreFileCreateRequest
+    VectorStoreFileDeleted:
+      example:
+        deleted: true
+        id: id
+        object: vector_store.file.deleted
+      properties:
+        deleted:
+          default: true
+          title: Deleted
+          type: boolean
+        id:
+          title: Id
+          type: string
+        object:
+          default: vector_store.file.deleted
+          enum:
+          - vector_store.file.deleted
+          title: Object
+          type: string
+      required:
+      - id
+      title: VectorStoreFileDeleted
+    VectorStoreFileList:
+      example:
+        first_id: first_id
+        data:
+        - chunking_strategy:
+            static:
+              max_chunk_size_tokens: 2508
+              chunk_overlap_tokens: 0
+            type: static
+          usage_bytes: 5
+          created_at: 1
+          attributes:
+            key: Attributes_value
+          id: id
+          last_error: ""
+          object: vector_store.file
+          status: in_progress
+          vector_store_id: vector_store_id
+        - chunking_strategy:
+            static:
+              max_chunk_size_tokens: 2508
+              chunk_overlap_tokens: 0
+            type: static
+          usage_bytes: 5
+          created_at: 1
+          attributes:
+            key: Attributes_value
+          id: id
+          last_error: ""
+          object: vector_store.file
+          status: in_progress
+          vector_store_id: vector_store_id
+        last_id: last_id
+        has_more: true
+        object: list
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/VectorStoreFileObject"
+          title: Data
+          type: array
+        first_id:
+          nullable: true
+          type: string
+        has_more:
+          title: Has More
+          type: boolean
+        last_id:
+          nullable: true
+          type: string
+        object:
+          default: list
+          enum:
+          - list
+          title: Object
+          type: string
+      required:
+      - data
+      - first_id
+      - has_more
+      - last_id
+      title: VectorStoreFileList
+    VectorStoreFileObject:
+      description: One attached file in OpenAI's vector store file shape. ``id`` is
+        the file's own id.
+      example:
+        chunking_strategy:
+          static:
+            max_chunk_size_tokens: 2508
+            chunk_overlap_tokens: 0
+          type: static
+        usage_bytes: 5
+        created_at: 1
+        attributes:
+          key: Attributes_value
+        id: id
+        last_error: ""
+        object: vector_store.file
+        status: in_progress
+        vector_store_id: vector_store_id
+      properties:
+        attributes:
+          additionalProperties:
+            $ref: "#/components/schemas/Attributes_value"
+          nullable: true
+        chunking_strategy:
+          $ref: "#/components/schemas/StaticChunkingStrategy"
+        created_at:
+          title: Created At
+          type: integer
+        id:
+          title: Id
+          type: string
+        last_error:
+          allOf:
+          - $ref: "#/components/schemas/LastError"
+          nullable: true
+        object:
+          default: vector_store.file
+          enum:
+          - vector_store.file
+          title: Object
+          type: string
+        status:
+          enum:
+          - in_progress
+          - completed
+          - failed
+          - cancelled
+          title: Status
+          type: string
+        usage_bytes:
+          title: Usage Bytes
+          type: integer
+        vector_store_id:
+          title: Vector Store Id
+          type: string
+      required:
+      - attributes
+      - chunking_strategy
+      - created_at
+      - id
+      - last_error
+      - status
+      - usage_bytes
+      - vector_store_id
+      title: VectorStoreFileObject
+    VectorStoreFileUpdateRequest:
+      description: "OpenAI's update request for an attached file: its attributes,\
+        \ replaced whole. ``null`` clears them."
+      example:
+        attributes:
+          key: Attributes_value
+      properties:
+        attributes:
+          additionalProperties:
+            $ref: "#/components/schemas/Attributes_value"
+          nullable: true
+      required:
+      - attributes
+      title: VectorStoreFileUpdateRequest
+    VectorStoreList:
+      example:
+        first_id: first_id
+        data:
+        - file_counts:
+            in_progress: 7
+            total: 9
+            cancelled: 5
+            completed: 5
+            failed: 2
+          metadata:
+            key: metadata
+          embedding_model: embedding_model
+          created_at: 0
+          embedding_dimension: 6
+          expires_at: 1
+          expires_after: ""
+          last_active_at: 3
+          usage_bytes: 2
+          name: name
+          id: id
+          object: vector_store
+          status: expired
+        - file_counts:
+            in_progress: 7
+            total: 9
+            cancelled: 5
+            completed: 5
+            failed: 2
+          metadata:
+            key: metadata
+          embedding_model: embedding_model
+          created_at: 0
+          embedding_dimension: 6
+          expires_at: 1
+          expires_after: ""
+          last_active_at: 3
+          usage_bytes: 2
+          name: name
+          id: id
+          object: vector_store
+          status: expired
+        last_id: last_id
+        has_more: true
+        object: list
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/VectorStoreObject"
+          title: Data
+          type: array
+        first_id:
+          nullable: true
+          type: string
+        has_more:
+          title: Has More
+          type: boolean
+        last_id:
+          nullable: true
+          type: string
+        object:
+          default: list
+          enum:
+          - list
+          title: Object
+          type: string
+      required:
+      - data
+      - first_id
+      - has_more
+      - last_id
+      title: VectorStoreList
+    VectorStoreObject:
+      description: One store in OpenAI's vector store shape.
+      example:
+        file_counts:
+          in_progress: 7
+          total: 9
+          cancelled: 5
+          completed: 5
+          failed: 2
+        metadata:
+          key: metadata
+        embedding_model: embedding_model
+        created_at: 0
+        embedding_dimension: 6
+        expires_at: 1
+        expires_after: ""
+        last_active_at: 3
+        usage_bytes: 2
+        name: name
+        id: id
+        object: vector_store
+        status: expired
+      properties:
+        created_at:
+          title: Created At
+          type: integer
+        embedding_dimension:
+          nullable: true
+          type: integer
+        embedding_model:
+          title: Embedding Model
+          type: string
+        expires_after:
+          allOf:
+          - $ref: "#/components/schemas/ExpiresAfter"
+          nullable: true
+        expires_at:
+          nullable: true
+          type: integer
+        file_counts:
+          $ref: "#/components/schemas/FileCounts"
+        id:
+          title: Id
+          type: string
+        last_active_at:
+          nullable: true
+          type: integer
+        metadata:
+          additionalProperties:
+            type: string
+          title: Metadata
+        name:
+          nullable: true
+          type: string
+        object:
+          default: vector_store
+          enum:
+          - vector_store
+          title: Object
+          type: string
+        status:
+          enum:
+          - expired
+          - in_progress
+          - completed
+          title: Status
+          type: string
+        usage_bytes:
+          title: Usage Bytes
+          type: integer
+      required:
+      - created_at
+      - embedding_dimension
+      - embedding_model
+      - expires_after
+      - expires_at
+      - file_counts
+      - id
+      - last_active_at
+      - metadata
+      - name
+      - status
+      - usage_bytes
+      title: VectorStoreObject
+    VectorStoreUpdateRequest:
+      description: OpenAI's modify request. ``embedding_model`` and ``embedding_dimension``
+        are accepted only to be refused.
+      example:
+        metadata:
+          key: metadata
+        expires_after: ""
+        embedding_model: embedding_model
+        name: name
+        embedding_dimension: 0
+      properties:
+        embedding_dimension:
+          nullable: true
+          type: integer
+        embedding_model:
+          nullable: true
+          type: string
+        expires_after:
+          allOf:
+          - $ref: "#/components/schemas/ExpiresAfter"
+          nullable: true
+        metadata:
+          additionalProperties:
+            maxLength: 512
+            type: string
+          nullable: true
+        name:
+          maxLength: 512
+          nullable: true
+          type: string
+      title: VectorStoreUpdateRequest
     VerifyEmailRequest:
       example:
         password: password
@@ -58005,6 +59885,11 @@ components:
           allOf:
           - $ref: "#/components/schemas/CCK_Reasoning"
           nullable: true
+        annotations:
+          items:
+            $ref: "#/components/schemas/FreeFormObject"
+          nullable: true
+          type: array
         extra_content:
           additionalProperties: true
           nullable: true
@@ -65336,6 +67221,16 @@ components:
       anyOf:
       - type: string
       - type: integer
+    VectorStoreCreateRequest_chunking_strategy:
+      discriminator:
+        mapping:
+          auto: "#/components/schemas/AutoChunkingStrategy"
+          static: "#/components/schemas/StaticChunkingStrategy"
+        propertyName: type
+      nullable: true
+      oneOf:
+      - $ref: "#/components/schemas/AutoChunkingStrategy"
+      - $ref: "#/components/schemas/StaticChunkingStrategy"
     CC_ChatCompletionMessage_tool_calls_inner:
       anyOf:
       - $ref: "#/components/schemas/CC_ChatCompletionMessageFunctionToolCall"
