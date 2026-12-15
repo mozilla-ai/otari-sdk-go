@@ -1,7 +1,9 @@
 package otari
 
 import (
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -61,6 +63,22 @@ func (r *authOriginRecorder) RoundTrip(req *http.Request) (*http.Response, error
 	}, nil
 }
 
+// authOriginLoopbackOnly returns an HTTP client that refuses any non-loopback
+// host before dialing, so a regression in origin resolution fails the test
+// instead of sending dummy credentials to a hosted origin.
+func authOriginLoopbackOnly() *http.Client {
+	return &http.Client{Transport: authOriginLoopbackTransport{}}
+}
+
+type authOriginLoopbackTransport struct{}
+
+func (authOriginLoopbackTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if ip := net.ParseIP(req.URL.Hostname()); ip == nil || !ip.IsLoopback() {
+		return nil, fmt.Errorf("refusing non-loopback host in test")
+	}
+	return http.DefaultTransport.RoundTrip(req)
+}
+
 func authOriginGateway(t *testing.T, recorder *authOriginRecorder) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -81,11 +99,8 @@ func authOriginHeaders(t *testing.T, req *http.Request, header, marker string) {
 	// Boolean assertions avoid including even dummy auth-header values in output.
 	require.True(t, len(req.Header.Values(header)) == 1, "expected one credential header")
 	require.True(t, req.Header.Get(header) == "Bearer "+marker, "unexpected credential format or marker")
-	other := "Authorization"
-	if header == other {
-		other = "Otari-Key"
-	}
-	require.Zero(t, len(req.Header.Values(other)), "unexpected second auth header")
+	otherHeader := map[string]string{"Authorization": "Otari-Key", "Otari-Key": "Authorization"}
+	require.Zero(t, len(req.Header.Values(otherHeader[header])), "unexpected second auth header")
 	for _, excluded := range []string{
 		authOriginHosted, authOriginSelfHosted, authOriginStale,
 		authOriginAdmin, authOriginEnvAdmin, authOriginEnvMaster,
@@ -110,7 +125,14 @@ func TestAuthOrigin(t *testing.T) {
 			authOriginHostedRequest(t, "", "https://api.otari.ai")
 		}},
 		{"hosted_eu_override", func(t *testing.T) {
-			authOriginHostedRequest(t, "https://eu.api.otari.ai", "https://eu.api.otari.ai")
+			t.Run("env", func(t *testing.T) {
+				authOriginEnv(t)
+				authOriginHostedRequest(t, "https://eu.api.otari.ai", "https://eu.api.otari.ai")
+			})
+			t.Run("explicit", func(t *testing.T) {
+				authOriginEnv(t)
+				authOriginHostedRequest(t, "", "https://eu.api.otari.ai", WithBaseURL("https://eu.api.otari.ai"))
+			})
 		}},
 		{"explicit_origin_over_env", func(t *testing.T) {
 			for _, platform := range []bool{false, true} {
@@ -127,7 +149,7 @@ func TestAuthOrigin(t *testing.T) {
 					t.Setenv("OTARI_API_BASE", envGateway.URL)
 					recorder := &authOriginRecorder{}
 					srv := authOriginGateway(t, recorder)
-					opts := []Option{WithBaseURL(srv.URL)}
+					opts := []Option{WithBaseURL(srv.URL), WithHTTPClient(authOriginLoopbackOnly())}
 					header, marker := "Otari-Key", authOriginSelfHosted
 					if platform {
 						opts = append(opts, WithPlatformMode())
@@ -150,7 +172,7 @@ func TestAuthOrigin(t *testing.T) {
 			t.Setenv("OTARI_AI_TOKEN", authOriginStale)
 			recorder := &authOriginRecorder{}
 			srv := authOriginGateway(t, recorder)
-			c, err := New(WithBaseURL(srv.URL), WithOtariKey(authOriginSelfHosted))
+			c, err := New(WithBaseURL(srv.URL), WithOtariKey(authOriginSelfHosted), WithHTTPClient(authOriginLoopbackOnly()))
 			require.NoError(t, err)
 			_, err = c.ListModels(t.Context())
 			require.NoError(t, err)
@@ -166,7 +188,7 @@ func TestAuthOrigin(t *testing.T) {
 			srv := authOriginGateway(t, recorder)
 			t.Setenv("OTARI_API_BASE", srv.URL)
 			// README and New select self-hosted auth when an env API key exists.
-			c, err := New()
+			c, err := New(WithHTTPClient(authOriginLoopbackOnly()))
 			require.NoError(t, err)
 			_, err = c.ListModels(t.Context())
 			require.NoError(t, err)
@@ -188,7 +210,7 @@ func TestAuthOrigin(t *testing.T) {
 					recorder := &authOriginRecorder{}
 					srv := authOriginGateway(t, recorder)
 					t.Setenv("OTARI_API_BASE", srv.URL)
-					var opts []Option
+					opts := []Option{WithHTTPClient(authOriginLoopbackOnly())}
 					switch mode {
 					case "platform":
 						opts = append(opts, WithPlatformMode())
@@ -216,12 +238,12 @@ func TestAuthOrigin(t *testing.T) {
 	}
 }
 
-func authOriginHostedRequest(t *testing.T, base, wantOrigin string) {
+func authOriginHostedRequest(t *testing.T, base, wantOrigin string, extra ...Option) {
 	t.Helper()
 	t.Setenv("OTARI_AI_TOKEN", authOriginHosted)
 	t.Setenv("OTARI_API_BASE", base)
 	recorder := &authOriginRecorder{}
-	c, err := New(WithPlatformMode(), WithHTTPClient(&http.Client{Transport: recorder}))
+	c, err := New(append([]Option{WithPlatformMode(), WithHTTPClient(&http.Client{Transport: recorder})}, extra...)...)
 	require.NoError(t, err)
 	_, err = c.ListModels(t.Context())
 	require.NoError(t, err)
@@ -247,7 +269,7 @@ func authOriginRedirects(t *testing.T) {
 						http.Redirect(w, req, target.URL+req.URL.Path, http.StatusTemporaryRedirect)
 					}))
 					t.Cleanup(gateway.Close)
-					opts := []Option{WithBaseURL(gateway.URL)}
+					opts := []Option{WithBaseURL(gateway.URL), WithHTTPClient(authOriginLoopbackOnly())}
 					header, marker := "Otari-Key", authOriginSelfHosted
 					if mode == "platform" {
 						opts = append(opts, WithPlatformMode(), WithAPIKey(authOriginHosted))
