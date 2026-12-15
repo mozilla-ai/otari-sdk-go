@@ -1,33 +1,45 @@
 <p align="center">
-  <img src="assets/otari-logo.svg" width="320" alt="otari logo"/>
+  <img src="assets/otari-logo.svg" width="320" alt="Otari logo"/>
 </p>
 
 <div align="center">
 
-# Otari Go Client SDK
+# Otari Go SDK
 
 ![Go 1.25+](https://img.shields.io/badge/go-1.25%2B-blue.svg)
-<a href="https://discord.gg/4gf3zXrQUc">
+<a href="https://discord.gg/ZfZPfTdtSe">
     <img src="https://img.shields.io/static/v1?label=Chat%20on&message=Discord&color=blue&logo=Discord&style=flat-square" alt="Discord">
 </a>
 
-**Go client for [otari](https://github.com/mozilla-ai/otari), the open-source core that powers [otari.ai](https://otari.ai).**
-Communicate with any LLM provider through otari using a single, typed interface.
+**The Go client for [Otari](https://github.com/mozilla-ai/otari), the open-source AI gateway behind [otari.ai](https://otari.ai/).**
+One typed interface to many model providers, with budgets, virtual keys and usage tracking handled by the gateway.
 
-[Python SDK](https://github.com/mozilla-ai/otari-sdk-python) | [TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts) | [Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust) | [Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/index.md) | [Platform (Beta)](https://otari.ai/)
+[Python SDK](https://github.com/mozilla-ai/otari-sdk-python) | [TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts) | [Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust) | [Documentation](https://docs.otari.ai/) | [otari.ai](https://otari.ai/)
 
 </div>
 
-> New to otari? The [otari repo](https://github.com/mozilla-ai/otari) explains what it is and why you’d use it.
+`otari.Client` sends requests to an Otari gateway over HTTP and returns typed
+responses and errors. The same client works against both ways of running Otari.
 
-Use the hosted platform or connect to a self-hosted gateway with your own provider keys.
+| | Hosted | Self-hosted |
+|---|---|---|
+| Where | [otari.ai](https://otari.ai/), a US region and an EU region | A gateway you run ([self-hosted quickstart](https://docs.otari.ai/self-hosting/)) |
+| Origin | `https://api.otari.ai` (US, the default) or `https://eu.api.otari.ai` (EU) | Your own, for example `http://localhost:8000` |
+| Credential | A workspace API key created in the dashboard | An API key you create on your gateway |
+| Environment | `OTARI_AI_TOKEN`. For US, unset `OTARI_API_BASE`. For EU, set it to the EU origin ([setup](#hosted-mode)) | `OTARI_API_BASE` and `OTARI_API_KEY`, with `OTARI_AI_TOKEN` unset ([setup](#self-hosted-mode)) |
+
+> New to Otari? Start with the [Otari documentation](https://docs.otari.ai/).
 
 ## Requirements and installation
 
-- Go 1.25 or newer
-- An [otari.ai](https://otari.ai/) workspace, or a running [self-hosted gateway](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)
+### Requirements
 
-From a new directory:
+- Go 1.25 or newer
+- An [otari.ai](https://otari.ai/) workspace, or a running [self-hosted gateway](https://docs.otari.ai/self-hosting/)
+
+### Installation
+
+From a new directory, run the following.
 
 ```bash
 mkdir otari-hello
@@ -38,15 +50,21 @@ go get github.com/mozilla-ai/otari-sdk-go@latest
 
 ## Quickstart
 
+This sends one request through hosted Otari. To use your own gateway instead, see
+[Self-hosted mode](#self-hosted-mode).
+
 1. Sign in to [otari.ai](https://otari.ai/dashboard) and open your workspace using the top-left switcher.
 2. Open **API keys**, click **Create API key**, and give it a name. Under **More options**, limit the key to the models your app needs and set an expiration if appropriate. Copy the workspace key immediately; it appears only once.
 3. On **Models**, choose an accessible model, click **Use this model**, and copy its selector.
-4. Keep credentials in the environment. This native Go SDK uses `OTARI_AI_TOKEN` for hosted authentication, even though the gateway's cURL examples use `OTARI_API_KEY`.
+4. Set `OTARI_AI_TOKEN` to the workspace API key and `OTARI_MODEL` to the model selector.
 
 ```bash
 export OTARI_AI_TOKEN="otk_your_scoped_workspace_key"
 export OTARI_MODEL="selector-copied-from-models"
 ```
+
+For US workspaces, run `unset OTARI_API_BASE` to use the US origin. For EU workspaces,
+run `export OTARI_API_BASE="https://eu.api.otari.ai"`.
 
 Save this as `main.go` in the directory created above (also available in
 [examples/quickstart/main.go](examples/quickstart/main.go)):
@@ -98,11 +116,11 @@ go run .
 
 Open **Traces**, then **Requests**, in the workspace to find the call. Hosted setup,
 model access, balance, and provider keys are covered in the
-[gateway quickstart](https://github.com/mozilla-ai/otari/blob/main/docs/quickstart.md).
+[hosted quickstart](https://docs.otari.ai/getting-started/quickstart).
 
 ## Authentication
 
-### Hosted platform
+### Hosted mode
 
 The US origin defaults to `https://api.otari.ai`. For an EU account, set the origin explicitly:
 
@@ -119,9 +137,9 @@ origin `https://eu.api.otari.ai` before using a hosted token. A custom origin
 an origin you trust, because the SDK sends them to whatever origin is configured. `WithAPIKey(token)` can supply a token programmatically with
 `WithPlatformMode()`, but keep it out of source control.
 
-### Self-hosted gateway
+### Self-hosted mode
 
-Follow the [self-hosted quickstart](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)
+Follow the [self-hosted quickstart](https://docs.otari.ai/self-hosting/)
 to configure a provider and issue an application key. Unset the hosted token so it
 is not sent to your gateway, then use the gateway origin and app key:
 
@@ -147,8 +165,16 @@ Without explicit options, `OTARI_AI_TOKEN` selects hosted mode only when there i
 no self-hosted key; avoid setting both credentials. Explicit `WithPlatformMode()`
 always selects hosted auth.
 
-For both modes, **pass the origin, without `/api/v1`**, to `OTARI_API_BASE` or
-`WithBaseURL`. The native SDK appends that API root itself.
+### Environment variables
+
+| Variable | Mode | Purpose |
+|----------|------|---------|
+| `OTARI_AI_TOKEN` | Hosted | Workspace API key, sent as `Authorization: Bearer <token>`. |
+| `OTARI_API_BASE` | Both | Required for self-hosted mode. Overrides the default US origin in hosted mode. |
+| `OTARI_API_KEY` | Self-hosted | Application API key, sent as `Otari-Key: Bearer <key>`. |
+| `OTARI_MODEL` | Both | Model selector used by the quickstart example. |
+
+Pass the gateway origin to `OTARI_API_BASE` or `WithBaseURL`. The SDK appends `/api/v1`.
 
 ## Usage
 
@@ -164,9 +190,8 @@ model does not guarantee every capability or hosted policy allows it.
 | `Embedding`, `Moderation`, `Rerank`, batch methods | Requires endpoint support from the provider and deployment |
 | `ControlPlane` | Management APIs require the corresponding key scopes and deployment support |
 
-See [models](https://github.com/mozilla-ai/otari/blob/main/docs/models.md) and
-[model providers](https://github.com/mozilla-ai/otari/blob/main/docs/model-providers.md).
-
+See [Models](https://docs.otari.ai/reference/gateway/models) and
+[model providers](https://docs.otari.ai/guides/organize/model-providers).
 
 ### Chat completions
 
@@ -278,6 +303,94 @@ for event := range events {
 if err := <-errs; err != nil {
     log.Fatal(err)
 }
+```
+
+### Embeddings
+
+```go
+result, err := client.Embedding(ctx, otari.EmbeddingParams{
+    Model: model,
+    Input: "Hello world",
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(result.Data[0].Embedding)
+```
+
+### Listing models
+
+```go
+models, err := client.ListModels(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+for _, m := range models.Data {
+    fmt.Println(m.ID)
+}
+```
+
+### Moderation
+
+```go
+result, err := client.Moderation(ctx, otari.ModerationParams{
+    Model: model,
+    Input: "some content to check",
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Printf("Flagged: %v\n", result.Results[0].Flagged)
+```
+
+### Reranking
+
+```go
+result, err := client.Rerank(ctx, otari.RerankParams{
+    Model:     model,
+    Query:     "What is machine learning?",
+    Documents: []string{"ML is a subset of AI", "The weather is nice"},
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, r := range result.Results {
+    fmt.Printf("doc[%d] score=%.3f\n", r.Index, r.RelevanceScore)
+}
+```
+
+### Batch operations
+
+Create a batch, poll it with `RetrieveBatch`, cancel it with `CancelBatch`, enumerate jobs with `ListBatches`, and fetch results with `RetrieveBatchResults`. Item lookups take the batch ID and upstream provider. The example assumes the batch has completed before retrieving results; real jobs may return `ErrBatchNotComplete` until then.
+
+```go
+// Create a batch.
+batch, err := client.CreateBatch(ctx, otari.CreateBatchParams{
+    Model: model,
+    Requests: []otari.BatchRequestItem{
+        {CustomID: "req-1", Body: map[string]any{"messages": []any{
+            map[string]any{"role": "user", "content": "Hello"},
+        }}},
+    },
+    CompletionWindow: "24h",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+// Check status later.
+status, err := client.RetrieveBatch(ctx, batch.ID, batch.Provider)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(status.Status)
+
+// Retrieve results once complete.
+results, err := client.RetrieveBatchResults(ctx, batch.ID, batch.Provider)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Printf("%d results\n", len(results.Results))
 ```
 
 ### Response metadata
@@ -409,94 +522,6 @@ for event := range events {
 for streamErr := range errs {
     log.Print(streamErr)
 }
-```
-
-### Embeddings
-
-```go
-result, err := client.Embedding(ctx, otari.EmbeddingParams{
-    Model: model,
-    Input: "Hello world",
-})
-if err != nil {
-    log.Fatal(err)
-}
-fmt.Println(result.Data[0].Embedding)
-```
-
-### Listing models
-
-```go
-models, err := client.ListModels(ctx)
-if err != nil {
-    log.Fatal(err)
-}
-for _, m := range models.Data {
-    fmt.Println(m.ID)
-}
-```
-
-### Moderation
-
-```go
-result, err := client.Moderation(ctx, otari.ModerationParams{
-    Model: model,
-    Input: "some content to check",
-})
-if err != nil {
-    log.Fatal(err)
-}
-fmt.Printf("Flagged: %v\n", result.Results[0].Flagged)
-```
-
-### Reranking
-
-```go
-result, err := client.Rerank(ctx, otari.RerankParams{
-    Model:     model,
-    Query:     "What is machine learning?",
-    Documents: []string{"ML is a subset of AI", "The weather is nice"},
-})
-if err != nil {
-    log.Fatal(err)
-}
-for _, r := range result.Results {
-    fmt.Printf("doc[%d] score=%.3f\n", r.Index, r.RelevanceScore)
-}
-```
-
-### Batch operations
-
-Create a batch, poll it with `RetrieveBatch`, cancel it with `CancelBatch`, enumerate jobs with `ListBatches`, and fetch results with `RetrieveBatchResults`. Item lookups take the batch ID and upstream provider. The example assumes the batch has completed before retrieving results; real jobs may return `ErrBatchNotComplete` until then.
-
-```go
-// Create a batch.
-batch, err := client.CreateBatch(ctx, otari.CreateBatchParams{
-    Model: model,
-    Requests: []otari.BatchRequestItem{
-        {CustomID: "req-1", Body: map[string]any{"messages": []any{
-            map[string]any{"role": "user", "content": "Hello"},
-        }}},
-    },
-    CompletionWindow: "24h",
-})
-if err != nil {
-    log.Fatal(err)
-}
-
-// Check status later.
-status, err := client.RetrieveBatch(ctx, batch.ID, batch.Provider)
-if err != nil {
-    log.Fatal(err)
-}
-fmt.Println(status.Status)
-
-// Retrieve results once complete.
-results, err := client.RetrieveBatchResults(ctx, batch.ID, batch.Provider)
-if err != nil {
-    log.Fatal(err)
-}
-fmt.Printf("%d results\n", len(results.Results))
 ```
 
 ### Timeouts and cancellation
@@ -756,7 +781,23 @@ Responses with no code, or a code not listed above, fall back to the status:
 
 ## Reference and contributing
 
-### Project structure
+### Development
+
+```bash
+# Run tests
+go test ./...
+
+# Run tests with verbose output
+go test -v ./...
+
+# Build
+go build ./...
+
+# Vet
+go vet ./...
+```
+
+#### Project structure
 
 ```
 otari-sdk-go/
@@ -788,22 +829,6 @@ otari-sdk-go/
 └── README.md
 ```
 
-### Development
-
-```bash
-# Run tests
-go test ./...
-
-# Run tests with verbose output
-go test -v ./...
-
-# Build
-go build ./...
-
-# Vet
-go vet ./...
-```
-
 #### Conformance tests
 
 `go test ./...` also runs the shared SDK conformance suite (tier 1, mocked
@@ -817,18 +842,26 @@ checks every byte against `MANIFEST.json` and `SOURCE`.
 
 ### Documentation
 
-- **[Full Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/index.md)**: Complete guides and API reference
-- **[Supported Providers](https://github.com/mozilla-ai/otari/blob/main/docs/model-providers.md)**: List of all supported LLM providers
-- **[Gateway Documentation](https://github.com/mozilla-ai/otari/blob/main/docs/self-hosted-quickstart.md)**: Gateway setup and deployment
-- **[Python SDK](https://github.com/mozilla-ai/otari-sdk-python)**: The Python SDK
-- **[TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts)**: The TypeScript SDK for Node.js applications
-- **[Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust)**: The Rust SDK
-- **[otari Platform (Beta)](https://otari.ai/)**: Hosted control plane for key management, usage tracking, and cost visibility
+- **[Otari documentation](https://docs.otari.ai/)** for what Otari does and how to use it
+- **[Hosted quickstart](https://docs.otari.ai/getting-started/quickstart)** for your first request on otari.ai
+- **[Self-hosted quickstart](https://docs.otari.ai/self-hosting/)** to run a gateway yourself
+- **[API reference](https://docs.otari.ai/reference/)** for request formats, authentication and errors
+- **[Models](https://docs.otari.ai/reference/gateway/models)** and **[model providers](https://docs.otari.ai/guides/organize/model-providers)** for model selectors and provider setup
+- **[otari.ai](https://otari.ai/)** for the hosted platform, with key management, usage tracking and cost visibility
+
+### Other SDKs
+
+The same gateway has clients for other languages, with the same hosted and self-hosted modes.
+
+- [Python SDK](https://github.com/mozilla-ai/otari-sdk-python)
+- [TypeScript SDK](https://github.com/mozilla-ai/otari-sdk-ts)
+- [Rust SDK](https://github.com/mozilla-ai/otari-sdk-rust)
 
 ### Contributing
 
-We welcome contributions from developers of all skill levels! Please see the [Contributing Guide](https://github.com/mozilla-ai/otari/blob/main/CONTRIBUTING.md) or open an issue to discuss changes.
+See the [Otari contributing guide](https://github.com/mozilla-ai/otari/blob/main/CONTRIBUTING.md)
+or open an issue to discuss changes.
 
 ### License
 
-This project is licensed under the Apache License 2.0; see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
