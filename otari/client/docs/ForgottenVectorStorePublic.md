@@ -7,19 +7,21 @@ Name | Type | Description | Notes
 **ApiBase** | **NullableString** |  | 
 **CollectionNames** | **[]string** |  | 
 **ConnectionId** | **NullableString** |  | 
+**CreatedBy** | **NullableString** |  | 
 **ForgottenAt** | **time.Time** |  | 
 **ForgottenBy** | **string** |  | 
 **Id** | **string** |  | 
 **Provider** | **string** |  | 
 **VectorStoreId** | **string** |  | 
 **VectorStoreName** | **NullableString** |  | 
+**Visibility** | **string** |  | 
 **WorkspaceId** | **string** |  | 
 
 ## Methods
 
 ### NewForgottenVectorStorePublic
 
-`func NewForgottenVectorStorePublic(apiBase NullableString, collectionNames []string, connectionId NullableString, forgottenAt time.Time, forgottenBy string, id string, provider string, vectorStoreId string, vectorStoreName NullableString, workspaceId string, ) *ForgottenVectorStorePublic`
+`func NewForgottenVectorStorePublic(apiBase NullableString, collectionNames []string, connectionId NullableString, createdBy NullableString, forgottenAt time.Time, forgottenBy string, id string, provider string, vectorStoreId string, vectorStoreName NullableString, visibility string, workspaceId string, ) *ForgottenVectorStorePublic`
 
 NewForgottenVectorStorePublic instantiates a new ForgottenVectorStorePublic object
 This constructor will assign default values to properties that have it defined,
@@ -114,6 +116,36 @@ SetConnectionId sets ConnectionId field to given value.
 `func (o *ForgottenVectorStorePublic) UnsetConnectionId()`
 
 UnsetConnectionId ensures that no value is present for ConnectionId, not even an explicit nil
+### GetCreatedBy
+
+`func (o *ForgottenVectorStorePublic) GetCreatedBy() string`
+
+GetCreatedBy returns the CreatedBy field if non-nil, zero value otherwise.
+
+### GetCreatedByOk
+
+`func (o *ForgottenVectorStorePublic) GetCreatedByOk() (*string, bool)`
+
+GetCreatedByOk returns a tuple with the CreatedBy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCreatedBy
+
+`func (o *ForgottenVectorStorePublic) SetCreatedBy(v string)`
+
+SetCreatedBy sets CreatedBy field to given value.
+
+
+### SetCreatedByNil
+
+`func (o *ForgottenVectorStorePublic) SetCreatedByNil(b bool)`
+
+ SetCreatedByNil sets the value for CreatedBy to be an explicit nil
+
+### UnsetCreatedBy
+`func (o *ForgottenVectorStorePublic) UnsetCreatedBy()`
+
+UnsetCreatedBy ensures that no value is present for CreatedBy, not even an explicit nil
 ### GetForgottenAt
 
 `func (o *ForgottenVectorStorePublic) GetForgottenAt() time.Time`
@@ -244,6 +276,26 @@ SetVectorStoreName sets VectorStoreName field to given value.
 `func (o *ForgottenVectorStorePublic) UnsetVectorStoreName()`
 
 UnsetVectorStoreName ensures that no value is present for VectorStoreName, not even an explicit nil
+### GetVisibility
+
+`func (o *ForgottenVectorStorePublic) GetVisibility() string`
+
+GetVisibility returns the Visibility field if non-nil, zero value otherwise.
+
+### GetVisibilityOk
+
+`func (o *ForgottenVectorStorePublic) GetVisibilityOk() (*string, bool)`
+
+GetVisibilityOk returns a tuple with the Visibility field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVisibility
+
+`func (o *ForgottenVectorStorePublic) SetVisibility(v string)`
+
+SetVisibility sets Visibility field to given value.
+
+
 ### GetWorkspaceId
 
 `func (o *ForgottenVectorStorePublic) GetWorkspaceId() string`

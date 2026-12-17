@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**OrganizationTracesCountTraces**](OrganizationTracesAPI.md#OrganizationTracesCountTraces) | **Get** /api/v1/organizations/me/traces/count | Count Traces
+[**OrganizationTracesCountTracesByUser**](OrganizationTracesAPI.md#OrganizationTracesCountTracesByUser) | **Get** /api/v1/organizations/me/traces/count/by-user | Count Traces By User
 [**OrganizationTracesEndTraceContentShare**](OrganizationTracesAPI.md#OrganizationTracesEndTraceContentShare) | **Delete** /api/v1/organizations/me/traces/{trace_id}/shares/{share_id} | End Trace Content Share
 [**OrganizationTracesGetTrace**](OrganizationTracesAPI.md#OrganizationTracesGetTrace) | **Get** /api/v1/organizations/me/traces/{trace_id} | Get Trace
 [**OrganizationTracesListOrganizationBreakGlassReads**](OrganizationTracesAPI.md#OrganizationTracesListOrganizationBreakGlassReads) | **Get** /api/v1/organizations/me/traces/audit/break-glass | List Organization Break Glass Reads
@@ -88,6 +89,91 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**TraceCountPublic**](TraceCountPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OrganizationTracesCountTracesByUser
+
+> TraceCountsByUserPublic OrganizationTracesCountTracesByUser(ctx).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+
+Count Traces By User
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only sessions in this workspace. Narrows the caller's scope; never widens it. (optional)
+	start := time.Now() // time.Time | Sessions active at or after this instant (ISO 8601). (optional)
+	end := time.Now() // time.Time | Sessions started before this instant (ISO 8601). (optional)
+	userId := []string{"Inner_example"} // []string | Owning users. (optional)
+	apiKeyId := []string{"Inner_example"} // []string | API keys. (optional)
+	model := []string{"Inner_example"} // []string | Sessions with an LLM call recorded under any of these model ids (exact match). (optional)
+	harness := []string{"Inner_example"} // []string | Agent harnesses. (optional)
+	sessionSource := []string{"SessionSource_example"} // []string | What grouped the session. (optional)
+	hasError := true // bool | Only sessions with, or without, an unrecovered error. (optional)
+	q := "q_example" // string | Part of a trace id, session name, harness or user id, in any case. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationTracesAPI.OrganizationTracesCountTracesByUser(context.Background()).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationTracesAPI.OrganizationTracesCountTracesByUser``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationTracesCountTracesByUser`: TraceCountsByUserPublic
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationTracesAPI.OrganizationTracesCountTracesByUser`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationTracesCountTracesByUserRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspaceId** | **string** | Only sessions in this workspace. Narrows the caller&#39;s scope; never widens it. | 
+ **start** | **time.Time** | Sessions active at or after this instant (ISO 8601). | 
+ **end** | **time.Time** | Sessions started before this instant (ISO 8601). | 
+ **userId** | **[]string** | Owning users. | 
+ **apiKeyId** | **[]string** | API keys. | 
+ **model** | **[]string** | Sessions with an LLM call recorded under any of these model ids (exact match). | 
+ **harness** | **[]string** | Agent harnesses. | 
+ **sessionSource** | **[]string** | What grouped the session. | 
+ **hasError** | **bool** | Only sessions with, or without, an unrecovered error. | 
+ **q** | **string** | Part of a trace id, session name, harness or user id, in any case. | 
+
+### Return type
+
+[**TraceCountsByUserPublic**](TraceCountsByUserPublic.md)
 
 ### Authorization
 

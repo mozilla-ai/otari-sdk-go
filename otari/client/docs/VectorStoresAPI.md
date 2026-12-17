@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**VectorStoresCreateVectorStore**](VectorStoresAPI.md#VectorStoresCreateVectorStore) | **Post** /api/v1/vector_stores | Create Vector Store
 [**VectorStoresCreateVectorStoreFile**](VectorStoresAPI.md#VectorStoresCreateVectorStoreFile) | **Post** /api/v1/vector_stores/{vector_store_id}/files | Create Vector Store File
+[**VectorStoresDeleteManagedVectorStore**](VectorStoresAPI.md#VectorStoresDeleteManagedVectorStore) | **Delete** /api/v1/workspaces/{workspace_id}/vector-stores/{vector_store_id} | Delete Managed Vector Store
 [**VectorStoresDeleteVectorDatabaseConnection**](VectorStoresAPI.md#VectorStoresDeleteVectorDatabaseConnection) | **Delete** /api/v1/workspaces/{workspace_id}/vector-database | Delete Vector Database Connection
 [**VectorStoresDeleteVectorStore**](VectorStoresAPI.md#VectorStoresDeleteVectorStore) | **Delete** /api/v1/vector_stores/{vector_store_id} | Delete Vector Store
 [**VectorStoresDeleteVectorStoreFile**](VectorStoresAPI.md#VectorStoresDeleteVectorStoreFile) | **Delete** /api/v1/vector_stores/{vector_store_id}/files/{file_id} | Delete Vector Store File
@@ -15,6 +16,7 @@ Method | HTTP request | Description
 [**VectorStoresGetVectorStoreFile**](VectorStoresAPI.md#VectorStoresGetVectorStoreFile) | **Get** /api/v1/vector_stores/{vector_store_id}/files/{file_id} | Get Vector Store File
 [**VectorStoresListAllForgottenVectorStores**](VectorStoresAPI.md#VectorStoresListAllForgottenVectorStores) | **Get** /api/v1/forgotten-vector-stores | List All Forgotten Vector Stores
 [**VectorStoresListForgottenVectorStores**](VectorStoresAPI.md#VectorStoresListForgottenVectorStores) | **Get** /api/v1/workspaces/{workspace_id}/vector-stores/forgotten | List Forgotten Vector Stores
+[**VectorStoresListManagedVectorStores**](VectorStoresAPI.md#VectorStoresListManagedVectorStores) | **Get** /api/v1/workspaces/{workspace_id}/vector-stores | List Managed Vector Stores
 [**VectorStoresListVectorStoreFiles**](VectorStoresAPI.md#VectorStoresListVectorStoreFiles) | **Get** /api/v1/vector_stores/{vector_store_id}/files | List Vector Store Files
 [**VectorStoresListVectorStores**](VectorStoresAPI.md#VectorStoresListVectorStores) | **Get** /api/v1/vector_stores | List Vector Stores
 [**VectorStoresModifyVectorStore**](VectorStoresAPI.md#VectorStoresModifyVectorStore) | **Post** /api/v1/vector_stores/{vector_store_id} | Modify Vector Store
@@ -156,6 +158,79 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## VectorStoresDeleteManagedVectorStore
+
+> VectorStoreDeleted VectorStoresDeleteManagedVectorStore(ctx, workspaceId, vectorStoreId).Execute()
+
+Delete Managed Vector Store
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	vectorStoreId := "vectorStoreId_example" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.VectorStoresAPI.VectorStoresDeleteManagedVectorStore(context.Background(), workspaceId, vectorStoreId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VectorStoresAPI.VectorStoresDeleteManagedVectorStore``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `VectorStoresDeleteManagedVectorStore`: VectorStoreDeleted
+	fmt.Fprintf(os.Stdout, "Response from `VectorStoresAPI.VectorStoresDeleteManagedVectorStore`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**workspaceId** | **string** |  | 
+**vectorStoreId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiVectorStoresDeleteManagedVectorStoreRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**VectorStoreDeleted**](VectorStoreDeleted.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -797,6 +872,84 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ForgottenVectorStoreList**](ForgottenVectorStoreList.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## VectorStoresListManagedVectorStores
+
+> ManagedVectorStoreList VectorStoresListManagedVectorStores(ctx, workspaceId).Limit(limit).Order(order).After(after).Before(before).Execute()
+
+List Managed Vector Stores
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	limit := int32(56) // int32 | How many to return, 1 to 100. (optional) (default to 20)
+	order := "order_example" // string | Sort by created_at. (optional) (default to "desc")
+	after := "after_example" // string | An id from a previous page. (optional)
+	before := "before_example" // string | An id from a previous page. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.VectorStoresAPI.VectorStoresListManagedVectorStores(context.Background(), workspaceId).Limit(limit).Order(order).After(after).Before(before).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VectorStoresAPI.VectorStoresListManagedVectorStores``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `VectorStoresListManagedVectorStores`: ManagedVectorStoreList
+	fmt.Fprintf(os.Stdout, "Response from `VectorStoresAPI.VectorStoresListManagedVectorStores`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**workspaceId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiVectorStoresListManagedVectorStoresRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **limit** | **int32** | How many to return, 1 to 100. | [default to 20]
+ **order** | **string** | Sort by created_at. | [default to &quot;desc&quot;]
+ **after** | **string** | An id from a previous page. | 
+ **before** | **string** | An id from a previous page. | 
+
+### Return type
+
+[**ManagedVectorStoreList**](ManagedVectorStoreList.md)
 
 ### Authorization
 

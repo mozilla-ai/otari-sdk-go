@@ -12,7 +12,8 @@ Name | Type | Description | Notes
 **ProviderKeyEncryptionAvailable** | Pointer to **bool** |  | [optional] [default to false]
 **Role** | **string** |  | 
 **Status** | **string** |  | 
-**WorkspaceMemberships** | Pointer to [**[]CallerWorkspaceMembershipPublic**](CallerWorkspaceMembershipPublic.md) |  | [optional] 
+**WorkspaceMemberships** | Pointer to [**[]CallerWorkspaceMembershipPublic**](CallerWorkspaceMembershipPublic.md) | The workspaces the caller was added to, with the role they were given. &#x60;workspaces&#x60; also has the ones an organization owner or admin is a member of by that role. | [optional] 
+**Workspaces** | Pointer to [**[]CallerWorkspacePublic**](CallerWorkspacePublic.md) | The workspaces the caller is a member of: every workspace of the organization for its owners and admins, otherwise the ones they were added to. Those they were added to come first, oldest first, then the rest by name. At most 1000. | [optional] 
 
 ## Methods
 
@@ -257,6 +258,31 @@ SetWorkspaceMemberships sets WorkspaceMemberships field to given value.
 `func (o *OrganizationMembershipContextPublic) HasWorkspaceMemberships() bool`
 
 HasWorkspaceMemberships returns a boolean if a field has been set.
+
+### GetWorkspaces
+
+`func (o *OrganizationMembershipContextPublic) GetWorkspaces() []CallerWorkspacePublic`
+
+GetWorkspaces returns the Workspaces field if non-nil, zero value otherwise.
+
+### GetWorkspacesOk
+
+`func (o *OrganizationMembershipContextPublic) GetWorkspacesOk() (*[]CallerWorkspacePublic, bool)`
+
+GetWorkspacesOk returns a tuple with the Workspaces field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetWorkspaces
+
+`func (o *OrganizationMembershipContextPublic) SetWorkspaces(v []CallerWorkspacePublic)`
+
+SetWorkspaces sets Workspaces field to given value.
+
+### HasWorkspaces
+
+`func (o *OrganizationMembershipContextPublic) HasWorkspaces() bool`
+
+HasWorkspaces returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

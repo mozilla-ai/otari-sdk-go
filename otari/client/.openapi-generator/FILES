@@ -238,6 +238,7 @@ docs/CallerIdentityPublic.md
 docs/CallerOrganizationMembershipPublic.md
 docs/CallerOrganizationMembershipsPublic.md
 docs/CallerWorkspaceMembershipPublic.md
+docs/CallerWorkspacePublic.md
 docs/CandidateResponse.md
 docs/CatalogAPI.md
 docs/CatalogCapabilities.md
@@ -731,6 +732,8 @@ docs/MailedLinkStatus.md
 docs/MailedLinkStatusResponse.md
 docs/MaintenanceMode.md
 docs/ManagedTool.md
+docs/ManagedVectorStore.md
+docs/ManagedVectorStoreList.md
 docs/McpAPI.md
 docs/McpCatalogAPI.md
 docs/McpCatalogServerPublic.md
@@ -775,6 +778,7 @@ docs/McpToolWarning.md
 docs/McpToolsResponse.md
 docs/MemberAttributionPublic.md
 docs/MemberCeilingPublic.md
+docs/MemberPendingWorkspacePublic.md
 docs/MemberWorkspacePlacementPublic.md
 docs/Message.md
 docs/MessageResponse.md
@@ -1047,6 +1051,9 @@ docs/SubagentSavingsTotals.md
 docs/SubagentUsageLine.md
 docs/SwitchActiveOrganizationRequest.md
 docs/System.md
+docs/TaskBudget.md
+docs/TaskBudgetState.md
+docs/TaskBudgetUpdate.md
 docs/TaskContextRecorded.md
 docs/TaskContextReport.md
 docs/TestServiceRequest.md
@@ -1071,11 +1078,13 @@ docs/ToolsResponse.md
 docs/TraceBucketPublic.md
 docs/TraceContentPolicyPublic.md
 docs/TraceCountPublic.md
+docs/TraceCountsByUserPublic.md
 docs/TraceDetailPublic.md
 docs/TraceListItemPublic.md
 docs/TraceListPublic.md
 docs/TraceSeriesPublic.md
 docs/TraceSummaryPublic.md
+docs/TraceUserCountPublic.md
 docs/TracesAPI.md
 docs/True.md
 docs/TurnPublic.md
@@ -1090,6 +1099,7 @@ docs/UpdateCheckAPI.md
 docs/UpdateCheckAdvisory.md
 docs/UpdateCheckAnswer.md
 docs/UpdateCheckStatus.md
+docs/UpdateIpConsentRequest.md
 docs/UpdateKeyRequest.md
 docs/UpdateMaintenanceModeRequest.md
 docs/UpdateOwnKeyRequest.md
@@ -1100,6 +1110,7 @@ docs/UpdateSettingsRequest.md
 docs/UpdateToolSettingsRequest.md
 docs/UpdateUserRequest.md
 docs/UsageAPI.md
+docs/UsageCost.md
 docs/UsageCount.md
 docs/UsageDeleteRequest.md
 docs/UsageDeleteResult.md
@@ -1304,6 +1315,7 @@ model_caller_identity_public.go
 model_caller_organization_membership_public.go
 model_caller_organization_memberships_public.go
 model_caller_workspace_membership_public.go
+model_caller_workspace_public.go
 model_candidate_response.go
 model_catalog_capabilities.go
 model_catalog_capability.go
@@ -1587,6 +1599,8 @@ model_mailed_link_status.go
 model_mailed_link_status_response.go
 model_maintenance_mode.go
 model_managed_tool.go
+model_managed_vector_store.go
+model_managed_vector_store_list.go
 model_mcp_catalog_server_public.go
 model_mcp_catalog_servers_public.go
 model_mcp_catalog_sync_request.go
@@ -1627,6 +1641,7 @@ model_mcp_tool_warning.go
 model_mcp_tools_response.go
 model_member_attribution_public.go
 model_member_ceiling_public.go
+model_member_pending_workspace_public.go
 model_member_workspace_placement_public.go
 model_message.go
 model_message_response.go
@@ -2109,6 +2124,9 @@ model_subagent_savings_totals.go
 model_subagent_usage_line.go
 model_switch_active_organization_request.go
 model_system.go
+model_task_budget.go
+model_task_budget_state.go
+model_task_budget_update.go
 model_task_context_recorded.go
 model_task_context_report.go
 model_test_service_request.go
@@ -2130,11 +2148,13 @@ model_tools_response.go
 model_trace_bucket_public.go
 model_trace_content_policy_public.go
 model_trace_count_public.go
+model_trace_counts_by_user_public.go
 model_trace_detail_public.go
 model_trace_list_item_public.go
 model_trace_list_public.go
 model_trace_series_public.go
 model_trace_summary_public.go
+model_trace_user_count_public.go
 model_true.go
 model_turn_public.go
 model_unit_charge_line.go
@@ -2147,6 +2167,7 @@ model_update_budget_request.go
 model_update_check_advisory.go
 model_update_check_answer.go
 model_update_check_status.go
+model_update_ip_consent_request.go
 model_update_key_request.go
 model_update_maintenance_mode_request.go
 model_update_own_key_request.go
@@ -2156,6 +2177,7 @@ model_update_search_tool_request.go
 model_update_settings_request.go
 model_update_tool_settings_request.go
 model_update_user_request.go
+model_usage_cost.go
 model_usage_count.go
 model_usage_delete_request.go
 model_usage_delete_result.go

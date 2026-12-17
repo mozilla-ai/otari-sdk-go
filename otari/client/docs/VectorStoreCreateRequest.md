@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **FileIds** | Pointer to **[]string** |  | [optional] 
 **Metadata** | Pointer to **map[string]string** |  | [optional] 
 **Name** | Pointer to **NullableString** |  | [optional] 
+**Visibility** | Pointer to **string** | Who in the workspace reaches the store: private, only keys of the user who created it; workspace, every key of the workspace that holds the vector store scopes. Only the store&#39;s creator may change it. Defaults to private. | [optional] [default to "private"]
 
 ## Methods
 
@@ -276,6 +277,31 @@ HasName returns a boolean if a field has been set.
 `func (o *VectorStoreCreateRequest) UnsetName()`
 
 UnsetName ensures that no value is present for Name, not even an explicit nil
+### GetVisibility
+
+`func (o *VectorStoreCreateRequest) GetVisibility() string`
+
+GetVisibility returns the Visibility field if non-nil, zero value otherwise.
+
+### GetVisibilityOk
+
+`func (o *VectorStoreCreateRequest) GetVisibilityOk() (*string, bool)`
+
+GetVisibilityOk returns a tuple with the Visibility field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVisibility
+
+`func (o *VectorStoreCreateRequest) SetVisibility(v string)`
+
+SetVisibility sets Visibility field to given value.
+
+### HasVisibility
+
+`func (o *VectorStoreCreateRequest) HasVisibility() bool`
+
+HasVisibility returns a boolean if a field has been set.
+
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

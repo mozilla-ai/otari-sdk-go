@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Code** | **string** | The authorization code from the provider&#39;s redirect. | 
+**IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **Iss** | Pointer to **NullableString** | The &#39;iss&#39; from the provider&#39;s redirect (RFC 9207), where it sent one. Checked against this connection&#39;s issuer when its discovery document advertises the parameter; a provider that does not advertise it sends none. | [optional] 
 **State** | **string** | The &#39;state&#39; from the provider&#39;s redirect, as issued by /authorize. | 
 **TermsAccepted** | Pointer to **bool** | Whether the person accepted this deployment&#39;s terms before going to the provider. Required where the bootstrap reports a terms_url and the sign-in is the first way in to an account nobody has claimed yet; ignored otherwise. | [optional] [default to false]
@@ -47,6 +48,31 @@ and a boolean to check if the value has been set.
 
 SetCode sets Code field to given value.
 
+
+### GetIpConsent
+
+`func (o *SsoCallbackRequest) GetIpConsent() bool`
+
+GetIpConsent returns the IpConsent field if non-nil, zero value otherwise.
+
+### GetIpConsentOk
+
+`func (o *SsoCallbackRequest) GetIpConsentOk() (*bool, bool)`
+
+GetIpConsentOk returns a tuple with the IpConsent field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsent
+
+`func (o *SsoCallbackRequest) SetIpConsent(v bool)`
+
+SetIpConsent sets IpConsent field to given value.
+
+### HasIpConsent
+
+`func (o *SsoCallbackRequest) HasIpConsent() bool`
+
+HasIpConsent returns a boolean if a field has been set.
 
 ### GetIss
 

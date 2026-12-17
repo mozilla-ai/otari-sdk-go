@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **DocsUrl** | **NullableString** | Where this deployment&#39;s documentation lives, when it is not docs.otari.ai. Set, the dashboard&#39;s Documentation links open it in a new tab; null, they open https://docs.otari.ai/. A link target an operator configured, validated at startup as an absolute http(s) URL carrying no credential, since this response is unauthenticated. | 
 **FederationMemberRules** | **bool** | Whether an organization&#39;s owners and admins may give their own API keys federation rules (the federation_member_rules setting), so the dashboard offers workload identity on their keys. | 
 **FeedbackEnabled** | **bool** | Whether this deployment accepts deliberate feedback submissions. | 
+**IpConsentProviders** | **[]string** | Provider types that serve a person only once they agreed that the deployment stores their IP address. Not empty, the signup screens and the account page offer that agreement as an optional checkbox naming these providers; empty, they offer none. | 
 **Mail** | [**MailReadiness**](MailReadiness.md) | How far an email this deployment sends gets. Signing up without an invitation, a verification resend and a password reset are accepted wherever this is not &#39;none&#39;, and anything whose outcome depends on somebody receiving the message needs &#39;delivers&#39;. Every message this deployment sends carries a link back to itself and needs its own public URL to build one, so one value answers for every feature rather than one per feature. | 
 **MaintenanceMode** | **bool** | Whether this deployment is refusing new dashboard sign-ins while an operator redeploys it. The sign-in screen says so rather than presenting a form whose only outcome is a 503. Sessions already issued keep working, and the API is unaffected. | 
 **OauthProviders** | **[]string** | OAuth providers this deployment can sign somebody in with, sorted, one entry per provider with a client ID, a client secret and a public_base_url to build a redirect URI from. The sign-in screen renders a button per entry and none at all when the list is empty, so a provider nobody configured is absent rather than offered and then refused. Additive to sign_in_methods rather than part of it: an OAuth sign-in coexists with whichever typed credential is current, the way a passkey does. | 
@@ -26,7 +27,7 @@ Name | Type | Description | Notes
 
 ### NewDeploymentBootstrap
 
-`func NewDeploymentBootstrap(docsUrl NullableString, federationMemberRules bool, feedbackEnabled bool, mail MailReadiness, maintenanceMode bool, oauthProviders []string, openSignup bool, organizationOidcEnabled bool, passkeysEnabled bool, passkeysReady bool, privacyUrl NullableString, signInMethods []string, siteUrl NullableString, surfaces []string, termsUrl NullableString, ) *DeploymentBootstrap`
+`func NewDeploymentBootstrap(docsUrl NullableString, federationMemberRules bool, feedbackEnabled bool, ipConsentProviders []string, mail MailReadiness, maintenanceMode bool, oauthProviders []string, openSignup bool, organizationOidcEnabled bool, passkeysEnabled bool, passkeysReady bool, privacyUrl NullableString, signInMethods []string, siteUrl NullableString, surfaces []string, termsUrl NullableString, ) *DeploymentBootstrap`
 
 NewDeploymentBootstrap instantiates a new DeploymentBootstrap object
 This constructor will assign default values to properties that have it defined,
@@ -109,6 +110,26 @@ and a boolean to check if the value has been set.
 `func (o *DeploymentBootstrap) SetFeedbackEnabled(v bool)`
 
 SetFeedbackEnabled sets FeedbackEnabled field to given value.
+
+
+### GetIpConsentProviders
+
+`func (o *DeploymentBootstrap) GetIpConsentProviders() []string`
+
+GetIpConsentProviders returns the IpConsentProviders field if non-nil, zero value otherwise.
+
+### GetIpConsentProvidersOk
+
+`func (o *DeploymentBootstrap) GetIpConsentProvidersOk() (*[]string, bool)`
+
+GetIpConsentProvidersOk returns a tuple with the IpConsentProviders field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsentProviders
+
+`func (o *DeploymentBootstrap) SetIpConsentProviders(v []string)`
+
+SetIpConsentProviders sets IpConsentProviders field to given value.
 
 
 ### GetMail

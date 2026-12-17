@@ -5,15 +5,17 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Cost** | **float32** | USD the line charged. | 
+**Estimate** | **bool** | True when the provider reports nothing the line could price exactly, as for a container session priced at its minimum charge. | 
 **Label** | **string** |  | 
-**Per** | **NullableString** | Whether the provider bills each search or once per request. Null on a row settled before lines said. | 
-**Units** | **int32** | Searches the line bills, which may differ from the search nodes observed. | 
+**Per** | **NullableString** | Whether the provider bills each search, once per request, or, for code it ran, each container session. Null on a row settled before lines said. | 
+**RatePriced** | **bool** | True when one rate priced every unit, including an explicit zero rate. | 
+**Units** | **int32** | Searches, or container sessions, the line bills, which may differ from the nodes observed. | 
 
 ## Methods
 
 ### NewSearchChargeLinePublic
 
-`func NewSearchChargeLinePublic(cost float32, label string, per NullableString, units int32, ) *SearchChargeLinePublic`
+`func NewSearchChargeLinePublic(cost float32, estimate bool, label string, per NullableString, ratePriced bool, units int32, ) *SearchChargeLinePublic`
 
 NewSearchChargeLinePublic instantiates a new SearchChargeLinePublic object
 This constructor will assign default values to properties that have it defined,
@@ -46,6 +48,26 @@ and a boolean to check if the value has been set.
 `func (o *SearchChargeLinePublic) SetCost(v float32)`
 
 SetCost sets Cost field to given value.
+
+
+### GetEstimate
+
+`func (o *SearchChargeLinePublic) GetEstimate() bool`
+
+GetEstimate returns the Estimate field if non-nil, zero value otherwise.
+
+### GetEstimateOk
+
+`func (o *SearchChargeLinePublic) GetEstimateOk() (*bool, bool)`
+
+GetEstimateOk returns a tuple with the Estimate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEstimate
+
+`func (o *SearchChargeLinePublic) SetEstimate(v bool)`
+
+SetEstimate sets Estimate field to given value.
 
 
 ### GetLabel
@@ -98,6 +120,26 @@ SetPer sets Per field to given value.
 `func (o *SearchChargeLinePublic) UnsetPer()`
 
 UnsetPer ensures that no value is present for Per, not even an explicit nil
+### GetRatePriced
+
+`func (o *SearchChargeLinePublic) GetRatePriced() bool`
+
+GetRatePriced returns the RatePriced field if non-nil, zero value otherwise.
+
+### GetRatePricedOk
+
+`func (o *SearchChargeLinePublic) GetRatePricedOk() (*bool, bool)`
+
+GetRatePricedOk returns a tuple with the RatePriced field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRatePriced
+
+`func (o *SearchChargeLinePublic) SetRatePriced(v bool)`
+
+SetRatePriced sets RatePriced field to given value.
+
+
 ### GetUnits
 
 `func (o *SearchChargeLinePublic) GetUnits() int32`
