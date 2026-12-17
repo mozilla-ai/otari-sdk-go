@@ -29,6 +29,7 @@ Method | HTTP request | Description
 [**AuthSetDashboardPassword**](AuthAPI.md#AuthSetDashboardPassword) | **Put** /api/v1/auth/password | Set Dashboard Password
 [**AuthSignup**](AuthAPI.md#AuthSignup) | **Post** /api/v1/auth/signup | Signup
 [**AuthUpdateOwnAvatar**](AuthAPI.md#AuthUpdateOwnAvatar) | **Put** /api/v1/auth/profile/avatar | Update Own Avatar
+[**AuthUpdateOwnIpConsent**](AuthAPI.md#AuthUpdateOwnIpConsent) | **Put** /api/v1/auth/profile/ip-consent | Update Own Ip Consent
 [**AuthUpdateOwnProfile**](AuthAPI.md#AuthUpdateOwnProfile) | **Patch** /api/v1/auth/profile | Update Own Profile
 [**AuthValidateResetLink**](AuthAPI.md#AuthValidateResetLink) | **Post** /api/v1/auth/password/reset/validate | Validate Reset Link
 [**AuthValidateVerificationLink**](AuthAPI.md#AuthValidateVerificationLink) | **Post** /api/v1/auth/verify-email/validate | Validate Verification Link
@@ -1655,6 +1656,72 @@ Other parameters are passed through a pointer to a apiAuthUpdateOwnAvatarRequest
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **updateAvatarRequest** | [**UpdateAvatarRequest**](UpdateAvatarRequest.md) |  | 
+
+### Return type
+
+[**CallerIdentityPublic**](CallerIdentityPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## AuthUpdateOwnIpConsent
+
+> CallerIdentityPublic AuthUpdateOwnIpConsent(ctx).UpdateIpConsentRequest(updateIpConsentRequest).Execute()
+
+Update Own Ip Consent
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	updateIpConsentRequest := *openapiclient.NewUpdateIpConsentRequest(false) // UpdateIpConsentRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AuthAPI.AuthUpdateOwnIpConsent(context.Background()).UpdateIpConsentRequest(updateIpConsentRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AuthAPI.AuthUpdateOwnIpConsent``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `AuthUpdateOwnIpConsent`: CallerIdentityPublic
+	fmt.Fprintf(os.Stdout, "Response from `AuthAPI.AuthUpdateOwnIpConsent`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiAuthUpdateOwnIpConsentRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **updateIpConsentRequest** | [**UpdateIpConsentRequest**](UpdateIpConsentRequest.md) |  | 
 
 ### Return type
 

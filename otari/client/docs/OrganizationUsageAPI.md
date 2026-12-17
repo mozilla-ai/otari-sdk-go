@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**OrganizationUsageCountOrganizationUsage**](OrganizationUsageAPI.md#OrganizationUsageCountOrganizationUsage) | **Get** /api/v1/organizations/me/usage/count | Count Organization Usage
 [**OrganizationUsageListOrganizationUsage**](OrganizationUsageAPI.md#OrganizationUsageListOrganizationUsage) | **Get** /api/v1/organizations/me/usage | List Organization Usage
+[**OrganizationUsageOrganizationUsageCost**](OrganizationUsageAPI.md#OrganizationUsageOrganizationUsageCost) | **Get** /api/v1/organizations/me/usage/cost | Organization Usage Cost
 [**OrganizationUsageOrganizationUsageSeries**](OrganizationUsageAPI.md#OrganizationUsageOrganizationUsageSeries) | **Get** /api/v1/organizations/me/usage/series | Organization Usage Series
 [**OrganizationUsageOrganizationUsageSummary**](OrganizationUsageAPI.md#OrganizationUsageOrganizationUsageSummary) | **Get** /api/v1/organizations/me/usage/summary | Organization Usage Summary
 [**OrganizationUsageReadSubagentSavings**](OrganizationUsageAPI.md#OrganizationUsageReadSubagentSavings) | **Get** /api/v1/organizations/me/subagent-savings | Read Subagent Savings
@@ -218,6 +219,79 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## OrganizationUsageOrganizationUsageCost
+
+> UsageCost OrganizationUsageOrganizationUsageCost(ctx).StartDate(startDate).EndDate(endDate).UserId(userId).WorkspaceId(workspaceId).Execute()
+
+Organization Usage Cost
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	startDate := time.Now() // time.Time | Return logs with timestamp >= start_date (ISO 8601 or Unix epoch seconds) (optional)
+	endDate := time.Now() // time.Time | Return logs with timestamp < end_date (ISO 8601 or Unix epoch seconds) (optional)
+	userId := []string{"Inner_example"} // []string | Filter to one or more users; repeatable (user_id=a&user_id=b). Several values match any of them. At most 50 per call. (optional)
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only usage recorded in this workspace. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationUsageAPI.OrganizationUsageOrganizationUsageCost(context.Background()).StartDate(startDate).EndDate(endDate).UserId(userId).WorkspaceId(workspaceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationUsageAPI.OrganizationUsageOrganizationUsageCost``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationUsageOrganizationUsageCost`: UsageCost
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationUsageAPI.OrganizationUsageOrganizationUsageCost`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationUsageOrganizationUsageCostRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **startDate** | **time.Time** | Return logs with timestamp &gt;&#x3D; start_date (ISO 8601 or Unix epoch seconds) | 
+ **endDate** | **time.Time** | Return logs with timestamp &lt; end_date (ISO 8601 or Unix epoch seconds) | 
+ **userId** | **[]string** | Filter to one or more users; repeatable (user_id&#x3D;a&amp;user_id&#x3D;b). Several values match any of them. At most 50 per call. | 
+ **workspaceId** | **string** | Only usage recorded in this workspace. | 
+
+### Return type
+
+[**UsageCost**](UsageCost.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## OrganizationUsageOrganizationUsageSeries
 
 > UsageGroupedSeries OrganizationUsageOrganizationUsageSeries(ctx).GroupBy(groupBy).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Execute()
@@ -323,7 +397,7 @@ Name | Type | Description  | Notes
 
 ## OrganizationUsageOrganizationUsageSummary
 
-> UsageSummary OrganizationUsageOrganizationUsageSummary(ctx).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).GroupByTag(groupByTag).Execute()
+> UsageSummary OrganizationUsageOrganizationUsageSummary(ctx).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).IncludeSeries(includeSeries).GroupByTag(groupByTag).Execute()
 
 Organization Usage Summary
 
@@ -362,11 +436,12 @@ func main() {
 	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only usage recorded in this workspace. (optional)
 	bucket := "bucket_example" // string | Time-series granularity: 'hour' or 'day' (optional) (default to "day")
 	dimensions := []string{"Dimensions_example"} // []string | Which breakdowns to compute; repeatable (dimensions=model&dimensions=user). Each value names the 'by_<value>' response field it fills, except 'status_code', which fills the failure taxonomy in 'errors_by_status_code'. Omit for every breakdown (the default); pass 'none' for a totals-and-series-only response. Each dimension left out skips one GROUP BY scan, so a caller that reads only the tiles or the time series should say so. Fields that were not requested come back empty. (optional)
+	includeSeries := true // bool | Set false to skip the time series and return an empty series (optional) (default to true)
 	groupByTag := "groupByTag_example" // string | A tag key to break spend down by, returned as `by_tag`. Rows that do not carry the tag group under a null key. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationUsageAPI.OrganizationUsageOrganizationUsageSummary(context.Background()).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).GroupByTag(groupByTag).Execute()
+	resp, r, err := apiClient.OrganizationUsageAPI.OrganizationUsageOrganizationUsageSummary(context.Background()).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).IncludeSeries(includeSeries).GroupByTag(groupByTag).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationUsageAPI.OrganizationUsageOrganizationUsageSummary``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -406,6 +481,7 @@ Name | Type | Description  | Notes
  **workspaceId** | **string** | Only usage recorded in this workspace. | 
  **bucket** | **string** | Time-series granularity: &#39;hour&#39; or &#39;day&#39; | [default to &quot;day&quot;]
  **dimensions** | **[]string** | Which breakdowns to compute; repeatable (dimensions&#x3D;model&amp;dimensions&#x3D;user). Each value names the &#39;by_&lt;value&gt;&#39; response field it fills, except &#39;status_code&#39;, which fills the failure taxonomy in &#39;errors_by_status_code&#39;. Omit for every breakdown (the default); pass &#39;none&#39; for a totals-and-series-only response. Each dimension left out skips one GROUP BY scan, so a caller that reads only the tiles or the time series should say so. Fields that were not requested come back empty. | 
+ **includeSeries** | **bool** | Set false to skip the time series and return an empty series | [default to true]
  **groupByTag** | **string** | A tag key to break spend down by, returned as &#x60;by_tag&#x60;. Rows that do not carry the tag group under a null key. | 
 
 ### Return type

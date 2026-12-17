@@ -657,7 +657,7 @@ Name | Type | Description  | Notes
 
 ## UsageUsageSummary
 
-> UsageSummary UsageUsageSummary(ctx).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).GroupByTag(groupByTag).Execute()
+> UsageSummary UsageUsageSummary(ctx).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).IncludeSeries(includeSeries).GroupByTag(groupByTag).Execute()
 
 Usage Summary
 
@@ -696,11 +696,12 @@ func main() {
 	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only usage recorded in this workspace. (optional)
 	bucket := "bucket_example" // string | Time-series granularity: 'hour' or 'day' (optional) (default to "day")
 	dimensions := []string{"Dimensions_example"} // []string | Which breakdowns to compute; repeatable (dimensions=model&dimensions=user). Each value names the 'by_<value>' response field it fills, except 'status_code', which fills the failure taxonomy in 'errors_by_status_code'. Omit for every breakdown (the default); pass 'none' for a totals-and-series-only response. Each dimension left out skips one GROUP BY scan, so a caller that reads only the tiles or the time series should say so. Fields that were not requested come back empty. (optional)
+	includeSeries := true // bool | Set false to skip the time series and return an empty series (optional) (default to true)
 	groupByTag := "groupByTag_example" // string | A tag key to break spend down by, returned as `by_tag`. Rows that do not carry the tag group under a null key. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.UsageAPI.UsageUsageSummary(context.Background()).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).GroupByTag(groupByTag).Execute()
+	resp, r, err := apiClient.UsageAPI.UsageUsageSummary(context.Background()).StartDate(startDate).EndDate(endDate).UserId(userId).Status(status).StatusCode(statusCode).Model(model).Endpoint(endpoint).Provider(provider).Source(source).SourceLabel(sourceLabel).Tag(tag).ApiKeyId(apiKeyId).Priced(priced).Tool(tool).CountsTowardBudget(countsTowardBudget).DeploymentPaid(deploymentPaid).WorkspaceId(workspaceId).Bucket(bucket).Dimensions(dimensions).IncludeSeries(includeSeries).GroupByTag(groupByTag).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `UsageAPI.UsageUsageSummary``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -740,6 +741,7 @@ Name | Type | Description  | Notes
  **workspaceId** | **string** | Only usage recorded in this workspace. | 
  **bucket** | **string** | Time-series granularity: &#39;hour&#39; or &#39;day&#39; | [default to &quot;day&quot;]
  **dimensions** | **[]string** | Which breakdowns to compute; repeatable (dimensions&#x3D;model&amp;dimensions&#x3D;user). Each value names the &#39;by_&lt;value&gt;&#39; response field it fills, except &#39;status_code&#39;, which fills the failure taxonomy in &#39;errors_by_status_code&#39;. Omit for every breakdown (the default); pass &#39;none&#39; for a totals-and-series-only response. Each dimension left out skips one GROUP BY scan, so a caller that reads only the tiles or the time series should say so. Fields that were not requested come back empty. | 
+ **includeSeries** | **bool** | Set false to skip the time series and return an empty series | [default to true]
  **groupByTag** | **string** | A tag key to break spend down by, returned as &#x60;by_tag&#x60;. Rows that do not carry the tag group under a null key. | 
 
 ### Return type

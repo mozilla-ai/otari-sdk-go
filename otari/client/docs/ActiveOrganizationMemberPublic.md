@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **InvitationId** | Pointer to **NullableString** |  | [optional] 
 **IsSsoAccount** | Pointer to **bool** | Whether an organization&#39;s own OIDC connection provisioned this member&#39;s account. Such an account is created with no sign-in address, so email is null until one is set. | [optional] [default to false]
 **OrganizationMemberId** | Pointer to **NullableString** |  | [optional] 
+**PendingWorkspaces** | Pointer to [**[]MemberPendingWorkspacePublic**](MemberPendingWorkspacePublic.md) | The workspaces the invitation in invitation_id grants on acceptance, with the role in each. Empty when there is no invitation. | [optional] 
 **Role** | **string** |  | 
 **Status** | **string** |  | 
 **UpdatedAt** | Pointer to **NullableTime** |  | [optional] 
@@ -400,6 +401,31 @@ HasOrganizationMemberId returns a boolean if a field has been set.
 `func (o *ActiveOrganizationMemberPublic) UnsetOrganizationMemberId()`
 
 UnsetOrganizationMemberId ensures that no value is present for OrganizationMemberId, not even an explicit nil
+### GetPendingWorkspaces
+
+`func (o *ActiveOrganizationMemberPublic) GetPendingWorkspaces() []MemberPendingWorkspacePublic`
+
+GetPendingWorkspaces returns the PendingWorkspaces field if non-nil, zero value otherwise.
+
+### GetPendingWorkspacesOk
+
+`func (o *ActiveOrganizationMemberPublic) GetPendingWorkspacesOk() (*[]MemberPendingWorkspacePublic, bool)`
+
+GetPendingWorkspacesOk returns a tuple with the PendingWorkspaces field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPendingWorkspaces
+
+`func (o *ActiveOrganizationMemberPublic) SetPendingWorkspaces(v []MemberPendingWorkspacePublic)`
+
+SetPendingWorkspaces sets PendingWorkspaces field to given value.
+
+### HasPendingWorkspaces
+
+`func (o *ActiveOrganizationMemberPublic) HasPendingWorkspaces() bool`
+
+HasPendingWorkspaces returns a boolean if a field has been set.
+
 ### GetRole
 
 `func (o *ActiveOrganizationMemberPublic) GetRole() string`

@@ -17,12 +17,13 @@ Name | Type | Description | Notes
 **Object** | Pointer to **string** |  | [optional] [default to "vector_store"]
 **Status** | **string** |  | 
 **UsageBytes** | **int32** |  | 
+**Visibility** | **string** |  | 
 
 ## Methods
 
 ### NewVectorStoreObject
 
-`func NewVectorStoreObject(createdAt int32, embeddingDimension NullableInt32, embeddingModel string, expiresAfter NullableExpiresAfter, expiresAt NullableInt32, fileCounts FileCounts, id string, lastActiveAt NullableInt32, metadata map[string]string, name NullableString, status string, usageBytes int32, ) *VectorStoreObject`
+`func NewVectorStoreObject(createdAt int32, embeddingDimension NullableInt32, embeddingModel string, expiresAfter NullableExpiresAfter, expiresAt NullableInt32, fileCounts FileCounts, id string, lastActiveAt NullableInt32, metadata map[string]string, name NullableString, status string, usageBytes int32, visibility string, ) *VectorStoreObject`
 
 NewVectorStoreObject instantiates a new VectorStoreObject object
 This constructor will assign default values to properties that have it defined,
@@ -350,6 +351,26 @@ and a boolean to check if the value has been set.
 `func (o *VectorStoreObject) SetUsageBytes(v int32)`
 
 SetUsageBytes sets UsageBytes field to given value.
+
+
+### GetVisibility
+
+`func (o *VectorStoreObject) GetVisibility() string`
+
+GetVisibility returns the Visibility field if non-nil, zero value otherwise.
+
+### GetVisibilityOk
+
+`func (o *VectorStoreObject) GetVisibilityOk() (*string, bool)`
+
+GetVisibilityOk returns a tuple with the Visibility field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVisibility
+
+`func (o *VectorStoreObject) SetVisibility(v string)`
+
+SetVisibility sets Visibility field to given value.
 
 
 

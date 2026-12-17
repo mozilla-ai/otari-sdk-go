@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Email** | **string** | The address to sign in with. Where this deployment keeps signup closed, an address an organization still wants: an active member, or an invitee with a pending invitation. Any address where the bootstrap reports open_signup. | 
 **FullName** | Pointer to **NullableString** | Filled in only if not already set. | [optional] 
 **Invite** | Pointer to **NullableString** | An invitation token from a link emailed to this address. Where it names the same address, the account is verified at once and no verification email is sent. | [optional] 
+**IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **Password** | **string** | The password to sign in with once verified. At least 8 characters, at most 72 bytes. | 
 **TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. Required where the bootstrap reports a terms_url. | [optional] [default to false]
 
@@ -155,6 +156,31 @@ HasInvite returns a boolean if a field has been set.
 `func (o *SignupRequest) UnsetInvite()`
 
 UnsetInvite ensures that no value is present for Invite, not even an explicit nil
+### GetIpConsent
+
+`func (o *SignupRequest) GetIpConsent() bool`
+
+GetIpConsent returns the IpConsent field if non-nil, zero value otherwise.
+
+### GetIpConsentOk
+
+`func (o *SignupRequest) GetIpConsentOk() (*bool, bool)`
+
+GetIpConsentOk returns a tuple with the IpConsent field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsent
+
+`func (o *SignupRequest) SetIpConsent(v bool)`
+
+SetIpConsent sets IpConsent field to given value.
+
+### HasIpConsent
+
+`func (o *SignupRequest) HasIpConsent() bool`
+
+HasIpConsent returns a boolean if a field has been set.
+
 ### GetPassword
 
 `func (o *SignupRequest) GetPassword() string`

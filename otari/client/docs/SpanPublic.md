@@ -32,7 +32,7 @@ Name | Type | Description | Notes
 **Recovered** | **bool** |  | 
 **RequestId** | **NullableString** |  | 
 **SearchCharge** | [**NullableSearchChargePublic**](SearchChargePublic.md) | On a search node, what settlement charged for that search, beside and never inside any cost total. Null where no per-search figure applies: no charged line, a line whose calls were not all priced at one rate, a provider that bills per request, a failed search, or a provider whose search nodes do not tell a billed search apart. | 
-**SearchChargeLines** | [**[]SearchChargeLinePublic**](SearchChargeLinePublic.md) | On a model request, the web search lines settlement charged on its usage row. Empty otherwise. | 
+**SearchChargeLines** | [**[]SearchChargeLinePublic**](SearchChargeLinePublic.md) | On a model request, the web search and provider code execution lines settlement charged on its usage row. Empty otherwise. | 
 **SpanId** | **string** |  | 
 **StartTime** | **NullableTime** |  | 
 **ToolCallId** | **NullableString** |  | 

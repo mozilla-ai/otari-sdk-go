@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **FullName** | Pointer to **NullableString** | Filled in only if not already set. | [optional] 
+**IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **Password** | Pointer to **NullableString** | Sets the invited identity&#39;s password in the same step, where the preview answered a next_step of &#39;set_password&#39;. Needs no mail: the link is the proof, whether it was emailed or an admin handed it over. | [optional] 
 **TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. | [optional] [default to false]
 **Token** | **string** |  | 
@@ -63,6 +64,31 @@ HasFullName returns a boolean if a field has been set.
 `func (o *AcceptInvitationRequest) UnsetFullName()`
 
 UnsetFullName ensures that no value is present for FullName, not even an explicit nil
+### GetIpConsent
+
+`func (o *AcceptInvitationRequest) GetIpConsent() bool`
+
+GetIpConsent returns the IpConsent field if non-nil, zero value otherwise.
+
+### GetIpConsentOk
+
+`func (o *AcceptInvitationRequest) GetIpConsentOk() (*bool, bool)`
+
+GetIpConsentOk returns a tuple with the IpConsent field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsent
+
+`func (o *AcceptInvitationRequest) SetIpConsent(v bool)`
+
+SetIpConsent sets IpConsent field to given value.
+
+### HasIpConsent
+
+`func (o *AcceptInvitationRequest) HasIpConsent() bool`
+
+HasIpConsent returns a boolean if a field has been set.
+
 ### GetPassword
 
 `func (o *AcceptInvitationRequest) GetPassword() string`

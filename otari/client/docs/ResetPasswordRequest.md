@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **NewPassword** | **string** | The password to sign in with from now on. At least 8 characters, at most 72 bytes. | 
 **TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. Required where the bootstrap reports a terms_url and the account has not accepted them yet. | [optional] [default to false]
 **Token** | **string** | The token from the reset link. | 
@@ -26,6 +27,31 @@ will change when the set of required properties is changed
 NewResetPasswordRequestWithDefaults instantiates a new ResetPasswordRequest object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetIpConsent
+
+`func (o *ResetPasswordRequest) GetIpConsent() bool`
+
+GetIpConsent returns the IpConsent field if non-nil, zero value otherwise.
+
+### GetIpConsentOk
+
+`func (o *ResetPasswordRequest) GetIpConsentOk() (*bool, bool)`
+
+GetIpConsentOk returns a tuple with the IpConsent field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsent
+
+`func (o *ResetPasswordRequest) SetIpConsent(v bool)`
+
+SetIpConsent sets IpConsent field to given value.
+
+### HasIpConsent
+
+`func (o *ResetPasswordRequest) HasIpConsent() bool`
+
+HasIpConsent returns a boolean if a field has been set.
 
 ### GetNewPassword
 

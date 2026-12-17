@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **Email** | Pointer to **NullableString** |  | [optional] 
 **FullName** | Pointer to **NullableString** |  | [optional] 
 **HasPassword** | **bool** | Whether this identity holds a dashboard password. False for one that signs in only through an OAuth provider or a passkey, and for a roster entry nobody has claimed yet. PUT /api/v1/auth/password requires current_password from a cookie-authenticated caller exactly while this is true. | 
+**IpConsentedAt** | Pointer to **NullableTime** | When this identity agreed that the deployment stores the IP address it consented from. Until then, its own keys and sessions are refused the providers in ip_consent_providers. Null while it has not agreed. PUT /api/v1/auth/profile/ip-consent gives or withdraws it. | [optional] 
 **SignsInWithAProvider** | **bool** | Whether this identity signs in through Google, GitHub or an organization&#39;s own connection. PUT /api/v1/auth/password refuses a first password while this is true, because the account signs in through that provider; a password it already holds can still be replaced. It is the caller&#39;s own identity, so this discloses nothing to anyone else. | 
 **UserId** | **string** |  | 
 
@@ -176,6 +177,41 @@ and a boolean to check if the value has been set.
 SetHasPassword sets HasPassword field to given value.
 
 
+### GetIpConsentedAt
+
+`func (o *CallerIdentityPublic) GetIpConsentedAt() time.Time`
+
+GetIpConsentedAt returns the IpConsentedAt field if non-nil, zero value otherwise.
+
+### GetIpConsentedAtOk
+
+`func (o *CallerIdentityPublic) GetIpConsentedAtOk() (*time.Time, bool)`
+
+GetIpConsentedAtOk returns a tuple with the IpConsentedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsentedAt
+
+`func (o *CallerIdentityPublic) SetIpConsentedAt(v time.Time)`
+
+SetIpConsentedAt sets IpConsentedAt field to given value.
+
+### HasIpConsentedAt
+
+`func (o *CallerIdentityPublic) HasIpConsentedAt() bool`
+
+HasIpConsentedAt returns a boolean if a field has been set.
+
+### SetIpConsentedAtNil
+
+`func (o *CallerIdentityPublic) SetIpConsentedAtNil(b bool)`
+
+ SetIpConsentedAtNil sets the value for IpConsentedAt to be an explicit nil
+
+### UnsetIpConsentedAt
+`func (o *CallerIdentityPublic) UnsetIpConsentedAt()`
+
+UnsetIpConsentedAt ensures that no value is present for IpConsentedAt, not even an explicit nil
 ### GetSignsInWithAProvider
 
 `func (o *CallerIdentityPublic) GetSignsInWithAProvider() bool`

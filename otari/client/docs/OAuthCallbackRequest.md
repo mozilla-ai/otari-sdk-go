@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Code** | **string** | The authorization code from the provider&#39;s redirect. | 
+**IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **State** | **string** | The &#39;state&#39; from the provider&#39;s redirect, as issued by /authorize. | 
 **TermsAccepted** | Pointer to **bool** | Whether the person accepted this deployment&#39;s terms before going to the provider. Required where the bootstrap reports a terms_url and the sign-in creates the account, or is the first way in to one nobody has claimed yet; ignored otherwise. | [optional] [default to false]
 
@@ -46,6 +47,31 @@ and a boolean to check if the value has been set.
 
 SetCode sets Code field to given value.
 
+
+### GetIpConsent
+
+`func (o *OAuthCallbackRequest) GetIpConsent() bool`
+
+GetIpConsent returns the IpConsent field if non-nil, zero value otherwise.
+
+### GetIpConsentOk
+
+`func (o *OAuthCallbackRequest) GetIpConsentOk() (*bool, bool)`
+
+GetIpConsentOk returns a tuple with the IpConsent field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIpConsent
+
+`func (o *OAuthCallbackRequest) SetIpConsent(v bool)`
+
+SetIpConsent sets IpConsent field to given value.
+
+### HasIpConsent
+
+`func (o *OAuthCallbackRequest) HasIpConsent() bool`
+
+HasIpConsent returns a boolean if a field has been set.
 
 ### GetState
 

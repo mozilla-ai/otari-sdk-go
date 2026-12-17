@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Branch** | **string** |  | 
+**Budget** | Pointer to [**NullableTaskBudget**](TaskBudget.md) | The caller&#39;s own budget for the branch, when &#x60;with_budget&#x60; asked and it is theirs. | [optional] 
 **Cost** | **float32** |  | 
 **FirstActivity** | **string** |  | 
 **LastActivity** | **string** |  | 
@@ -52,6 +53,41 @@ and a boolean to check if the value has been set.
 SetBranch sets Branch field to given value.
 
 
+### GetBudget
+
+`func (o *Receipt) GetBudget() TaskBudget`
+
+GetBudget returns the Budget field if non-nil, zero value otherwise.
+
+### GetBudgetOk
+
+`func (o *Receipt) GetBudgetOk() (*TaskBudget, bool)`
+
+GetBudgetOk returns a tuple with the Budget field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBudget
+
+`func (o *Receipt) SetBudget(v TaskBudget)`
+
+SetBudget sets Budget field to given value.
+
+### HasBudget
+
+`func (o *Receipt) HasBudget() bool`
+
+HasBudget returns a boolean if a field has been set.
+
+### SetBudgetNil
+
+`func (o *Receipt) SetBudgetNil(b bool)`
+
+ SetBudgetNil sets the value for Budget to be an explicit nil
+
+### UnsetBudget
+`func (o *Receipt) UnsetBudget()`
+
+UnsetBudget ensures that no value is present for Budget, not even an explicit nil
 ### GetCost
 
 `func (o *Receipt) GetCost() float32`
