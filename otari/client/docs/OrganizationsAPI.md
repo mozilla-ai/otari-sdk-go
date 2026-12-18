@@ -615,7 +615,7 @@ Other parameters are passed through a pointer to a apiOrganizationsListActiveOrg
 
 ## OrganizationsListActiveOrganizationMemberInvitations
 
-> OrganizationInvitationsPublic OrganizationsListActiveOrganizationMemberInvitations(ctx).Skip(skip).Limit(limit).Execute()
+> OrganizationInvitationsPublic OrganizationsListActiveOrganizationMemberInvitations(ctx).Skip(skip).Limit(limit).WorkspaceId(workspaceId).Email(email).Execute()
 
 List Active Organization Member Invitations
 
@@ -636,10 +636,12 @@ import (
 func main() {
 	skip := int32(56) // int32 | Number of records to skip (optional) (default to 0)
 	limit := int32(56) // int32 | Maximum number of records to return (optional) (default to 100)
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only the invitations whose invitee will be in this workspace once they join: those that offer it, and those that offer the organization's owner or admin role. (optional)
+	email := []string{"Inner_example"} // []string | Only the invitations to these addresses. Repeat the parameter for several. (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations(context.Background()).Skip(skip).Limit(limit).Execute()
+	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations(context.Background()).Skip(skip).Limit(limit).WorkspaceId(workspaceId).Email(email).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -662,6 +664,8 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **skip** | **int32** | Number of records to skip | [default to 0]
  **limit** | **int32** | Maximum number of records to return | [default to 100]
+ **workspaceId** | **string** | Only the invitations whose invitee will be in this workspace once they join: those that offer it, and those that offer the organization&#39;s owner or admin role. | 
+ **email** | **[]string** | Only the invitations to these addresses. Repeat the parameter for several. | 
 
 ### Return type
 

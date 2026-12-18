@@ -8,16 +8,17 @@ Name | Type | Description | Notes
 **Email** | **string** | The address the invitation was sent to. | 
 **ExpiresAt** | **time.Time** | When the invitation stops being acceptable. | 
 **Id** | **string** | The invitation, for canceling or resending it. | 
+**InvitedBy** | [**NullableInvitationSenderPublic**](InvitationSenderPublic.md) | Who last sent the invitation, or null once their account no longer exists. | 
 **Resend** | [**InvitationResendPublic**](InvitationResendPublic.md) | Whether this caller may resend this invitation. | 
 **Role** | **string** | The role the invitee holds in the organization once they join. | 
 **State** | [**InvitationState**](InvitationState.md) | Whether the invitation is still within its deadline. | 
-**Workspaces** | [**[]InvitationWorkspacePublic**](InvitationWorkspacePublic.md) | The workspaces the invitation offers. | 
+**Workspaces** | [**[]InvitationWorkspacePublic**](InvitationWorkspacePublic.md) | The workspaces the invitation offers. A caller reading as a manager of one workspace sees that workspace&#39;s placement alone. | 
 
 ## Methods
 
 ### NewOrganizationInvitationPublic
 
-`func NewOrganizationInvitationPublic(createdAt time.Time, email string, expiresAt time.Time, id string, resend InvitationResendPublic, role string, state InvitationState, workspaces []InvitationWorkspacePublic, ) *OrganizationInvitationPublic`
+`func NewOrganizationInvitationPublic(createdAt time.Time, email string, expiresAt time.Time, id string, invitedBy NullableInvitationSenderPublic, resend InvitationResendPublic, role string, state InvitationState, workspaces []InvitationWorkspacePublic, ) *OrganizationInvitationPublic`
 
 NewOrganizationInvitationPublic instantiates a new OrganizationInvitationPublic object
 This constructor will assign default values to properties that have it defined,
@@ -112,6 +113,36 @@ and a boolean to check if the value has been set.
 SetId sets Id field to given value.
 
 
+### GetInvitedBy
+
+`func (o *OrganizationInvitationPublic) GetInvitedBy() InvitationSenderPublic`
+
+GetInvitedBy returns the InvitedBy field if non-nil, zero value otherwise.
+
+### GetInvitedByOk
+
+`func (o *OrganizationInvitationPublic) GetInvitedByOk() (*InvitationSenderPublic, bool)`
+
+GetInvitedByOk returns a tuple with the InvitedBy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInvitedBy
+
+`func (o *OrganizationInvitationPublic) SetInvitedBy(v InvitationSenderPublic)`
+
+SetInvitedBy sets InvitedBy field to given value.
+
+
+### SetInvitedByNil
+
+`func (o *OrganizationInvitationPublic) SetInvitedByNil(b bool)`
+
+ SetInvitedByNil sets the value for InvitedBy to be an explicit nil
+
+### UnsetInvitedBy
+`func (o *OrganizationInvitationPublic) UnsetInvitedBy()`
+
+UnsetInvitedBy ensures that no value is present for InvitedBy, not even an explicit nil
 ### GetResend
 
 `func (o *OrganizationInvitationPublic) GetResend() InvitationResendPublic`

@@ -9,13 +9,13 @@ Name | Type | Description | Notes
 **Options** | Pointer to **[]string** |  | [optional] 
 **Service** | **string** |  | 
 **Type** | **string** |  | 
-**Value** | [**NullableValue1**](Value1.md) |  | 
+**Value** | [**NullableValue2**](Value2.md) |  | 
 
 ## Methods
 
 ### NewToolSettingField
 
-`func NewToolSettingField(key string, service string, type_ string, value NullableValue1, ) *ToolSettingField`
+`func NewToolSettingField(key string, service string, type_ string, value NullableValue2, ) *ToolSettingField`
 
 NewToolSettingField instantiates a new ToolSettingField object
 This constructor will assign default values to properties that have it defined,
@@ -162,20 +162,20 @@ SetType sets Type field to given value.
 
 ### GetValue
 
-`func (o *ToolSettingField) GetValue() Value1`
+`func (o *ToolSettingField) GetValue() Value2`
 
 GetValue returns the Value field if non-nil, zero value otherwise.
 
 ### GetValueOk
 
-`func (o *ToolSettingField) GetValueOk() (*Value1, bool)`
+`func (o *ToolSettingField) GetValueOk() (*Value2, bool)`
 
 GetValueOk returns a tuple with the Value field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetValue
 
-`func (o *ToolSettingField) SetValue(v Value1)`
+`func (o *ToolSettingField) SetValue(v Value2)`
 
 SetValue sets Value field to given value.
 

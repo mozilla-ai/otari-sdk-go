@@ -21,6 +21,7 @@ Method | HTTP request | Description
 [**VectorStoresListVectorStores**](VectorStoresAPI.md#VectorStoresListVectorStores) | **Get** /api/v1/vector_stores | List Vector Stores
 [**VectorStoresModifyVectorStore**](VectorStoresAPI.md#VectorStoresModifyVectorStore) | **Post** /api/v1/vector_stores/{vector_store_id} | Modify Vector Store
 [**VectorStoresPutVectorDatabaseConnection**](VectorStoresAPI.md#VectorStoresPutVectorDatabaseConnection) | **Put** /api/v1/workspaces/{workspace_id}/vector-database | Put Vector Database Connection
+[**VectorStoresSearchVectorStore**](VectorStoresAPI.md#VectorStoresSearchVectorStore) | **Post** /api/v1/vector_stores/{vector_store_id}/search | Search Vector Store
 [**VectorStoresTestVectorDatabaseConnection**](VectorStoresAPI.md#VectorStoresTestVectorDatabaseConnection) | **Post** /api/v1/workspaces/{workspace_id}/vector-database/test | Test Vector Database Connection
 [**VectorStoresUpdateVectorDatabaseConnection**](VectorStoresAPI.md#VectorStoresUpdateVectorDatabaseConnection) | **Patch** /api/v1/workspaces/{workspace_id}/vector-database | Update Vector Database Connection
 [**VectorStoresUpdateVectorStoreFile**](VectorStoresAPI.md#VectorStoresUpdateVectorStoreFile) | **Post** /api/v1/vector_stores/{vector_store_id}/files/{file_id} | Update Vector Store File
@@ -1246,6 +1247,78 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**VectorDatabaseConnectionPublic**](VectorDatabaseConnectionPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## VectorStoresSearchVectorStore
+
+> VectorStoreSearchResultsPage VectorStoresSearchVectorStore(ctx, vectorStoreId).VectorStoreSearchRequest(vectorStoreSearchRequest).Execute()
+
+Search Vector Store
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	vectorStoreId := "vectorStoreId_example" // string | 
+	vectorStoreSearchRequest := *openapiclient.NewVectorStoreSearchRequest(*openapiclient.NewQuery()) // VectorStoreSearchRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.VectorStoresAPI.VectorStoresSearchVectorStore(context.Background(), vectorStoreId).VectorStoreSearchRequest(vectorStoreSearchRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VectorStoresAPI.VectorStoresSearchVectorStore``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `VectorStoresSearchVectorStore`: VectorStoreSearchResultsPage
+	fmt.Fprintf(os.Stdout, "Response from `VectorStoresAPI.VectorStoresSearchVectorStore`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**vectorStoreId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiVectorStoresSearchVectorStoreRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **vectorStoreSearchRequest** | [**VectorStoreSearchRequest**](VectorStoreSearchRequest.md) |  | 
+
+### Return type
+
+[**VectorStoreSearchResultsPage**](VectorStoreSearchResultsPage.md)
 
 ### Authorization
 
