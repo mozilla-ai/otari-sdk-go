@@ -271,6 +271,8 @@ docs/CodeExecutionEnvironment.md
 docs/CodeExecutionEnvironmentList.md
 docs/CodeExecutionOutputFile.md
 docs/CodeExecutor.md
+docs/ComparisonFilter.md
+docs/CompoundFilter.md
 docs/ConfigField.md
 docs/ConfigSearchToolSchema.md
 docs/ConnectionProbe.md
@@ -381,6 +383,8 @@ docs/FetchRequest.md
 docs/FetchResponse.md
 docs/FileCounts.md
 docs/FilesAPI.md
+docs/Filters.md
+docs/FiltersInner.md
 docs/ForgottenVectorStoreList.md
 docs/ForgottenVectorStorePublic.md
 docs/GateDefinitionRequest.md
@@ -462,6 +466,7 @@ docs/Instructions.md
 docs/Instructions1.md
 docs/InvitationFactsPublic.md
 docs/InvitationResendPublic.md
+docs/InvitationSenderPublic.md
 docs/InvitationState.md
 docs/InvitationTokenRequest.md
 docs/InvitationWorkspacePublic.md
@@ -945,10 +950,12 @@ docs/ProviderInfoSchema.md
 docs/ProviderKeysAPI.md
 docs/ProvidersAPI.md
 docs/ProvidersResponse.md
+docs/Query.md
 docs/QuestionsValue.md
 docs/RRRerankMeta.md
 docs/RRRerankResult.md
 docs/RRRerankUsage.md
+docs/RankingOptions.md
 docs/RateLimitRuleCreate.md
 docs/RateLimitRulePublic.md
 docs/RateLimitRuleUpdate.md
@@ -1136,6 +1143,8 @@ docs/UsersAPI.md
 docs/ValidationError.md
 docs/Value.md
 docs/Value1.md
+docs/Value2.md
+docs/ValueAnyOfInner.md
 docs/VariantLicense.md
 docs/VectorDatabaseConnectionPublic.md
 docs/VectorDatabaseConnectionUpdate.md
@@ -1150,6 +1159,10 @@ docs/VectorStoreFileObject.md
 docs/VectorStoreFileUpdateRequest.md
 docs/VectorStoreList.md
 docs/VectorStoreObject.md
+docs/VectorStoreSearchContent.md
+docs/VectorStoreSearchRequest.md
+docs/VectorStoreSearchResult.md
+docs/VectorStoreSearchResultsPage.md
 docs/VectorStoreUpdateRequest.md
 docs/VectorStoresAPI.md
 docs/VerifyEmailRequest.md
@@ -1395,6 +1408,8 @@ model_code_execution_environment.go
 model_code_execution_environment_list.go
 model_code_execution_output_file.go
 model_code_executor.go
+model_comparison_filter.go
+model_compound_filter.go
 model_config_field.go
 model_config_search_tool_schema.go
 model_connection_probe.go
@@ -1499,6 +1514,8 @@ model_feedback_submission.go
 model_fetch_request.go
 model_fetch_response.go
 model_file_counts.go
+model_filters.go
+model_filters_inner.go
 model_forgotten_vector_store_list.go
 model_forgotten_vector_store_public.go
 model_gate_definition_request.go
@@ -1575,6 +1592,7 @@ model_instructions.go
 model_instructions_1.go
 model_invitation_facts_public.go
 model_invitation_resend_public.go
+model_invitation_sender_public.go
 model_invitation_state.go
 model_invitation_token_request.go
 model_invitation_workspace_public.go
@@ -2028,7 +2046,9 @@ model_provider_health_summary.go
 model_provider_history_point.go
 model_provider_info_schema.go
 model_providers_response.go
+model_query.go
 model_questions_value.go
+model_ranking_options.go
 model_rate_limit_rule_create.go
 model_rate_limit_rule_public.go
 model_rate_limit_rule_update.go
@@ -2203,6 +2223,8 @@ model_user_response.go
 model_validation_error.go
 model_value.go
 model_value_1.go
+model_value_2.go
+model_value_any_of_inner.go
 model_variant_license.go
 model_vector_database_connection_public.go
 model_vector_database_connection_update.go
@@ -2217,6 +2239,10 @@ model_vector_store_file_object.go
 model_vector_store_file_update_request.go
 model_vector_store_list.go
 model_vector_store_object.go
+model_vector_store_search_content.go
+model_vector_store_search_request.go
+model_vector_store_search_result.go
+model_vector_store_search_results_page.go
 model_vector_store_update_request.go
 model_verify_email_request.go
 model_verify_email_response.go

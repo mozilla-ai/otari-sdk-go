@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.78.0
+  version: 0.79.0
 servers:
 - url: /
 paths:
@@ -3152,14 +3152,13 @@ paths:
   /api/v1/catalog/providers:
     get:
       description: |-
-        The provider instances offering a model this caller may use, with each one's policy links.
+        List all hosted providers and any other providers with models visible to the caller.
 
-        Read from the same grouped catalog as ``GET /catalog/models``, so a provider
-        is listed exactly when that listing shows one of its models.
+        Model counts include only models visible in ``GET /catalog/models`` and may be zero.
       operationId: catalog-list_catalog_providers
       parameters:
-      - description: "For a signed-in caller, only the providers a request billed\
-          \ to this workspace may call."
+      - description: "For a signed-in caller, only count models a request billed to\
+          \ this workspace may call."
         explode: true
         in: query
         name: workspace_id
@@ -3222,8 +3221,7 @@ paths:
       description: |-
         One provider instance and a page of the models it offers this caller, at the caller's rates.
 
-        An instance offering the caller nothing answers 404, the same as one that
-        does not exist, so the route cannot be used to probe for a restricted provider.
+        A hosted provider with no visible models returns an empty list.
       operationId: catalog-get_catalog_provider
       parameters:
       - explode: false
@@ -11173,9 +11171,12 @@ paths:
       description: |-
         List the unanswered invitations of the caller's active organization, oldest first.
 
-        Organization owners and admins only. An invitation stays listed once its
-        deadline has passed, so an admin can see what lapsed and give it a fresh
-        link.
+        Organization owners and admins read every invitation. An owner or admin of
+        a workspace who does not manage the organization may read those to their
+        workspace by passing ``workspace_id``: each shows that workspace's placement
+        alone, and ``resend`` refuses them with ``organization_admins_only``. An
+        invitation stays listed once its deadline has passed, so an admin can see
+        what lapsed and give it a fresh link.
 
         ``resend`` answers this caller rather than the organization: the owner-only
         rule reads the caller's role, so one answer does not serve two callers.
@@ -11205,6 +11206,36 @@ paths:
           minimum: 1
           title: Limit
           type: integer
+        style: form
+      - description: "Only the invitations whose invitee will be in this workspace\
+          \ once they join: those that offer it, and those that offer the organization's\
+          \ owner or admin role."
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: "Only stored entries in this workspace. Config-file entries\
+            \ are always included, being deployment-wide. Omit to list the stored\
+            \ entries of every workspace in your organization."
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only the invitations to these addresses. Repeat the parameter
+          for several.
+        explode: true
+        in: query
+        name: email
+        required: false
+        schema:
+          description: Only the invitations to these addresses. Repeat the parameter
+            for several.
+          items:
+            type: string
+          maxItems: 100
+          nullable: true
+          type: array
         style: form
       responses:
         "200":
@@ -18132,8 +18163,8 @@ paths:
       description: |-
         OpenAI-compatible Responses endpoint.
 
-        Supports MCP tool-use loops, sandboxed code execution, and SearXNG
-        web_search.
+        Supports MCP tool-use loops, sandboxed code execution, web search, and file search
+        over the vector stores the calling key reaches (``file_search`` or ``otari_file_search``).
       operationId: responses-create_response
       parameters:
       - description: "A unique value, such as a UUID, that makes a non-streaming request\
@@ -19966,7 +19997,9 @@ paths:
         unavailable, and so is a tool that runs on the deployment's account while
         the key's organization has no funds. Every other `tools[]` entry, including
         provider-native keywords not listed here, is forwarded to the upstream
-        provider untouched. Web search and web fetch also say whether their direct
+        provider untouched, except file search (`otari_file_search`, and OpenAI's
+        `file_search` naming the caller's vector stores), which the Responses API
+        runs here without listing it. Web search and web fetch also say whether their direct
         endpoints would run a call from this caller.
       operationId: tools-list_tools
       responses:
@@ -23233,6 +23266,78 @@ paths:
       - vector-stores
       x-otari-key-scopes:
       - vector-stores:write
+  /api/v1/vector_stores/{vector_store_id}/search:
+    post:
+      description: |-
+        Search a vector store for the chunks most relevant to ``query``. One result per matching chunk, best first.
+
+        The key needs ``files:read`` and ``inference:run`` as well (403 otherwise): results carry the files' text,
+        and the query is embedded with the model the store is pinned to and billed as the key's own embeddings call,
+        under the same budgets and model rules. A key that reaches the store reads the text of every
+        file attached to it, whoever attached it, as long as the Files API still serves the file (a deleted or
+        expired file is not searched). Hybrid search runs
+        where the database supports it, vector search otherwise; ``search_mode`` says which ran. Filters support
+        ``eq`` and ``in``, joined by ``and`` and ``or``, on the
+        attributes each file has now; other operators answer 400. Only chunks of completed files
+        are returned. ``rewrite_query: true``, a query longer than 8000 characters and a list of more than one query
+        answer 400. Every ``ranker`` means the database's own order: Otari does not re-rank.
+      operationId: vector-stores-search_vector_store
+      parameters:
+      - explode: false
+        in: path
+        name: vector_store_id
+        required: true
+        schema:
+          title: Vector Store Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VectorStoreSearchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VectorStoreSearchResultsPage"
+          description: Successful Response
+        "400":
+          description: "An option or filter Otari does not serve, or a query it refuses."
+        "403":
+          description: "The key lacks files:read or inference:run, or the embeddings\
+            \ call was refused."
+        "404":
+          description: The key reaches no such vector store.
+        "409":
+          description: "The store is being deleted, its embedding model no longer\
+            \ resolves, or its collection or the query's vector cannot serve this\
+            \ search (dimension or keyword index)."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+        "429":
+          description: The key is over its rate limit. Retry-After gives the wait
+            in seconds.
+        "502":
+          description: "The vector database is no longer configured or has changed,\
+            \ refused the request, could not be reached or has lost the collection;\
+            \ or the embedding model returned no vector."
+        "504":
+          description: The vector database part of the search ran past its deadline.
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Search Vector Store
+      tags:
+      - vector-stores
+      x-otari-key-scopes:
+      - vector-stores:read
   /api/v1/videos:
     get:
       description: |-
@@ -31994,8 +32099,7 @@ components:
       - vendor
       title: CatalogProviderModel
     CatalogProviderSummary:
-      description: One provider instance offering at least one model the caller may
-        see.
+      description: One provider instance and its count of models visible to the caller.
       example:
         provider: provider
         terms_url: terms_url
@@ -32860,6 +32964,62 @@ components:
       - provider
       title: CodeExecutor
       type: string
+    ComparisonFilter:
+      additionalProperties: false
+      description: "OpenAI's comparison filter: one attribute ``key`` compared with\
+        \ ``value`` by ``type``."
+      example:
+        type: eq
+        value: Value
+        key: key
+      properties:
+        key:
+          description: The file attribute to compare.
+          maxLength: 64
+          minLength: 1
+          title: Key
+          type: string
+        type:
+          default: eq
+          description: Only eq and in are supported; the others are refused with 400.
+          enum:
+          - eq
+          - ne
+          - gt
+          - gte
+          - lt
+          - lte
+          - in
+          - nin
+          title: Type
+          type: string
+        value:
+          $ref: "#/components/schemas/Value"
+      required:
+      - key
+      - value
+      title: ComparisonFilter
+    CompoundFilter:
+      additionalProperties: false
+      description: "OpenAI's compound filter: ``filters`` joined by ``and`` or ``or``,\
+        \ each a comparison or another compound."
+      properties:
+        filters:
+          items:
+            $ref: "#/components/schemas/Filters_inner"
+          minItems: 1
+          title: Filters
+          type: array
+        type:
+          enum:
+          - and
+          - or
+          title: Type
+          type: string
+      required:
+      - filters
+      - type
+      title: CompoundFilter
     ConfigField:
       description: One effective config value surfaced to the dashboard's config viewer.
       example:
@@ -32908,7 +33068,7 @@ components:
           title: Type
           type: string
         value:
-          $ref: "#/components/schemas/Value"
+          $ref: "#/components/schemas/Value_1"
       required:
       - group
       - key
@@ -39836,6 +39996,28 @@ components:
       - available_at
       - refusal
       title: InvitationResendPublic
+    InvitationSenderPublic:
+      description: The account that last sent an invitation. It is named even after
+        leaving the organization.
+      properties:
+        email:
+          description: The sender's address.
+          nullable: true
+          type: string
+        full_name:
+          description: "The sender's name, where they gave one."
+          nullable: true
+          type: string
+        user_id:
+          description: The sender's account.
+          format: uuid
+          title: User Id
+          type: string
+      required:
+      - email
+      - full_name
+      - user_id
+      title: InvitationSenderPublic
     InvitationState:
       description: |-
         The state an invitation is shown in, to the organization's own admin.
@@ -45827,6 +46009,7 @@ components:
         resend: ""
         created_at: 2000-01-23T04:56:07.000+00:00
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        invited_by: ""
         state: ""
         workspaces:
         - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45854,6 +46037,12 @@ components:
           format: uuid
           title: Id
           type: string
+        invited_by:
+          allOf:
+          - $ref: "#/components/schemas/InvitationSenderPublic"
+          description: "Who last sent the invitation, or null once their account no\
+            \ longer exists."
+          nullable: true
         resend:
           allOf:
           - $ref: "#/components/schemas/InvitationResendPublic"
@@ -45872,7 +46061,8 @@ components:
           - $ref: "#/components/schemas/InvitationState"
           description: Whether the invitation is still within its deadline.
         workspaces:
-          description: The workspaces the invitation offers.
+          description: The workspaces the invitation offers. A caller reading as a
+            manager of one workspace sees that workspace's placement alone.
           items:
             $ref: "#/components/schemas/InvitationWorkspacePublic"
           title: Workspaces
@@ -45882,6 +46072,7 @@ components:
       - email
       - expires_at
       - id
+      - invited_by
       - resend
       - role
       - state
@@ -45896,6 +46087,7 @@ components:
           resend: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          invited_by: ""
           state: ""
           workspaces:
           - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -45908,6 +46100,7 @@ components:
           resend: ""
           created_at: 2000-01-23T04:56:07.000+00:00
           id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          invited_by: ""
           state: ""
           workspaces:
           - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
@@ -49331,6 +49524,26 @@ components:
       required:
       - providers
       title: ProvidersResponse
+    RankingOptions:
+      additionalProperties: {}
+      description: "OpenAI's ranking options. Otari has no re-ranker, so every ``ranker``\
+        \ means the database's own order."
+      properties:
+        ranker:
+          default: auto
+          enum:
+          - auto
+          - none
+          - default-2024-11-15
+          title: Ranker
+          type: string
+        score_threshold:
+          default: 0.0
+          maximum: 1.0
+          minimum: 0.0
+          title: Score Threshold
+          type: number
+      title: RankingOptions
     RateLimitRuleCreate:
       additionalProperties: false
       description: "A rule to add. The same fields, limits and validation as a ``rate_limits``\
@@ -50105,14 +50318,17 @@ components:
         A routed request writes a row per attempt and a vision-normalized one a row for
         the describe call, all sharing the ``Otari-Request-ID`` the caller was sent as
         their ``request_group_id``, so this is the request's whole bill rather than one
-        attempt's. ``cost_usd`` uses the inline ``usage.cost_usd`` format and is null
+        attempt's. A Responses request's file search embeddings write rows of their
+        own in the group too; their cost is added in, and their status is not read.
+        ``cost_usd`` uses the inline ``usage.cost_usd`` format and is null
         when no row was priced. ``tool_cost_usd`` is the part of it that is per-call
         tool charges, in the same format, for a completion (Chat Completions,
         Messages, Responses); it is null where ``cost_usd`` is, for any other kind
         of request, and where a priced row does not record it (written before the
         gateway did, or where looking up its tools' prices failed). ``status`` is
-        ``error`` if any row is an error, and ``incomplete`` for a stream the client
-        abandoned before the provider reported any usage.
+        ``error`` if any of the request's own rows is an error (a failed file search
+        embedding does not make a successful request read as one), and ``incomplete``
+        for a stream the client abandoned before the provider reported any usage.
       example:
         cost_usd: cost_usd
         completion_tokens: 0
@@ -50348,6 +50564,7 @@ components:
         NOTE: Every member is the organization's own data, so a list of invitations may carry one.
       enum:
       - limit_spent
+      - organization_admins_only
       - owner_role
       - sso_enforced
       - too_soon
@@ -53621,7 +53838,7 @@ components:
           title: Type
           type: string
         value:
-          $ref: "#/components/schemas/Value_1"
+          $ref: "#/components/schemas/Value_2"
       required:
       - key
       - service
@@ -56013,7 +56230,7 @@ components:
 
         ``tokens`` stays the raw provider-reported total (the field predates the
         composition split and external consumers may read it). The billed
-        composition fields are normalized via billing meters (see ``_billed_expr``):
+        composition fields are normalized via billing meters (see ``billed_expr``):
         ``input_tokens`` includes both cache buckets, so a chart derives fresh input
         as ``max(0, input_tokens - cache_read_tokens - cache_write_tokens)`` and the
         billed total as ``fresh + cache_read + cache_write + output``.
@@ -57340,6 +57557,192 @@ components:
       - usage_bytes
       - visibility
       title: VectorStoreObject
+    VectorStoreSearchContent:
+      example:
+        text: text
+        type: text
+      properties:
+        text:
+          title: Text
+          type: string
+        type:
+          default: text
+          enum:
+          - text
+          title: Type
+          type: string
+      required:
+      - text
+      title: VectorStoreSearchContent
+    VectorStoreSearchRequest:
+      additionalProperties: false
+      description: "OpenAI's vector store search request, with Otari's ``search_mode``."
+      example:
+        max_num_results: 4
+        search_mode: auto
+        ranking_options: ""
+        query: Query
+        rewrite_query: false
+        filters:
+          type: eq
+          value: Value
+          key: key
+      properties:
+        filters:
+          $ref: "#/components/schemas/Filters"
+        max_num_results:
+          default: 10
+          maximum: 50.0
+          minimum: 1.0
+          title: Max Num Results
+          type: integer
+        query:
+          $ref: "#/components/schemas/Query"
+        ranking_options:
+          allOf:
+          - $ref: "#/components/schemas/RankingOptions"
+          nullable: true
+        rewrite_query:
+          default: false
+          description: "Not supported: true is refused with 400."
+          title: Rewrite Query
+          type: boolean
+        search_mode:
+          default: auto
+          description: "Otari's own. auto runs hybrid search where the database supports\
+            \ it and no positive score_threshold is set, and vector search otherwise;\
+            \ hybrid and vector force one, and hybrid is refused with 400 where the\
+            \ database cannot run it or a positive score_threshold is set."
+          enum:
+          - auto
+          - hybrid
+          - vector
+          title: Search Mode
+          type: string
+      required:
+      - query
+      title: VectorStoreSearchRequest
+    VectorStoreSearchResult:
+      description: One matching chunk. A file with several matching chunks appears
+        once per chunk.
+      example:
+        score: 0.8008281904610115
+        filename: filename
+        file_id: file_id
+        attributes:
+          key: Attributes_value
+        content:
+        - text: text
+          type: text
+        - text: text
+          type: text
+      properties:
+        attributes:
+          additionalProperties:
+            $ref: "#/components/schemas/Attributes_value"
+          nullable: true
+        content:
+          items:
+            $ref: "#/components/schemas/VectorStoreSearchContent"
+          title: Content
+          type: array
+        file_id:
+          title: File Id
+          type: string
+        filename:
+          title: Filename
+          type: string
+        score:
+          description: "Higher is better, between 0 and 1. Hybrid scores are a rank\
+            \ fusion's."
+          title: Score
+          type: number
+      required:
+      - attributes
+      - content
+      - file_id
+      - filename
+      - score
+      title: VectorStoreSearchResult
+    VectorStoreSearchResultsPage:
+      example:
+        next_page: next_page
+        incomplete: false
+        search_mode: hybrid
+        data:
+        - score: 0.8008281904610115
+          filename: filename
+          file_id: file_id
+          attributes:
+            key: Attributes_value
+          content:
+          - text: text
+            type: text
+          - text: text
+            type: text
+        - score: 0.8008281904610115
+          filename: filename
+          file_id: file_id
+          attributes:
+            key: Attributes_value
+          content:
+          - text: text
+            type: text
+          - text: text
+            type: text
+        has_more: false
+        search_query:
+        - search_query
+        - search_query
+        object: vector_store.search_results.page
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/VectorStoreSearchResult"
+          title: Data
+          type: array
+        has_more:
+          default: false
+          title: Has More
+          type: boolean
+        incomplete:
+          default: false
+          description: "Otari's own: true when more chunks may match than are returned,\
+            \ because the search reached the 200 chunks it looks at before finding\
+            \ max_num_results, a file the filter still selects was ingested again\
+            \ while it ran (except in a store past the file limits, where the files\
+            \ are not named to the database), or checking the hits reached its one-second\
+            \ limit before max_num_results were found while the database could have\
+            \ had more."
+          title: Incomplete
+          type: boolean
+        next_page:
+          nullable: true
+          type: string
+        object:
+          default: vector_store.search_results.page
+          enum:
+          - vector_store.search_results.page
+          title: Object
+          type: string
+        search_mode:
+          description: "Otari's own: the search that ran, or null where none ran because\
+            \ the store had nothing to search."
+          enum:
+          - hybrid
+          - vector
+          nullable: true
+          type: string
+        search_query:
+          items:
+            type: string
+          title: Search Query
+          type: array
+      required:
+      - data
+      - search_mode
+      - search_query
+      title: VectorStoreSearchResultsPage
     VectorStoreUpdateRequest:
       description: "OpenAI's modify request, plus ``visibility``. ``embedding_model``\
         \ and ``embedding_dimension`` are refused."
@@ -68191,7 +68594,26 @@ components:
       - items: {}
         type: array
       title: Instructions
+    Value_anyOf_inner:
+      anyOf:
+      - type: string
+      - type: integer
+      - type: number
     Value:
+      anyOf:
+      - type: string
+      - type: boolean
+      - type: integer
+      - type: number
+      - items:
+          $ref: "#/components/schemas/Value_anyOf_inner"
+        type: array
+      title: Value
+    Filters_inner:
+      anyOf:
+      - $ref: "#/components/schemas/ComparisonFilter"
+      - $ref: "#/components/schemas/CompoundFilter"
+    Value_1:
       anyOf:
       - type: boolean
       - type: integer
@@ -68412,7 +68834,7 @@ components:
       - type: number
       description: Calls billed on this meter.
       title: Units
-    Value_1:
+    Value_2:
       anyOf:
       - type: boolean
       - type: integer
@@ -68468,6 +68890,22 @@ components:
       oneOf:
       - $ref: "#/components/schemas/AutoChunkingStrategy"
       - $ref: "#/components/schemas/StaticChunkingStrategy"
+    Filters:
+      anyOf:
+      - $ref: "#/components/schemas/ComparisonFilter"
+      - $ref: "#/components/schemas/CompoundFilter"
+      description: "A filter on the files' attributes, as they are now."
+      nullable: true
+      title: Filters
+    Query:
+      anyOf:
+      - type: string
+      - items:
+          type: string
+        type: array
+      description: "The text to search for, at most 8000 characters. A list may hold\
+        \ one string only."
+      title: Query
     CC_ChatCompletionMessage_tool_calls_inner:
       anyOf:
       - $ref: "#/components/schemas/CC_ChatCompletionMessageFunctionToolCall"

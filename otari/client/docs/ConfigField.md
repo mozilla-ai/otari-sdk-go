@@ -12,13 +12,13 @@ Name | Type | Description | Notes
 **Options** | Pointer to **[]string** |  | [optional] 
 **Settable** | **bool** |  | 
 **Type** | **string** |  | 
-**Value** | [**NullableValue**](Value.md) |  | 
+**Value** | [**NullableValue1**](Value1.md) |  | 
 
 ## Methods
 
 ### NewConfigField
 
-`func NewConfigField(group string, key string, settable bool, type_ string, value NullableValue, ) *ConfigField`
+`func NewConfigField(group string, key string, settable bool, type_ string, value NullableValue1, ) *ConfigField`
 
 NewConfigField instantiates a new ConfigField object
 This constructor will assign default values to properties that have it defined,
@@ -255,20 +255,20 @@ SetType sets Type field to given value.
 
 ### GetValue
 
-`func (o *ConfigField) GetValue() Value`
+`func (o *ConfigField) GetValue() Value1`
 
 GetValue returns the Value field if non-nil, zero value otherwise.
 
 ### GetValueOk
 
-`func (o *ConfigField) GetValueOk() (*Value, bool)`
+`func (o *ConfigField) GetValueOk() (*Value1, bool)`
 
 GetValueOk returns a tuple with the Value field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetValue
 
-`func (o *ConfigField) SetValue(v Value)`
+`func (o *ConfigField) SetValue(v Value1)`
 
 SetValue sets Value field to given value.
 

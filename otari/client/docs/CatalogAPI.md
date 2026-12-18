@@ -289,7 +289,7 @@ import (
 )
 
 func main() {
-	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | For a signed-in caller, only the providers a request billed to this workspace may call. (optional)
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | For a signed-in caller, only count models a request billed to this workspace may call. (optional)
 	skip := int32(56) // int32 | Number of providers to skip. (optional) (default to 0)
 	limit := int32(56) // int32 | Maximum number of providers to return. (optional) (default to 100)
 
@@ -316,7 +316,7 @@ Other parameters are passed through a pointer to a apiCatalogListCatalogProvider
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **workspaceId** | **string** | For a signed-in caller, only the providers a request billed to this workspace may call. | 
+ **workspaceId** | **string** | For a signed-in caller, only count models a request billed to this workspace may call. | 
  **skip** | **int32** | Number of providers to skip. | [default to 0]
  **limit** | **int32** | Maximum number of providers to return. | [default to 100]
 
