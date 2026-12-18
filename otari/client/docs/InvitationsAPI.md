@@ -5,13 +5,14 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**InvitationsAcceptInvitation**](InvitationsAPI.md#InvitationsAcceptInvitation) | **Post** /api/v1/invitations/accept | Accept Invitation
+[**InvitationsDeclineInvitation**](InvitationsAPI.md#InvitationsDeclineInvitation) | **Post** /api/v1/invitations/decline | Decline Invitation
 [**InvitationsValidateInvitation**](InvitationsAPI.md#InvitationsValidateInvitation) | **Post** /api/v1/invitations/validate | Validate Invitation
 
 
 
 ## InvitationsAcceptInvitation
 
-> AcceptInvitationResultPublic InvitationsAcceptInvitation(ctx).AcceptInvitationRequest(acceptInvitationRequest).Execute()
+> AcceptedInvitationPublic InvitationsAcceptInvitation(ctx).InvitationTokenRequest(invitationTokenRequest).Execute()
 
 Accept Invitation
 
@@ -30,16 +31,16 @@ import (
 )
 
 func main() {
-	acceptInvitationRequest := *openapiclient.NewAcceptInvitationRequest("Token_example") // AcceptInvitationRequest | 
+	invitationTokenRequest := *openapiclient.NewInvitationTokenRequest("Token_example") // InvitationTokenRequest | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.InvitationsAPI.InvitationsAcceptInvitation(context.Background()).AcceptInvitationRequest(acceptInvitationRequest).Execute()
+	resp, r, err := apiClient.InvitationsAPI.InvitationsAcceptInvitation(context.Background()).InvitationTokenRequest(invitationTokenRequest).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `InvitationsAPI.InvitationsAcceptInvitation``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `InvitationsAcceptInvitation`: AcceptInvitationResultPublic
+	// response from `InvitationsAcceptInvitation`: AcceptedInvitationPublic
 	fmt.Fprintf(os.Stdout, "Response from `InvitationsAPI.InvitationsAcceptInvitation`: %v\n", resp)
 }
 ```
@@ -55,11 +56,11 @@ Other parameters are passed through a pointer to a apiInvitationsAcceptInvitatio
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **acceptInvitationRequest** | [**AcceptInvitationRequest**](AcceptInvitationRequest.md) |  | 
+ **invitationTokenRequest** | [**InvitationTokenRequest**](InvitationTokenRequest.md) |  | 
 
 ### Return type
 
-[**AcceptInvitationResultPublic**](AcceptInvitationResultPublic.md)
+[**AcceptedInvitationPublic**](AcceptedInvitationPublic.md)
 
 ### Authorization
 
@@ -75,9 +76,73 @@ No authorization required
 [[Back to README]](../README.md)
 
 
+## InvitationsDeclineInvitation
+
+> InvitationsDeclineInvitation(ctx).InvitationTokenRequest(invitationTokenRequest).Execute()
+
+Decline Invitation
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	invitationTokenRequest := *openapiclient.NewInvitationTokenRequest("Token_example") // InvitationTokenRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.InvitationsAPI.InvitationsDeclineInvitation(context.Background()).InvitationTokenRequest(invitationTokenRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `InvitationsAPI.InvitationsDeclineInvitation``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiInvitationsDeclineInvitationRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **invitationTokenRequest** | [**InvitationTokenRequest**](InvitationTokenRequest.md) |  | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## InvitationsValidateInvitation
 
-> InvitationPreviewPublic InvitationsValidateInvitation(ctx).ValidateInvitationRequest(validateInvitationRequest).Execute()
+> InvitationFactsPublic InvitationsValidateInvitation(ctx).InvitationTokenRequest(invitationTokenRequest).Execute()
 
 Validate Invitation
 
@@ -96,16 +161,16 @@ import (
 )
 
 func main() {
-	validateInvitationRequest := *openapiclient.NewValidateInvitationRequest("Token_example") // ValidateInvitationRequest | 
+	invitationTokenRequest := *openapiclient.NewInvitationTokenRequest("Token_example") // InvitationTokenRequest | 
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.InvitationsAPI.InvitationsValidateInvitation(context.Background()).ValidateInvitationRequest(validateInvitationRequest).Execute()
+	resp, r, err := apiClient.InvitationsAPI.InvitationsValidateInvitation(context.Background()).InvitationTokenRequest(invitationTokenRequest).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `InvitationsAPI.InvitationsValidateInvitation``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `InvitationsValidateInvitation`: InvitationPreviewPublic
+	// response from `InvitationsValidateInvitation`: InvitationFactsPublic
 	fmt.Fprintf(os.Stdout, "Response from `InvitationsAPI.InvitationsValidateInvitation`: %v\n", resp)
 }
 ```
@@ -121,11 +186,11 @@ Other parameters are passed through a pointer to a apiInvitationsValidateInvitat
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **validateInvitationRequest** | [**ValidateInvitationRequest**](ValidateInvitationRequest.md) |  | 
+ **invitationTokenRequest** | [**InvitationTokenRequest**](InvitationTokenRequest.md) |  | 
 
 ### Return type
 
-[**InvitationPreviewPublic**](InvitationPreviewPublic.md)
+[**InvitationFactsPublic**](InvitationFactsPublic.md)
 
 ### Authorization
 

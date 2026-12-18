@@ -4,23 +4,21 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**OrganizationsAcceptCallerPendingMembership**](OrganizationsAPI.md#OrganizationsAcceptCallerPendingMembership) | **Post** /api/v1/organizations/me/pending-memberships/{organization_member_id}/accept | Accept Caller Pending Membership
 [**OrganizationsBulkInviteActiveOrganizationMembers**](OrganizationsAPI.md#OrganizationsBulkInviteActiveOrganizationMembers) | **Post** /api/v1/organizations/me/member-invitations/bulk | Bulk Invite Active Organization Members
+[**OrganizationsCancelActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsCancelActiveOrganizationMemberInvitation) | **Delete** /api/v1/organizations/me/member-invitations/{invitation_id} | Cancel Active Organization Member Invitation
 [**OrganizationsCreateActiveOrganizationDomain**](OrganizationsAPI.md#OrganizationsCreateActiveOrganizationDomain) | **Post** /api/v1/organizations/me/domains | Create Active Organization Domain
 [**OrganizationsCreateOrganization**](OrganizationsAPI.md#OrganizationsCreateOrganization) | **Post** /api/v1/organizations | Create Organization
-[**OrganizationsDeclineCallerPendingMembership**](OrganizationsAPI.md#OrganizationsDeclineCallerPendingMembership) | **Post** /api/v1/organizations/me/pending-memberships/{organization_member_id}/decline | Decline Caller Pending Membership
 [**OrganizationsDeleteActiveOrganization**](OrganizationsAPI.md#OrganizationsDeleteActiveOrganization) | **Delete** /api/v1/organizations/me | Delete Active Organization
 [**OrganizationsDeleteActiveOrganizationDomain**](OrganizationsAPI.md#OrganizationsDeleteActiveOrganizationDomain) | **Delete** /api/v1/organizations/me/domains/{organization_domain_id} | Delete Active Organization Domain
 [**OrganizationsGetActiveOrganizationContext**](OrganizationsAPI.md#OrganizationsGetActiveOrganizationContext) | **Get** /api/v1/organizations/me | Get Active Organization Context
 [**OrganizationsInviteActiveOrganizationMember**](OrganizationsAPI.md#OrganizationsInviteActiveOrganizationMember) | **Post** /api/v1/organizations/me/member-invitations | Invite Active Organization Member
 [**OrganizationsListActiveOrganizationDomains**](OrganizationsAPI.md#OrganizationsListActiveOrganizationDomains) | **Get** /api/v1/organizations/me/domains | List Active Organization Domains
+[**OrganizationsListActiveOrganizationMemberInvitations**](OrganizationsAPI.md#OrganizationsListActiveOrganizationMemberInvitations) | **Get** /api/v1/organizations/me/member-invitations | List Active Organization Member Invitations
 [**OrganizationsListActiveOrganizationMembers**](OrganizationsAPI.md#OrganizationsListActiveOrganizationMembers) | **Get** /api/v1/organizations/me/members | List Active Organization Members
 [**OrganizationsListCallerOrganizationMemberships**](OrganizationsAPI.md#OrganizationsListCallerOrganizationMemberships) | **Get** /api/v1/organizations/me/memberships | List Caller Organization Memberships
-[**OrganizationsListCallerPendingMemberships**](OrganizationsAPI.md#OrganizationsListCallerPendingMemberships) | **Get** /api/v1/organizations/me/pending-memberships | List Caller Pending Memberships
-[**OrganizationsReissueActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsReissueActiveOrganizationMemberInvitation) | **Post** /api/v1/organizations/me/member-invitations/{invitation_id}/reissue | Reissue Active Organization Member Invitation
 [**OrganizationsRemoveActiveOrganizationMember**](OrganizationsAPI.md#OrganizationsRemoveActiveOrganizationMember) | **Delete** /api/v1/organizations/me/members/{organization_member_id} | Remove Active Organization Member
+[**OrganizationsResendActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsResendActiveOrganizationMemberInvitation) | **Post** /api/v1/organizations/me/member-invitations/{invitation_id}/resend | Resend Active Organization Member Invitation
 [**OrganizationsRestoreActiveOrganizationMember**](OrganizationsAPI.md#OrganizationsRestoreActiveOrganizationMember) | **Post** /api/v1/organizations/me/members/{organization_member_id}/restore | Restore Active Organization Member
-[**OrganizationsRevokeActiveOrganizationMemberInvitation**](OrganizationsAPI.md#OrganizationsRevokeActiveOrganizationMemberInvitation) | **Delete** /api/v1/organizations/me/member-invitations/{invitation_id} | Revoke Active Organization Member Invitation
 [**OrganizationsSetPrivateInference**](OrganizationsAPI.md#OrganizationsSetPrivateInference) | **Put** /api/v1/organizations/me/private-inference | Set Private Inference
 [**OrganizationsSwitchActiveOrganization**](OrganizationsAPI.md#OrganizationsSwitchActiveOrganization) | **Post** /api/v1/organizations/me/switch | Switch Active Organization
 [**OrganizationsUpdateActiveOrganization**](OrganizationsAPI.md#OrganizationsUpdateActiveOrganization) | **Patch** /api/v1/organizations/me | Update Active Organization
@@ -30,79 +28,9 @@ Method | HTTP request | Description
 
 
 
-## OrganizationsAcceptCallerPendingMembership
-
-> AcceptedMembershipPublic OrganizationsAcceptCallerPendingMembership(ctx, organizationMemberId).Execute()
-
-Accept Caller Pending Membership
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	organizationMemberId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsAcceptCallerPendingMembership(context.Background(), organizationMemberId).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsAcceptCallerPendingMembership``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `OrganizationsAcceptCallerPendingMembership`: AcceptedMembershipPublic
-	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsAcceptCallerPendingMembership`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**organizationMemberId** | **string** |  | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiOrganizationsAcceptCallerPendingMembershipRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**AcceptedMembershipPublic**](AcceptedMembershipPublic.md)
-
-### Authorization
-
-[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
 ## OrganizationsBulkInviteActiveOrganizationMembers
 
-> BulkInviteOrganizationMembersResultPublic OrganizationsBulkInviteActiveOrganizationMembers(ctx).BulkInviteOrganizationMembersRequest(bulkInviteOrganizationMembersRequest).Execute()
+> BulkInvitationsPublic OrganizationsBulkInviteActiveOrganizationMembers(ctx).BulkInviteOrganizationMembersRequest(bulkInviteOrganizationMembersRequest).Execute()
 
 Bulk Invite Active Organization Members
 
@@ -130,7 +58,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsBulkInviteActiveOrganizationMembers``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `OrganizationsBulkInviteActiveOrganizationMembers`: BulkInviteOrganizationMembersResultPublic
+	// response from `OrganizationsBulkInviteActiveOrganizationMembers`: BulkInvitationsPublic
 	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsBulkInviteActiveOrganizationMembers`: %v\n", resp)
 }
 ```
@@ -150,7 +78,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**BulkInviteOrganizationMembersResultPublic**](BulkInviteOrganizationMembersResultPublic.md)
+[**BulkInvitationsPublic**](BulkInvitationsPublic.md)
 
 ### Authorization
 
@@ -159,6 +87,74 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OrganizationsCancelActiveOrganizationMemberInvitation
+
+> OrganizationsCancelActiveOrganizationMemberInvitation(ctx, invitationId).Execute()
+
+Cancel Active Organization Member Invitation
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	invitationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.OrganizationsAPI.OrganizationsCancelActiveOrganizationMemberInvitation(context.Background(), invitationId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsCancelActiveOrganizationMemberInvitation``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**invitationId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationsCancelActiveOrganizationMemberInvitationRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -291,76 +287,6 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## OrganizationsDeclineCallerPendingMembership
-
-> Message OrganizationsDeclineCallerPendingMembership(ctx, organizationMemberId).Execute()
-
-Decline Caller Pending Membership
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	organizationMemberId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsDeclineCallerPendingMembership(context.Background(), organizationMemberId).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsDeclineCallerPendingMembership``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `OrganizationsDeclineCallerPendingMembership`: Message
-	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsDeclineCallerPendingMembership`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**organizationMemberId** | **string** |  | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiOrganizationsDeclineCallerPendingMembershipRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**Message**](Message.md)
-
-### Authorization
-
-[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
@@ -562,7 +488,7 @@ Other parameters are passed through a pointer to a apiOrganizationsGetActiveOrga
 
 ## OrganizationsInviteActiveOrganizationMember
 
-> InviteOrganizationMemberResultPublic OrganizationsInviteActiveOrganizationMember(ctx).InviteOrganizationMemberRequest(inviteOrganizationMemberRequest).Execute()
+> IssuedInvitationPublic OrganizationsInviteActiveOrganizationMember(ctx).InviteOrganizationMemberRequest(inviteOrganizationMemberRequest).Execute()
 
 Invite Active Organization Member
 
@@ -590,7 +516,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsInviteActiveOrganizationMember``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `OrganizationsInviteActiveOrganizationMember`: InviteOrganizationMemberResultPublic
+	// response from `OrganizationsInviteActiveOrganizationMember`: IssuedInvitationPublic
 	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsInviteActiveOrganizationMember`: %v\n", resp)
 }
 ```
@@ -610,7 +536,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**InviteOrganizationMemberResultPublic**](InviteOrganizationMemberResultPublic.md)
+[**IssuedInvitationPublic**](IssuedInvitationPublic.md)
 
 ### Authorization
 
@@ -672,6 +598,74 @@ Other parameters are passed through a pointer to a apiOrganizationsListActiveOrg
 ### Return type
 
 [**OrganizationDomainsPublic**](OrganizationDomainsPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## OrganizationsListActiveOrganizationMemberInvitations
+
+> OrganizationInvitationsPublic OrganizationsListActiveOrganizationMemberInvitations(ctx).Skip(skip).Limit(limit).Execute()
+
+List Active Organization Member Invitations
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	skip := int32(56) // int32 | Number of records to skip (optional) (default to 0)
+	limit := int32(56) // int32 | Maximum number of records to return (optional) (default to 100)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations(context.Background()).Skip(skip).Limit(limit).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationsListActiveOrganizationMemberInvitations`: OrganizationInvitationsPublic
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsListActiveOrganizationMemberInvitations`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationsListActiveOrganizationMemberInvitationsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **skip** | **int32** | Number of records to skip | [default to 0]
+ **limit** | **int32** | Maximum number of records to return | [default to 100]
+
+### Return type
+
+[**OrganizationInvitationsPublic**](OrganizationInvitationsPublic.md)
 
 ### Authorization
 
@@ -827,144 +821,6 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
-## OrganizationsListCallerPendingMemberships
-
-> PendingOrganizationInvitationsPublic OrganizationsListCallerPendingMemberships(ctx).Skip(skip).Limit(limit).Execute()
-
-List Caller Pending Memberships
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	skip := int32(56) // int32 | Number of records to skip (optional) (default to 0)
-	limit := int32(56) // int32 | Maximum number of records to return (optional) (default to 100)
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsListCallerPendingMemberships(context.Background()).Skip(skip).Limit(limit).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsListCallerPendingMemberships``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `OrganizationsListCallerPendingMemberships`: PendingOrganizationInvitationsPublic
-	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsListCallerPendingMemberships`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiOrganizationsListCallerPendingMembershipsRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **skip** | **int32** | Number of records to skip | [default to 0]
- **limit** | **int32** | Maximum number of records to return | [default to 100]
-
-### Return type
-
-[**PendingOrganizationInvitationsPublic**](PendingOrganizationInvitationsPublic.md)
-
-### Authorization
-
-[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## OrganizationsReissueActiveOrganizationMemberInvitation
-
-> InviteOrganizationMemberResultPublic OrganizationsReissueActiveOrganizationMemberInvitation(ctx, invitationId).Execute()
-
-Reissue Active Organization Member Invitation
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	invitationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsReissueActiveOrganizationMemberInvitation(context.Background(), invitationId).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsReissueActiveOrganizationMemberInvitation``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `OrganizationsReissueActiveOrganizationMemberInvitation`: InviteOrganizationMemberResultPublic
-	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsReissueActiveOrganizationMemberInvitation`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**invitationId** | **string** |  | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiOrganizationsReissueActiveOrganizationMemberInvitationRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**InviteOrganizationMemberResultPublic**](InviteOrganizationMemberResultPublic.md)
-
-### Authorization
-
-[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
 ## OrganizationsRemoveActiveOrganizationMember
 
 > Message OrganizationsRemoveActiveOrganizationMember(ctx, organizationMemberId).Execute()
@@ -1035,6 +891,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## OrganizationsResendActiveOrganizationMemberInvitation
+
+> IssuedInvitationPublic OrganizationsResendActiveOrganizationMemberInvitation(ctx, invitationId).Execute()
+
+Resend Active Organization Member Invitation
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	invitationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationsAPI.OrganizationsResendActiveOrganizationMemberInvitation(context.Background(), invitationId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsResendActiveOrganizationMemberInvitation``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `OrganizationsResendActiveOrganizationMemberInvitation`: IssuedInvitationPublic
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsResendActiveOrganizationMemberInvitation`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**invitationId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiOrganizationsResendActiveOrganizationMemberInvitationRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**IssuedInvitationPublic**](IssuedInvitationPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## OrganizationsRestoreActiveOrganizationMember
 
 > ActiveOrganizationMemberPublic OrganizationsRestoreActiveOrganizationMember(ctx, organizationMemberId).Execute()
@@ -1090,76 +1016,6 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ActiveOrganizationMemberPublic**](ActiveOrganizationMemberPublic.md)
-
-### Authorization
-
-[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## OrganizationsRevokeActiveOrganizationMemberInvitation
-
-> Message OrganizationsRevokeActiveOrganizationMemberInvitation(ctx, invitationId).Execute()
-
-Revoke Active Organization Member Invitation
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
-)
-
-func main() {
-	invitationId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.OrganizationsAPI.OrganizationsRevokeActiveOrganizationMemberInvitation(context.Background(), invitationId).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.OrganizationsRevokeActiveOrganizationMemberInvitation``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `OrganizationsRevokeActiveOrganizationMemberInvitation`: Message
-	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.OrganizationsRevokeActiveOrganizationMemberInvitation`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**invitationId** | **string** |  | 
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiOrganizationsRevokeActiveOrganizationMemberInvitationRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**Message**](Message.md)
 
 ### Authorization
 
