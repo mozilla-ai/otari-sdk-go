@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **ChallengeToken** | Pointer to **NullableString** | Proof from the deployment&#39;s signup challenge, such as a CAPTCHA token. Ignored where the deployment asks for none. At most 4096 characters: a longer value is refused with 422 whatever the deployment asks for. | [optional] 
 **Email** | **string** | The address to sign in with. Where this deployment keeps signup closed, an address an organization still wants: an active member, or an invitee with a pending invitation. Any address where the bootstrap reports open_signup. | 
 **FullName** | Pointer to **NullableString** | Filled in only if not already set. | [optional] 
-**Invite** | Pointer to **NullableString** | An invitation token from a link emailed to this address. Where it names the same address, the account is verified at once and no verification email is sent. | [optional] 
+**Invite** | Pointer to **NullableString** | An invitation token from a link this deployment sent to this address, and to no other. Where it names the same address, the account is verified at once and no verification email is sent. A link an admin handed over was sent to no mailbox, so it claims nothing here. | [optional] 
 **IpConsent** | Pointer to **bool** | Whether the person agreed that the deployment stores the IP address and country of this request, which the providers in ip_consent_providers need to serve this person. Optional: false stores neither. | [optional] [default to false]
 **Password** | **string** | The password to sign in with once verified. At least 8 characters, at most 72 bytes. | 
 **TermsAccepted** | Pointer to **bool** | Whether the caller accepted this deployment&#39;s terms. Required where the bootstrap reports a terms_url. | [optional] [default to false]

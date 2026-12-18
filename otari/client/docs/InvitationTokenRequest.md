@@ -1,46 +1,46 @@
-# ValidateInvitationRequest
+# InvitationTokenRequest
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Token** | **string** |  | 
+**Token** | **string** | The token from the invitation link. | 
 
 ## Methods
 
-### NewValidateInvitationRequest
+### NewInvitationTokenRequest
 
-`func NewValidateInvitationRequest(token string, ) *ValidateInvitationRequest`
+`func NewInvitationTokenRequest(token string, ) *InvitationTokenRequest`
 
-NewValidateInvitationRequest instantiates a new ValidateInvitationRequest object
+NewInvitationTokenRequest instantiates a new InvitationTokenRequest object
 This constructor will assign default values to properties that have it defined,
 and makes sure properties required by API are set, but the set of arguments
 will change when the set of required properties is changed
 
-### NewValidateInvitationRequestWithDefaults
+### NewInvitationTokenRequestWithDefaults
 
-`func NewValidateInvitationRequestWithDefaults() *ValidateInvitationRequest`
+`func NewInvitationTokenRequestWithDefaults() *InvitationTokenRequest`
 
-NewValidateInvitationRequestWithDefaults instantiates a new ValidateInvitationRequest object
+NewInvitationTokenRequestWithDefaults instantiates a new InvitationTokenRequest object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
 
 ### GetToken
 
-`func (o *ValidateInvitationRequest) GetToken() string`
+`func (o *InvitationTokenRequest) GetToken() string`
 
 GetToken returns the Token field if non-nil, zero value otherwise.
 
 ### GetTokenOk
 
-`func (o *ValidateInvitationRequest) GetTokenOk() (*string, bool)`
+`func (o *InvitationTokenRequest) GetTokenOk() (*string, bool)`
 
 GetTokenOk returns a tuple with the Token field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetToken
 
-`func (o *ValidateInvitationRequest) SetToken(v string)`
+`func (o *InvitationTokenRequest) SetToken(v string)`
 
 SetToken sets Token field to given value.
 

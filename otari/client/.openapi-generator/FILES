@@ -83,9 +83,7 @@ api_workspace_web_search.go
 api_workspaces.go
 client.go
 configuration.go
-docs/AcceptInvitationRequest.md
-docs/AcceptInvitationResultPublic.md
-docs/AcceptedMembershipPublic.md
+docs/AcceptedInvitationPublic.md
 docs/AcceptedSnapshotResponse.md
 docs/AccessTokenCreate.md
 docs/AccessTokenCreated.md
@@ -176,9 +174,8 @@ docs/BudgetResponse.md
 docs/BudgetsAPI.md
 docs/BuiltInGuardrailCatalog.md
 docs/BuiltInGuardrailSpec.md
-docs/BulkInvitationFailurePublic.md
+docs/BulkInvitationsPublic.md
 docs/BulkInviteOrganizationMembersRequest.md
-docs/BulkInviteOrganizationMembersResultPublic.md
 docs/CCCacheCreationTokenDetails.md
 docs/CCChatCompletionAudio.md
 docs/CCChatCompletionMessage.md
@@ -463,11 +460,14 @@ docs/Input2.md
 docs/Input3.md
 docs/Instructions.md
 docs/Instructions1.md
-docs/InvitationNextStep.md
-docs/InvitationPreviewPublic.md
+docs/InvitationFactsPublic.md
+docs/InvitationResendPublic.md
+docs/InvitationState.md
+docs/InvitationTokenRequest.md
+docs/InvitationWorkspacePublic.md
 docs/InvitationsAPI.md
 docs/InviteOrganizationMemberRequest.md
-docs/InviteOrganizationMemberResultPublic.md
+docs/IssuedInvitationPublic.md
 docs/JudgeVerdictRequest.md
 docs/KeyAPI.md
 docs/KeyBudgetPublic.md
@@ -855,6 +855,8 @@ docs/OrganizationGuardrailTestResult.md
 docs/OrganizationGuardrailUpdate.md
 docs/OrganizationGuardrailsAPI.md
 docs/OrganizationGuardrailsPublic.md
+docs/OrganizationInvitationPublic.md
+docs/OrganizationInvitationsPublic.md
 docs/OrganizationKeysAPI.md
 docs/OrganizationMcpServerLimit.md
 docs/OrganizationMcpServerWorkspace.md
@@ -891,8 +893,6 @@ docs/OwnSpendCeilingsPublic.md
 docs/PasskeySessionResponse.md
 docs/PasswordLinkPublic.md
 docs/PasswordResponse.md
-docs/PendingOrganizationInvitationPublic.md
-docs/PendingOrganizationInvitationsPublic.md
 docs/PinnedTrafficPublic.md
 docs/PlatformBreakGlassCreate.md
 docs/PlatformConnectAPI.md
@@ -966,6 +966,7 @@ docs/ReceiptSession.md
 docs/ReceiptsAPI.md
 docs/RecommendationRefusal.md
 docs/ReencryptSearchToolsResponse.md
+docs/RefusedAddressPublic.md
 docs/RegisterPasskeyRequest.md
 docs/RequestPasswordResetRequest.md
 docs/RequestPasswordResetResponse.md
@@ -977,6 +978,7 @@ docs/RerankRequest.md
 docs/RerankResponse.md
 docs/RerankResult.md
 docs/RerankUsage.md
+docs/ResendRefusal.md
 docs/ResendVerificationRequest.md
 docs/ResendVerificationResponse.md
 docs/ResetPasswordRequest.md
@@ -1131,7 +1133,6 @@ docs/UserId.md
 docs/UserInput.md
 docs/UserResponse.md
 docs/UsersAPI.md
-docs/ValidateInvitationRequest.md
 docs/ValidationError.md
 docs/Value.md
 docs/Value1.md
@@ -1218,9 +1219,7 @@ docs/WorkspacesPublic.md
 docs/WorstAllocationResponse.md
 docs/Write.md
 git_push.sh
-model_accept_invitation_request.go
-model_accept_invitation_result_public.go
-model_accepted_membership_public.go
+model_accepted_invitation_public.go
 model_accepted_snapshot_response.go
 model_access_token_create.go
 model_access_token_created.go
@@ -1302,9 +1301,8 @@ model_budget_reset_log_response.go
 model_budget_response.go
 model_built_in_guardrail_catalog.go
 model_built_in_guardrail_spec.go
-model_bulk_invitation_failure_public.go
+model_bulk_invitations_public.go
 model_bulk_invite_organization_members_request.go
-model_bulk_invite_organization_members_result_public.go
 model_cache_miss_reason.go
 model_cache_rates_input.go
 model_cache_rates_output.go
@@ -1575,10 +1573,13 @@ model_input_2.go
 model_input_3.go
 model_instructions.go
 model_instructions_1.go
-model_invitation_next_step.go
-model_invitation_preview_public.go
+model_invitation_facts_public.go
+model_invitation_resend_public.go
+model_invitation_state.go
+model_invitation_token_request.go
+model_invitation_workspace_public.go
 model_invite_organization_member_request.go
-model_invite_organization_member_result_public.go
+model_issued_invitation_public.go
 model_judge_verdict_request.go
 model_key_budget_public.go
 model_key_end_users_public.go
@@ -1951,6 +1952,8 @@ model_organization_guardrail_test_.go
 model_organization_guardrail_test_result.go
 model_organization_guardrail_update.go
 model_organization_guardrails_public.go
+model_organization_invitation_public.go
+model_organization_invitations_public.go
 model_organization_mcp_server_limit.go
 model_organization_mcp_server_workspace.go
 model_organization_mcp_server_workspaces.go
@@ -1979,8 +1982,6 @@ model_own_spend_ceilings_public.go
 model_passkey_session_response.go
 model_password_link_public.go
 model_password_response.go
-model_pending_organization_invitation_public.go
-model_pending_organization_invitations_public.go
 model_pinned_traffic_public.go
 model_platform_break_glass_create.go
 model_platform_connect_start_public.go
@@ -2043,6 +2044,7 @@ model_receipt_model.go
 model_receipt_session.go
 model_recommendation_refusal.go
 model_reencrypt_search_tools_response.go
+model_refused_address_public.go
 model_register_passkey_request.go
 model_request_password_reset_request.go
 model_request_password_reset_response.go
@@ -2053,6 +2055,7 @@ model_rerank_request.go
 model_rerank_response.go
 model_rerank_result.go
 model_rerank_usage.go
+model_resend_refusal.go
 model_resend_verification_request.go
 model_resend_verification_response.go
 model_reset_password_request.go
@@ -2197,7 +2200,6 @@ model_usage_totals.go
 model_user_id.go
 model_user_input.go
 model_user_response.go
-model_validate_invitation_request.go
 model_validation_error.go
 model_value.go
 model_value_1.go
