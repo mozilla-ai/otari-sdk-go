@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ContentType** | Pointer to **string** | The page&#39;s content type; empty when the provider does not report one. | [optional] [default to ""]
-**FetchTool** | **string** | The configured fetch tool that served the request | 
+**FetchTool** | **string** | The configured fetch tool that served the request, or web_fetch when the workspace&#39;s organization fetch key served it | 
 **FinalUrl** | **string** | Where the page was found after redirects. The URL asked for when the provider does not report where a redirect led (reports_final_url in the provider catalog). | 
 **Object** | Pointer to **string** |  | [optional] [default to "fetch"]
 **Published** | Pointer to **NullableTime** | When the page was published, where the provider reports it. | [optional] 
