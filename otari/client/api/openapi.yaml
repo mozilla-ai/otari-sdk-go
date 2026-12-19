@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.79.0
+  version: 0.80.0
 servers:
 - url: /
 paths:
@@ -36456,7 +36456,8 @@ components:
           title: Content Type
           type: string
         fetch_tool:
-          description: The configured fetch tool that served the request
+          description: "The configured fetch tool that served the request, or web_fetch\
+            \ when the workspace's organization fetch key served it"
           title: Fetch Tool
           type: string
         final_url:
@@ -51776,7 +51777,8 @@ components:
           title: Results
           type: array
         search_tool:
-          description: The configured search tool that served the request
+          description: "The configured search tool that served the request, or web_search\
+            \ when the workspace's organization search key served it"
           title: Search Tool
           type: string
       required:

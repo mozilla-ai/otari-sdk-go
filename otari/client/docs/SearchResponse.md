@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Object** | Pointer to **string** |  | [optional] [default to "search"]
 **Raw** | Pointer to **map[string]interface{}** | The provider&#39;s whole response, untouched; only when the request set include_raw. | [optional] 
 **Results** | [**[]SearchResultItem**](SearchResultItem.md) |  | 
-**SearchTool** | **string** | The configured search tool that served the request | 
+**SearchTool** | **string** | The configured search tool that served the request, or web_search when the workspace&#39;s organization search key served it | 
 
 ## Methods
 
