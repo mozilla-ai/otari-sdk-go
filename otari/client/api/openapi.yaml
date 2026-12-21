@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.80.0
+  version: 0.81.0
 servers:
 - url: /
 paths:
@@ -11566,9 +11566,8 @@ paths:
       description: |-
         Restore a member an owner or admin removed. Organization owners and admins only.
 
-        Refused with 409 for an invited membership, whose holder accepts the invitation themselves,
-        and for a membership that anything other than a removal by an owner or admin ended. A
-        membership that has not ended is returned unchanged.
+        Refused with 409 for a membership that anything other than a removal by an owner or admin
+        ended. A membership that has not ended, and that the caller may manage, is returned unchanged.
       operationId: organizations-restore_active_organization_member
       parameters:
       - explode: false
@@ -19995,11 +19994,11 @@ paths:
 
         Called with an API key, a tool its workspace does not allow is listed as
         unavailable, and so is a tool that runs on the deployment's account while
-        the key's organization has no funds. Every other `tools[]` entry, including
+        the key's organization has no funds. File search runs on the Responses API
+        only, for an API key, and claims OpenAI's `file_search` only when it names
+        vector stores the key reaches. Every other `tools[]` entry, including
         provider-native keywords not listed here, is forwarded to the upstream
-        provider untouched, except file search (`otari_file_search`, and OpenAI's
-        `file_search` naming the caller's vector stores), which the Responses API
-        runs here without listing it. Web search and web fetch also say whether their direct
+        provider untouched. Web search and web fetch also say whether their direct
         endpoints would run a call from this caller.
       operationId: tools-list_tools
       responses:
@@ -27950,10 +27949,6 @@ components:
         rewritten around a new contract, except that ``email`` is nullable here (a
         local operator identity has no sign-in address).
 
-        ``invitation_id`` and ``invitation_expires_at`` name an ``invited`` row's
-        current invitation, which may have expired, so a caller can offer to
-        revoke or reissue it.
-
         ``is_sso_account`` records how the account came about, not whether the
         connection still admits it: an organization that repoints or drops its
         connection leaves the account provisioned by one and unable to sign in.
@@ -27973,23 +27968,16 @@ components:
         question in otari-ai#1727; this field is the join until it is answered, and
         is what lets either answer land without the dashboard changing.
       example:
-        invitation_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         is_sso_account: false
         role: role
         avatar_face: 6
         organization_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         created_at: 2000-01-23T04:56:07.000+00:00
         full_name: full_name
-        invitation_expires_at: 2000-01-23T04:56:07.000+00:00
         updated_at: 2000-01-23T04:56:07.000+00:00
         user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         attribution: ""
         attribution_user_id: attribution_user_id
-        pending_workspaces:
-        - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          role: role
-        - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          role: role
         workspaces:
         - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           ceiling: ""
@@ -28037,16 +28025,6 @@ components:
         full_name:
           nullable: true
           type: string
-        invitation_expires_at:
-          description: "When the invitation in invitation_id expires, or expired.\
-            \ Null when there is none."
-          format: date-time
-          nullable: true
-          type: string
-        invitation_id:
-          format: uuid
-          nullable: true
-          type: string
         is_sso_account:
           default: false
           description: "Whether an organization's own OIDC connection provisioned\
@@ -28058,13 +28036,6 @@ components:
           format: uuid
           nullable: true
           type: string
-        pending_workspaces:
-          description: "The workspaces the invitation in invitation_id grants on acceptance,\
-            \ with the role in each. Empty when there is no invitation."
-          items:
-            $ref: "#/components/schemas/MemberPendingWorkspacePublic"
-          title: Pending Workspaces
-          type: array
         role:
           title: Role
           type: string
@@ -28115,23 +28086,16 @@ components:
     ActiveOrganizationMembersPublic:
       example:
         data:
-        - invitation_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          is_sso_account: false
+        - is_sso_account: false
           role: role
           avatar_face: 6
           organization_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           created_at: 2000-01-23T04:56:07.000+00:00
           full_name: full_name
-          invitation_expires_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           attribution: ""
           attribution_user_id: attribution_user_id
-          pending_workspaces:
-          - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            role: role
-          - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            role: role
           workspaces:
           - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             ceiling: ""
@@ -28146,23 +28110,16 @@ components:
           email: email
           ended_reason: invitation_declined
           status: status
-        - invitation_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          is_sso_account: false
+        - is_sso_account: false
           role: role
           avatar_face: 6
           organization_member_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           created_at: 2000-01-23T04:56:07.000+00:00
           full_name: full_name
-          invitation_expires_at: 2000-01-23T04:56:07.000+00:00
           updated_at: 2000-01-23T04:56:07.000+00:00
           user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           attribution: ""
           attribution_user_id: attribution_user_id
-          pending_workspaces:
-          - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            role: role
-          - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            role: role
           workspaces:
           - workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             ceiling: ""
@@ -30920,9 +30877,9 @@ components:
 
         ``email`` and ``full_name`` are nullable for opposite reasons. A local
         operator identity has no address, because first boot provisions it with a
-        name and nothing to sign in with but the master key; an invited member has
-        no name until they claim the identity and supply one. So a shell has to be
-        ready to draw either one alone.
+        name and nothing to sign in with but the master key; an account created
+        without a name has none until its holder or their sign-in provider supplies
+        one. So a shell has to be ready to draw either one alone.
       example:
         ip_consented_at: 2000-01-23T04:56:07.000+00:00
         full_name: full_name
@@ -40853,8 +40810,10 @@ components:
           description: "Every `tools[].type` this deployment currently routes to the\
             \ tool. Always includes the canonical `otari_*` type; for web search it\
             \ also includes the provider-named keywords when interception is enabled\
-            \ and the deployment has a search of its own, and for code execution the\
-            \ provider-named keywords unless the deployment's executor is `provider`."
+            \ and the deployment has a search of its own, for code execution the provider-named\
+            \ keywords unless the deployment's executor is `provider`, and for file\
+            \ search OpenAI's `file_search` when the Files API is on, claimed only\
+            \ when it names vector stores the API key reaches."
           items:
             type: string
           title: Accepted Types
@@ -40865,7 +40824,12 @@ components:
             \ workspace allows it and its organization can pay for what the tool runs\
             \ on the deployment's account. A master key or a dashboard session gets\
             \ the deployment's answer alone. A request declaring an unavailable tool\
-            \ is refused."
+            \ is refused. File search further needs an API key holding the `vector-stores:read`,\
+            \ `files:read` and `inference:run` scopes, on the Responses API, which\
+            \ this field does not check: `otari_file_search` from a key without them\
+            \ is refused, and OpenAI's `file_search` from a key without `vector-stores:read`\
+            \ goes to the provider untouched, as it names none of this workspace's\
+            \ stores for that key."
           title: Available
           type: boolean
         description:
@@ -42623,27 +42587,6 @@ components:
       - id
       - max_budget
       title: MemberCeilingPublic
-    MemberPendingWorkspacePublic:
-      description: |-
-        A workspace an invited member joins on accepting, and the role they get there.
-
-        Not a placement: the grant is parked on the invitation until it is accepted, so
-        there is no workspace membership yet to name.
-      example:
-        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        role: role
-      properties:
-        role:
-          title: Role
-          type: string
-        workspace_id:
-          format: uuid
-          title: Workspace Id
-          type: string
-      required:
-      - role
-      - workspace_id
-      title: MemberPendingWorkspacePublic
     MemberWorkspacePlacementPublic:
       description: |-
         One workspace a member is in, with their role and ceiling there.
