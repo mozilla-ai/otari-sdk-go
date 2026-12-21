@@ -783,7 +783,6 @@ docs/McpToolWarning.md
 docs/McpToolsResponse.md
 docs/MemberAttributionPublic.md
 docs/MemberCeilingPublic.md
-docs/MemberPendingWorkspacePublic.md
 docs/MemberWorkspacePlacementPublic.md
 docs/Message.md
 docs/MessageResponse.md
@@ -1660,7 +1659,6 @@ model_mcp_tool_warning.go
 model_mcp_tools_response.go
 model_member_attribution_public.go
 model_member_ceiling_public.go
-model_member_pending_workspace_public.go
 model_member_workspace_placement_public.go
 model_message.go
 model_message_response.go

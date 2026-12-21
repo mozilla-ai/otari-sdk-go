@@ -11,11 +11,8 @@ Name | Type | Description | Notes
 **Email** | Pointer to **NullableString** |  | [optional] 
 **EndedReason** | Pointer to **NullableString** | Why this membership grants nothing, for a caller who manages the organization. Null for a membership that has not ended, and for every caller who does not manage it. | [optional] 
 **FullName** | Pointer to **NullableString** |  | [optional] 
-**InvitationExpiresAt** | Pointer to **NullableTime** | When the invitation in invitation_id expires, or expired. Null when there is none. | [optional] 
-**InvitationId** | Pointer to **NullableString** |  | [optional] 
 **IsSsoAccount** | Pointer to **bool** | Whether an organization&#39;s own OIDC connection provisioned this member&#39;s account. Such an account is created with no sign-in address, so email is null until one is set. | [optional] [default to false]
 **OrganizationMemberId** | Pointer to **NullableString** |  | [optional] 
-**PendingWorkspaces** | Pointer to [**[]MemberPendingWorkspacePublic**](MemberPendingWorkspacePublic.md) | The workspaces the invitation in invitation_id grants on acceptance, with the role in each. Empty when there is no invitation. | [optional] 
 **Role** | **string** |  | 
 **Status** | **string** |  | 
 **UpdatedAt** | Pointer to **NullableTime** |  | [optional] 
@@ -271,76 +268,6 @@ HasFullName returns a boolean if a field has been set.
 `func (o *ActiveOrganizationMemberPublic) UnsetFullName()`
 
 UnsetFullName ensures that no value is present for FullName, not even an explicit nil
-### GetInvitationExpiresAt
-
-`func (o *ActiveOrganizationMemberPublic) GetInvitationExpiresAt() time.Time`
-
-GetInvitationExpiresAt returns the InvitationExpiresAt field if non-nil, zero value otherwise.
-
-### GetInvitationExpiresAtOk
-
-`func (o *ActiveOrganizationMemberPublic) GetInvitationExpiresAtOk() (*time.Time, bool)`
-
-GetInvitationExpiresAtOk returns a tuple with the InvitationExpiresAt field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetInvitationExpiresAt
-
-`func (o *ActiveOrganizationMemberPublic) SetInvitationExpiresAt(v time.Time)`
-
-SetInvitationExpiresAt sets InvitationExpiresAt field to given value.
-
-### HasInvitationExpiresAt
-
-`func (o *ActiveOrganizationMemberPublic) HasInvitationExpiresAt() bool`
-
-HasInvitationExpiresAt returns a boolean if a field has been set.
-
-### SetInvitationExpiresAtNil
-
-`func (o *ActiveOrganizationMemberPublic) SetInvitationExpiresAtNil(b bool)`
-
- SetInvitationExpiresAtNil sets the value for InvitationExpiresAt to be an explicit nil
-
-### UnsetInvitationExpiresAt
-`func (o *ActiveOrganizationMemberPublic) UnsetInvitationExpiresAt()`
-
-UnsetInvitationExpiresAt ensures that no value is present for InvitationExpiresAt, not even an explicit nil
-### GetInvitationId
-
-`func (o *ActiveOrganizationMemberPublic) GetInvitationId() string`
-
-GetInvitationId returns the InvitationId field if non-nil, zero value otherwise.
-
-### GetInvitationIdOk
-
-`func (o *ActiveOrganizationMemberPublic) GetInvitationIdOk() (*string, bool)`
-
-GetInvitationIdOk returns a tuple with the InvitationId field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetInvitationId
-
-`func (o *ActiveOrganizationMemberPublic) SetInvitationId(v string)`
-
-SetInvitationId sets InvitationId field to given value.
-
-### HasInvitationId
-
-`func (o *ActiveOrganizationMemberPublic) HasInvitationId() bool`
-
-HasInvitationId returns a boolean if a field has been set.
-
-### SetInvitationIdNil
-
-`func (o *ActiveOrganizationMemberPublic) SetInvitationIdNil(b bool)`
-
- SetInvitationIdNil sets the value for InvitationId to be an explicit nil
-
-### UnsetInvitationId
-`func (o *ActiveOrganizationMemberPublic) UnsetInvitationId()`
-
-UnsetInvitationId ensures that no value is present for InvitationId, not even an explicit nil
 ### GetIsSsoAccount
 
 `func (o *ActiveOrganizationMemberPublic) GetIsSsoAccount() bool`
@@ -401,31 +328,6 @@ HasOrganizationMemberId returns a boolean if a field has been set.
 `func (o *ActiveOrganizationMemberPublic) UnsetOrganizationMemberId()`
 
 UnsetOrganizationMemberId ensures that no value is present for OrganizationMemberId, not even an explicit nil
-### GetPendingWorkspaces
-
-`func (o *ActiveOrganizationMemberPublic) GetPendingWorkspaces() []MemberPendingWorkspacePublic`
-
-GetPendingWorkspaces returns the PendingWorkspaces field if non-nil, zero value otherwise.
-
-### GetPendingWorkspacesOk
-
-`func (o *ActiveOrganizationMemberPublic) GetPendingWorkspacesOk() (*[]MemberPendingWorkspacePublic, bool)`
-
-GetPendingWorkspacesOk returns a tuple with the PendingWorkspaces field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetPendingWorkspaces
-
-`func (o *ActiveOrganizationMemberPublic) SetPendingWorkspaces(v []MemberPendingWorkspacePublic)`
-
-SetPendingWorkspaces sets PendingWorkspaces field to given value.
-
-### HasPendingWorkspaces
-
-`func (o *ActiveOrganizationMemberPublic) HasPendingWorkspaces() bool`
-
-HasPendingWorkspaces returns a boolean if a field has been set.
-
 ### GetRole
 
 `func (o *ActiveOrganizationMemberPublic) GetRole() string`
