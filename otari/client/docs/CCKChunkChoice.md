@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Delta** | [**CCKChoiceDelta**](CCKChoiceDelta.md) |  | 
 **Index** | **int32** |  | 
-**FinishReason** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**FinishReason** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Logprobs** | Pointer to [**NullableCCKChoiceLogprobs**](CCKChoiceLogprobs.md) |  | [optional] 
 
 ## Methods

@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **Model** | **string** |  | 
 **Object** | **string** |  | 
 **Moderation** | Pointer to [**NullableCCKModeration**](CCKModeration.md) |  | [optional] 
-**Obfuscation** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**Obfuscation** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **ServiceTier** | Pointer to **NullableString** |  | [optional] 
 **SystemFingerprint** | Pointer to **NullableString** |  | [optional] 
 **Usage** | Pointer to [**NullableCCKCompletionUsage**](CCKCompletionUsage.md) |  | [optional] 

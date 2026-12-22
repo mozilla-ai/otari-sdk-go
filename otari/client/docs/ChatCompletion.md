@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **Metadata** | Pointer to **map[string]string** |  | [optional] 
 **Moderation** | Pointer to [**NullableCCModeration**](CCModeration.md) |  | [optional] 
 **ServiceTier** | Pointer to **NullableString** |  | [optional] 
-**SystemFingerprint** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**SystemFingerprint** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Usage** | Pointer to [**NullableCCCompletionUsage**](CCCompletionUsage.md) |  | [optional] 
 
 ## Methods

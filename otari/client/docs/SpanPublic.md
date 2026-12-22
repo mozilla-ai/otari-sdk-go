@@ -15,6 +15,8 @@ Name | Type | Description | Notes
 **DurationMs** | **NullableInt32** |  | 
 **EndTime** | **NullableTime** |  | 
 **ErrorClass** | **NullableString** |  | 
+**ErrorCode** | Pointer to **NullableString** | The &#x60;&#x60;Otari-Error-Code&#x60;&#x60; a gateway LLM call failed with, where one was recorded. | [optional] 
+**ErrorReason** | Pointer to **NullableString** | The &#x60;&#x60;Otari-Error-Reason&#x60;&#x60; that narrows &#x60;&#x60;error_code&#x60;&#x60;, such as why funds were insufficient. | [optional] 
 **InputTokens** | **NullableInt32** | The whole prompt, cached tokens included. | 
 **Kind** | **string** |  | 
 **Model** | **NullableString** |  | 
@@ -24,7 +26,7 @@ Name | Type | Description | Notes
 **Origin** | **string** |  | 
 **OtelSpanId** | **NullableString** | The OpenTelemetry span id an OTLP span was exported with, in lowercase hex. Null on a span the gateway recorded itself. | 
 **OtelTraceId** | **NullableString** | The OpenTelemetry trace id an OTLP span was exported with, in lowercase hex. Null on a span the gateway recorded itself. | 
-**Outcome** | **string** |  | 
+**Outcome** | **string** | &#x60;&#x60;cancelled&#x60;&#x60; is a request the client stopped waiting for; it is not counted as an error. | 
 **OutputTokens** | **NullableInt32** |  | 
 **ParentSpanId** | **NullableString** |  | 
 **Provider** | **NullableString** |  | 
@@ -353,6 +355,76 @@ SetErrorClass sets ErrorClass field to given value.
 `func (o *SpanPublic) UnsetErrorClass()`
 
 UnsetErrorClass ensures that no value is present for ErrorClass, not even an explicit nil
+### GetErrorCode
+
+`func (o *SpanPublic) GetErrorCode() string`
+
+GetErrorCode returns the ErrorCode field if non-nil, zero value otherwise.
+
+### GetErrorCodeOk
+
+`func (o *SpanPublic) GetErrorCodeOk() (*string, bool)`
+
+GetErrorCodeOk returns a tuple with the ErrorCode field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetErrorCode
+
+`func (o *SpanPublic) SetErrorCode(v string)`
+
+SetErrorCode sets ErrorCode field to given value.
+
+### HasErrorCode
+
+`func (o *SpanPublic) HasErrorCode() bool`
+
+HasErrorCode returns a boolean if a field has been set.
+
+### SetErrorCodeNil
+
+`func (o *SpanPublic) SetErrorCodeNil(b bool)`
+
+ SetErrorCodeNil sets the value for ErrorCode to be an explicit nil
+
+### UnsetErrorCode
+`func (o *SpanPublic) UnsetErrorCode()`
+
+UnsetErrorCode ensures that no value is present for ErrorCode, not even an explicit nil
+### GetErrorReason
+
+`func (o *SpanPublic) GetErrorReason() string`
+
+GetErrorReason returns the ErrorReason field if non-nil, zero value otherwise.
+
+### GetErrorReasonOk
+
+`func (o *SpanPublic) GetErrorReasonOk() (*string, bool)`
+
+GetErrorReasonOk returns a tuple with the ErrorReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetErrorReason
+
+`func (o *SpanPublic) SetErrorReason(v string)`
+
+SetErrorReason sets ErrorReason field to given value.
+
+### HasErrorReason
+
+`func (o *SpanPublic) HasErrorReason() bool`
+
+HasErrorReason returns a boolean if a field has been set.
+
+### SetErrorReasonNil
+
+`func (o *SpanPublic) SetErrorReasonNil(b bool)`
+
+ SetErrorReasonNil sets the value for ErrorReason to be an explicit nil
+
+### UnsetErrorReason
+`func (o *SpanPublic) UnsetErrorReason()`
+
+UnsetErrorReason ensures that no value is present for ErrorReason, not even an explicit nil
 ### GetInputTokens
 
 `func (o *SpanPublic) GetInputTokens() int32`

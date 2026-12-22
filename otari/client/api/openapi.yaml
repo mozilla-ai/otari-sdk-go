@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.81.0
+  version: 0.82.0
 servers:
 - url: /
 paths:
@@ -30,6 +30,236 @@ paths:
       summary: Get Administration Access
       tags:
       - admin
+  /api/v1/admin/audit-events:
+    get:
+      description: |-
+        Audit events in every organization, and deployment-wide ones, newest first. The deployment
+        operator only.
+      operationId: audit-list_deployment_audit_events
+      parameters:
+      - description: Only changes in this organization.
+        explode: true
+        in: query
+        name: organization_id
+        required: false
+        schema:
+          description: Only changes in this organization.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Events per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          description: Events per page.
+          maximum: 500
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Only changes in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only changes in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: "Only changes to this kind of row, such as 'api_keys'."
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          description: "Only changes to this kind of row, such as 'api_keys'."
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes to this row.
+        explode: true
+        in: query
+        name: resource_id
+        required: false
+        schema:
+          description: Only changes to this row.
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes this person made.
+        explode: true
+        in: query
+        name: actor_user_id
+        required: false
+        schema:
+          description: Only changes in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes at or after this time.
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          description: Only changes at or after this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes before this time.
+        explode: true
+        in: query
+        name: until
+        required: false
+        schema:
+          description: Only changes before this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: The previous page's next_cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          description: The previous page's next_cursor.
+          nullable: true
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventListPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Deployment Audit Events
+      tags:
+      - audit
+  /api/v1/admin/audit-events/export:
+    get:
+      description: "Every matching audit event on the deployment as CSV, newest first.\
+        \ The deployment operator only."
+      operationId: audit-export_deployment_audit_events
+      parameters:
+      - description: Only changes in this organization.
+        explode: true
+        in: query
+        name: organization_id
+        required: false
+        schema:
+          description: Only changes in this organization.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only changes in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: "Only changes to this kind of row, such as 'api_keys'."
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          description: "Only changes to this kind of row, such as 'api_keys'."
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes to this row.
+        explode: true
+        in: query
+        name: resource_id
+        required: false
+        schema:
+          description: Only changes to this row.
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes this person made.
+        explode: true
+        in: query
+        name: actor_user_id
+        required: false
+        schema:
+          description: Only changes this person made.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes at or after this time.
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          description: Only changes at or after this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes before this time.
+        explode: true
+        in: query
+        name: until
+        required: false
+        schema:
+          description: Only changes before this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: The previous page's next_cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          description: The previous page's next_cursor.
+          nullable: true
+          type: integer
+        style: form
+      responses:
+        "200":
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Export Deployment Audit Events
+      tags:
+      - audit
   /api/v1/admin/blocked-emails:
     get:
       description: "List the addresses and domains blocked from holding an account\
@@ -544,8 +774,7 @@ paths:
         name: start_date
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -557,8 +786,7 @@ paths:
         name: end_date
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -600,8 +828,7 @@ paths:
         name: name
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -841,8 +1068,7 @@ paths:
         name: session_label
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -896,9 +1122,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -974,8 +1198,7 @@ paths:
         name: user_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -986,9 +1209,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -1068,8 +1289,7 @@ paths:
                 \ when it was not priced"
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -1078,8 +1298,7 @@ paths:
                 \ absent when it was not priced"
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -1088,8 +1307,7 @@ paths:
                 \ absent when nothing was billed"
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -2203,8 +2421,7 @@ paths:
         name: after
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -2778,9 +2995,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -2818,8 +3033,7 @@ paths:
         schema:
           description: Match any named provider instance.
           items:
-            description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-              \ 'claude_code.commit.count')"
+            description: Only changes to this row.
             nullable: true
             type: string
           maxItems: 100
@@ -2834,8 +3048,7 @@ paths:
         schema:
           description: Match any vendor; an empty value names unknown vendors.
           items:
-            description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-              \ 'claude_code.commit.count')"
+            description: Only changes to this row.
             nullable: true
             type: string
           maxItems: 100
@@ -2850,8 +3063,7 @@ paths:
         schema:
           description: Require every input modality.
           items:
-            description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-              \ 'claude_code.commit.count')"
+            description: Only changes to this row.
             nullable: true
             type: string
           maxItems: 100
@@ -2866,8 +3078,7 @@ paths:
         schema:
           description: Require every output modality.
           items:
-            description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-              \ 'claude_code.commit.count')"
+            description: Only changes to this row.
             nullable: true
             type: string
           maxItems: 100
@@ -2994,8 +3205,7 @@ paths:
             \ EU member state and `GLOBAL` only `GLOBAL`. A model whose location is\
             \ undeclared matches none."
           items:
-            description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-              \ 'claude_code.commit.count')"
+            description: Only changes to this row.
             nullable: true
             type: string
           maxItems: 100
@@ -3111,9 +3321,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -3164,9 +3372,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -3239,9 +3445,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -3335,8 +3539,7 @@ paths:
         name: Idempotency-Key
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: simple
@@ -3353,8 +3556,7 @@ paths:
         name: Otari-Tags
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: simple
@@ -3494,8 +3696,7 @@ paths:
                 \ when it was not priced"
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -3505,8 +3706,7 @@ paths:
                 \ not priced"
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -3663,8 +3863,7 @@ paths:
         name: created_before
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -3739,8 +3938,7 @@ paths:
         name: budget_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -4289,8 +4487,7 @@ paths:
         name: purpose
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -4339,8 +4536,7 @@ paths:
         name: page
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -4533,8 +4729,7 @@ paths:
                 \ for non-ASCII names."
               explode: false
               schema:
-                description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-                  \ 'claude_code.commit.count')"
+                description: Only changes to this row.
                 nullable: true
                 type: string
               style: simple
@@ -4569,9 +4764,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -4609,8 +4802,7 @@ paths:
         name: after
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -4620,8 +4812,7 @@ paths:
         name: before
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -4658,8 +4849,7 @@ paths:
             application/json:
               schema:
                 additionalProperties:
-                  description: "Filter to a single event type or metric name (e.g.\
-                    \ 'tool_result', 'claude_code.commit.count')"
+                  description: Only changes to this row.
                   nullable: true
                   type: string
                 title: Response Health-Health Check
@@ -6197,8 +6387,7 @@ paths:
         name: start_date
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -6210,8 +6399,7 @@ paths:
         name: end_date
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -6224,8 +6412,7 @@ paths:
         name: status
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -6266,8 +6453,7 @@ paths:
         name: endpoint
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -6277,8 +6463,7 @@ paths:
         name: provider
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -6288,8 +6473,7 @@ paths:
         name: source
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -6301,8 +6485,7 @@ paths:
         name: source_label
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -6759,9 +6942,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -7039,8 +7220,7 @@ paths:
         name: external_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -7526,9 +7706,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -8282,8 +8460,7 @@ paths:
         name: provider
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -8562,8 +8739,7 @@ paths:
         name: limit
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -8575,8 +8751,7 @@ paths:
         name: expiration
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -9096,9 +9271,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -9178,9 +9351,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -9200,6 +9371,215 @@ paths:
       summary: Delete Organization Alias
       tags:
       - aliases
+  /api/v1/organizations/me/audit-events:
+    get:
+      description: |-
+        Who changed which key, budget, guardrail, member, policy or other audited setting in your
+        organization, newest first. Organization owners and admins only.
+      operationId: audit-list_organization_audit_events
+      parameters:
+      - description: Events per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          description: Events per page.
+          maximum: 500
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: Only changes in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only changes in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: "Only changes to this kind of row, such as 'api_keys'."
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          description: "Only changes to this kind of row, such as 'api_keys'."
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes to this row.
+        explode: true
+        in: query
+        name: resource_id
+        required: false
+        schema:
+          description: Only changes to this row.
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes this person made.
+        explode: true
+        in: query
+        name: actor_user_id
+        required: false
+        schema:
+          description: Only changes this person made.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes at or after this time.
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          description: Only changes at or after this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes before this time.
+        explode: true
+        in: query
+        name: until
+        required: false
+        schema:
+          description: Only changes before this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: The previous page's next_cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          description: The previous page's next_cursor.
+          nullable: true
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEventListPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: List Organization Audit Events
+      tags:
+      - audit
+  /api/v1/organizations/me/audit-events/export:
+    get:
+      description: |-
+        Every matching audit event in your organization as CSV, newest first. Organization owners
+        and admins only.
+      operationId: audit-export_organization_audit_events
+      parameters:
+      - description: Only changes in this workspace.
+        explode: true
+        in: query
+        name: workspace_id
+        required: false
+        schema:
+          description: Only changes in this workspace.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: "Only changes to this kind of row, such as 'api_keys'."
+        explode: true
+        in: query
+        name: resource_type
+        required: false
+        schema:
+          description: "Only changes to this kind of row, such as 'api_keys'."
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes to this row.
+        explode: true
+        in: query
+        name: resource_id
+        required: false
+        schema:
+          description: Only changes to this row.
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes this person made.
+        explode: true
+        in: query
+        name: actor_user_id
+        required: false
+        schema:
+          description: Only changes this person made.
+          format: uuid
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes at or after this time.
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          description: Only changes at or after this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: Only changes before this time.
+        explode: true
+        in: query
+        name: until
+        required: false
+        schema:
+          description: Only changes before this time.
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: The previous page's next_cursor.
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          description: The previous page's next_cursor.
+          nullable: true
+          type: integer
+        style: form
+      responses:
+        "200":
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Export Organization Audit Events
+      tags:
+      - audit
   /api/v1/organizations/me/automatic-fallbacks:
     get:
       description: |-
@@ -9220,9 +9600,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -11215,9 +11593,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -11753,8 +12129,7 @@ paths:
         name: model_key
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -12734,9 +13109,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -13104,9 +13477,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -13665,6 +14036,7 @@ paths:
           - tokens
           - cost
           - errors
+          - spans
           title: Sort
           type: string
         style: form
@@ -13689,9 +14061,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -13702,8 +14072,7 @@ paths:
         name: start
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -13714,8 +14083,7 @@ paths:
         name: end
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -14426,9 +14794,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -16402,9 +16768,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -16522,9 +16886,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -17392,8 +17754,7 @@ paths:
         name: digest
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -17469,8 +17830,7 @@ paths:
         name: effective_at
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -17532,8 +17892,7 @@ paths:
         name: as_of
         required: false
         schema:
-          description: Return rows with timestamp >= start_date (ISO 8601 or Unix
-            epoch seconds)
+          description: Only changes before this time.
           format: date-time
           nullable: true
           type: string
@@ -17656,9 +18015,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -17669,8 +18026,7 @@ paths:
         name: user_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -18310,9 +18666,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -18430,8 +18784,7 @@ paths:
         name: user_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -18442,9 +18795,7 @@ paths:
         name: workspace_id
         required: false
         schema:
-          description: "Only stored entries in this workspace. Config-file entries\
-            \ are always included, being deployment-wide. Omit to list the stored\
-            \ entries of every workspace in your organization."
+          description: Only changes in this workspace.
           format: uuid
           nullable: true
           type: string
@@ -20076,6 +20427,7 @@ paths:
           - tokens
           - cost
           - errors
+          - spans
           title: Sort
           type: string
         style: form
@@ -22485,8 +22837,7 @@ paths:
         name: parent_user_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -22496,8 +22847,7 @@ paths:
         name: external_id
         required: false
         schema:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         style: form
@@ -22841,15 +23191,11 @@ paths:
   /api/v1/vector_stores/{vector_store_id}:
     delete:
       description: |-
-        Delete a vector store: its collection in the vector database first, then Otari's records of it.
+        Delete a vector store. Answers without reaching the vector database.
 
-        The store is marked as being deleted first, which stops its ingestion, and its collection is dropped at once.
-        A write sent before may still create it again; Otari records that it may, but cleans nothing up yet. If the
-        database cannot be reached or does not confirm the drop, the answer is 502 and Otari keeps its records of the
-        store, still marked: make the same delete request again to finish it. Until then attaching a file answers 409.
-        A store with no recorded collection holds no chunks, so it is deleted whether or not its database answers; a
-        collection that may be there all the same is dropped if it can be, and logged if not. The files themselves
-        stay in the Files API.
+        Otari's records of the store go at once, which stops its ingestion. A worker then drops its collections in the
+        vector database, once more after any write already sent could have landed, and retries a failed drop for a
+        day before listing it under the workspace's forgotten stores. The files themselves stay in the Files API.
       operationId: vector-stores-delete_vector_store
       parameters:
       - explode: false
@@ -22873,10 +23219,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
-        "502":
-          description: The vector database could not be reached or did not confirm
-            the delete. Otari kept its records and could not confirm what the database
-            did.
       security:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
@@ -23069,8 +23411,7 @@ paths:
         failed on something that may pass (a timeout, an outage, a spent budget) resumes it after the chunks
         already embedded, while they are kept (``vector_store_ingestion_kept_chunks_days``). Omit both
         ``chunking_strategy`` and ``attributes`` to resume: a request with either one answers 409. A resume starts
-        from the first chunk, so every chunk is embedded, and billed, again, when a write anywhere in the last
-        attempt went unconfirmed, when the worker died on the file's last try, or when the file's text, attributes or
+        from the first chunk, so every chunk is embedded, and billed, again, when the file's text, attributes or
         chunking changed since the last chunks were kept.
 
         Attaching again answers 409 after every other failure: the file itself was refused; the key is gone, revoked,
@@ -23123,13 +23464,12 @@ paths:
   /api/v1/vector_stores/{vector_store_id}/files/{file_id}:
     delete:
       description: |-
-        Remove a file from a vector store: its chunks in the vector database first, then Otari's records of them.
+        Remove a file from a vector store. Answers without reaching the vector database.
 
-        The file is marked as being removed first, which stops its ingestion, and its chunks are deleted at once. A
-        write sent before may still land and stay there; Otari records that it may, but cleans nothing up yet.
-        If the database cannot be reached or does not confirm the removal, the answer is 502 and Otari keeps the file
-        attached, still marked: make the same request again to finish it. Until then attaching it again answers 409.
-        The file itself stays in the Files API.
+        The attachment goes at once, which stops its ingestion, and the file can be attached again straight away. A
+        worker then deletes the chunks it wrote, once more after any write already sent could have landed, and retries
+        a failed delete for a day before listing it under the workspace's forgotten stores. A file attached again is
+        written under a new generation, which that delete never touches. The file itself stays in the Files API.
       operationId: vector-stores-delete_vector_store_file
       parameters:
       - explode: false
@@ -23161,10 +23501,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
-        "502":
-          description: The vector database could not be reached or did not confirm
-            the removal. Otari kept its records and could not confirm what the database
-            did.
       security:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
@@ -27169,8 +27505,8 @@ paths:
       description: |-
         Delete any vector store of the workspace, private ones included. Workspace owners and admins only.
 
-        The same delete as ``DELETE /vector_stores/{id}``: the collection in the vector database first, then Otari's
-        records, and a 502 that keeps the records when the database does not confirm the drop.
+        The same delete as ``DELETE /vector_stores/{id}``: Otari's records go at once, and a worker drops the
+        collections afterwards.
       operationId: vector-stores-delete_managed_vector_store
       parameters:
       - explode: false
@@ -27203,10 +27539,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
-        "502":
-          description: The vector database could not be reached or did not confirm
-            the delete. Otari kept its records and could not confirm what the database
-            did.
       security:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
@@ -27218,8 +27550,8 @@ paths:
       description: |-
         Remove Otari's records of a store without reaching its vector database. Workspace owners and admins only.
 
-        For a store whose database is gone for good, which ``DELETE /vector_stores/{id}`` refuses (502) to delete. The
-        store, its files, chunk ids and jobs are removed, so its connection and workspace can be deleted afterward.
+        For a store whose database is gone for good, without the day a delete spends retrying it. The store, its
+        files, chunk ids and jobs are removed.
         Nothing in the database is deleted: the answer, kept and listed under ``/forgotten``, names the collections
         where chunks may remain and the connection with its address, or, for a store on a former deployment database,
         only the provider. A store on the deployment's database while that is still configured is refused (409).
@@ -29542,6 +29874,176 @@ components:
       - model
       - voice
       title: AudioSpeechRequest
+    AuditActorPublic:
+      example:
+        key_id: key_id
+        user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        kind: kind
+        email: email
+      properties:
+        email:
+          description: That person's current email address; null once the account
+            is gone.
+          nullable: true
+          type: string
+        key_id:
+          description: "The API key that made the change, when one did."
+          nullable: true
+          type: string
+        kind:
+          description: "How the change was authenticated: 'session' (dashboard sign-in),\
+            \ 'master_key', 'api_key', or 'system' (a worker or the config.yml sync\
+            \ at startup)."
+          title: Kind
+          type: string
+        user_id:
+          description: The person who made the change; null for an API key or 'system'.
+          format: uuid
+          nullable: true
+          type: string
+      required:
+      - email
+      - key_id
+      - kind
+      - user_id
+      title: AuditActorPublic
+    AuditChangePublic:
+      example:
+        new: ""
+        old: ""
+      properties:
+        new: {}
+        old: {}
+      required:
+      - new
+      - old
+      title: AuditChangePublic
+    AuditEventListPublic:
+      example:
+        next_cursor: 6
+        data:
+        - actor:
+            key_id: key_id
+            user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: kind
+            email: email
+          occurred_at: 2000-01-23T04:56:07.000+00:00
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          trace_id: trace_id
+          organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          changes:
+            key:
+              new: ""
+              old: ""
+          resource_type: resource_type
+          action: action
+          resource_id: resource_id
+          id: 0
+        - actor:
+            key_id: key_id
+            user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+            kind: kind
+            email: email
+          occurred_at: 2000-01-23T04:56:07.000+00:00
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          trace_id: trace_id
+          organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          changes:
+            key:
+              new: ""
+              old: ""
+          resource_type: resource_type
+          action: action
+          resource_id: resource_id
+          id: 0
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/AuditEventPublic"
+          title: Data
+          type: array
+        next_cursor:
+          description: "Pass as ``cursor`` for the next, older page; null on the last."
+          nullable: true
+          type: integer
+      required:
+      - data
+      - next_cursor
+      title: AuditEventListPublic
+    AuditEventPublic:
+      description: "One change to an audited setting. A secret's value is never shown:\
+        \ it reads ``\"<set>\"`` or null."
+      example:
+        actor:
+          key_id: key_id
+          user_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          kind: kind
+          email: email
+        occurred_at: 2000-01-23T04:56:07.000+00:00
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        trace_id: trace_id
+        organization_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        changes:
+          key:
+            new: ""
+            old: ""
+        resource_type: resource_type
+        action: action
+        resource_id: resource_id
+        id: 0
+      properties:
+        action:
+          description: "'create', 'update' or 'delete'."
+          title: Action
+          type: string
+        actor:
+          $ref: "#/components/schemas/AuditActorPublic"
+        changes:
+          additionalProperties:
+            $ref: "#/components/schemas/AuditChangePublic"
+          description: Each audited column the change touched.
+          title: Changes
+        id:
+          title: Id
+          type: integer
+        occurred_at:
+          format: date-time
+          title: Occurred At
+          type: string
+        organization_id:
+          description: Null for a deployment-wide row.
+          format: uuid
+          nullable: true
+          type: string
+        resource_id:
+          description: The changed row's primary key; a composite key is joined with
+            commas.
+          title: Resource Id
+          type: string
+        resource_type:
+          description: "The table the changed row is in, such as 'api_keys' or 'budgets'."
+          title: Resource Type
+          type: string
+        trace_id:
+          description: "The trace of the request that made the change, when traced."
+          nullable: true
+          type: string
+        workspace_id:
+          format: uuid
+          nullable: true
+          type: string
+      required:
+      - action
+      - actor
+      - changes
+      - id
+      - occurred_at
+      - organization_id
+      - resource_id
+      - resource_type
+      - trace_id
+      - workspace_id
+      title: AuditEventPublic
     AuthenticatePasskeyRequest:
       description: A completed sign-in ceremony.
       example:
@@ -36504,32 +37006,42 @@ components:
         first_id: first_id
         data:
         - forgotten_at: 2000-01-23T04:56:07.000+00:00
-          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          reason: ""
           forgotten_by: forgotten_by
           visibility: private
-          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          provider: provider
-          api_base: api_base
+          generations:
+          - generations
+          - generations
           vector_store_name: vector_store_name
-          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           collection_names:
           - collection_names
           - collection_names
           created_by: created_by
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          provider: provider
+          api_base: api_base
+          file_id: file_id
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           vector_store_id: vector_store_id
         - forgotten_at: 2000-01-23T04:56:07.000+00:00
-          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          reason: ""
           forgotten_by: forgotten_by
           visibility: private
-          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          provider: provider
-          api_base: api_base
+          generations:
+          - generations
+          - generations
           vector_store_name: vector_store_name
-          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           collection_names:
           - collection_names
           - collection_names
           created_by: created_by
+          workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          provider: provider
+          api_base: api_base
+          file_id: file_id
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           vector_store_id: vector_store_id
         last_id: last_id
         has_more: true
@@ -36556,7 +37068,15 @@ components:
       title: ForgottenVectorStoreList
     ForgottenVectorStorePublic:
       description: |-
-        What forgetting a store left behind: where its chunks may still be, and who forgot it when.
+        What Otari left in a vector database and no longer tries to delete: where the chunks may still be, and who
+        forgot them when.
+
+        A workspace manager forgetting a store leaves a record with ``reason`` null and ``forgotten_by`` the manager.
+        A removal Otari gave up on leaves one with ``forgotten_by`` ``otari`` and ``reason`` saying why:
+        ``connection_removed`` (the workspace's connection was gone with nothing kept of it), ``database_changed`` (the
+        deployment's database is no longer the store's) or ``unreachable`` (the database could not be reached for a
+        day). With ``file_id`` set, the record is of that file's chunks in the
+        listed collections, those whose ``ingestion_id`` is one of ``generations``; without, of the collections whole.
 
         ``api_base`` is the connection's, without any query, fragment or user info it carried. For a store on a former
         deployment database there is no connection: ``connection_id`` and ``api_base`` are null, and ``provider``
@@ -36565,18 +37085,23 @@ components:
         store is never recorded, so ``vector_store_name`` is null for one as it is for a store never named.
       example:
         forgotten_at: 2000-01-23T04:56:07.000+00:00
-        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        reason: ""
         forgotten_by: forgotten_by
         visibility: private
-        connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        provider: provider
-        api_base: api_base
+        generations:
+        - generations
+        - generations
         vector_store_name: vector_store_name
-        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         collection_names:
         - collection_names
         - collection_names
         created_by: created_by
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        connection_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        provider: provider
+        api_base: api_base
+        file_id: file_id
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         vector_store_id: vector_store_id
       properties:
         api_base:
@@ -36594,6 +37119,9 @@ components:
         created_by:
           nullable: true
           type: string
+        file_id:
+          nullable: true
+          type: string
         forgotten_at:
           format: date-time
           title: Forgotten At
@@ -36601,6 +37129,11 @@ components:
         forgotten_by:
           title: Forgotten By
           type: string
+        generations:
+          items:
+            type: string
+          nullable: true
+          type: array
         id:
           format: uuid
           title: Id
@@ -36608,6 +37141,10 @@ components:
         provider:
           title: Provider
           type: string
+        reason:
+          allOf:
+          - $ref: "#/components/schemas/RemovalGivenUp"
+          nullable: true
         vector_store_id:
           title: Vector Store Id
           type: string
@@ -43862,6 +44399,26 @@ components:
       - display_name
       - issuer
       title: OIDCConnectionRequest
+    OfferingRatesRecord:
+      description: An offering's list rates in USD per million tokens when the request
+        was routed.
+      properties:
+        cache_read_per_million:
+          nullable: true
+          type: number
+        cache_write_per_million:
+          nullable: true
+          type: number
+        input_per_million:
+          title: Input Per Million
+          type: number
+        output_per_million:
+          title: Output Per Million
+          type: number
+      required:
+      - input_per_million
+      - output_per_million
+      title: OfferingRatesRecord
     OfferingSpeedInfo:
       description: |-
         How fast one offering answered the viewer's organization over the last 7 days.
@@ -47501,6 +48058,27 @@ components:
       - provider
       - requests
       title: PinnedTrafficPublic
+    PlanAttemptRecord:
+      description: "One attempt of the plan, in the order the plan walked them."
+      properties:
+        rates:
+          allOf:
+          - $ref: "#/components/schemas/OfferingRatesRecord"
+          description: Null where no price is on file.
+          nullable: true
+        reason:
+          description: "Why it sits where it does: `first_choice`, `pinned`, `behind_pin`,\
+            \ `behind_own_key`, `cooling`, `refused`, `unpriced`, `own_key`, `region`\
+            \ or `ranked`. An open set; null on a policy plan."
+          nullable: true
+          type: string
+        selector:
+          description: "The offering, as `instance:model`."
+          title: Selector
+          type: string
+      required:
+      - selector
+      title: PlanAttemptRecord
     PlatformBreakGlassCreate:
       description: "Why the deployment's operator is opening a session's content,\
         \ and what asked for it."
@@ -50232,6 +50810,15 @@ components:
       required:
       - credential
       title: RegisterPasskeyRequest
+    RemovalGivenUp:
+      description: Why a removal from a vector database was given up and listed with
+        the forgotten stores.
+      enum:
+      - connection_removed
+      - database_changed
+      - unreachable
+      title: RemovalGivenUp
+      type: string
     RequestPasswordResetRequest:
       example:
         email: email
@@ -50431,13 +51018,11 @@ components:
           relevance_score: 6.027456183070403
       properties:
         id:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         model:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         results:
@@ -50934,9 +51519,14 @@ components:
       description: |-
         Why a request's plan looked the way it did, as its row recorded it.
 
-        Written only when there is something to say, so a routed request whose plan
-        dropped nothing and whose router did not decline carries null instead.
+        Written only when there is something to say: candidates dropped, a router's decline, or a ranked
+        plan's first choice. A plain policy plan that dropped nothing carries null instead.
       properties:
+        attempts:
+          items:
+            $ref: "#/components/schemas/PlanAttemptRecord"
+          title: Attempts
+          type: array
         declined:
           description: "The router's own reason for not choosing, when it was asked\
             \ and declined."
@@ -50949,6 +51539,27 @@ components:
             $ref: "#/components/schemas/DroppedCandidateRecord"
           title: Dropped
           type: array
+        first_choice:
+          description: "The offering the request would have gone to before health\
+            \ or a session pin reordered the plan, as `instance:model`: the catalog's\
+            \ own first offering, or a policy's first target."
+          nullable: true
+          type: string
+        first_choice_rates:
+          allOf:
+          - $ref: "#/components/schemas/OfferingRatesRecord"
+          nullable: true
+        pinned:
+          default: false
+          description: The session's pin put the head ahead of the first choice.
+          title: Pinned
+          type: boolean
+        same_model:
+          default: false
+          description: "Every offering serves the same model, so served tokens can\
+            \ be priced at the first choice's rates."
+          title: Same Model
+          type: boolean
       title: RoutingPlanRecord
     SandboxCredentialPublic:
       description: Where the key a hosted sandbox provider leases with comes from.
@@ -52076,6 +52687,50 @@ components:
       - ok
       - transport
       title: SendTestMailResponse
+    SessionErrorsPublic:
+      description: "The failures of one kind a session holds, those another attempt\
+        \ recovered in groups of their own."
+      example:
+        error_class: error_class
+        error_reason: error_reason
+        recovered: true
+        kind: kind
+        count: 1
+        error_code: error_code
+      properties:
+        count:
+          description: "How many failures of this kind, each request counted once."
+          title: Count
+          type: integer
+        error_class:
+          nullable: true
+          type: string
+        error_code:
+          description: "The `Otari-Error-Code` the failures carried, where recorded."
+          nullable: true
+          type: string
+        error_reason:
+          description: "The `Otari-Error-Reason` narrowing `error_code`, where recorded."
+          nullable: true
+          type: string
+        kind:
+          description: "The kind of span that failed, such as `llm`, `guardrail` or\
+            \ `tool`."
+          title: Kind
+          type: string
+        recovered:
+          description: Whether a fallback answered and the gateway recorded successful
+            request completion.
+          title: Recovered
+          type: boolean
+      required:
+      - count
+      - error_class
+      - error_code
+      - error_reason
+      - kind
+      - recovered
+      title: SessionErrorsPublic
     SessionModelPublic:
       description: One model a session's requests named.
       example:
@@ -52393,6 +53048,7 @@ components:
         cache_write_tokens: 7
         content_private: false
         error_class: error_class
+        error_reason: error_reason
         provider: provider
         tool_call_id: tool_call_id
         otel_span_id: otel_span_id
@@ -52417,6 +53073,7 @@ components:
         name: name
         attributes:
           key: Attributes_value
+        error_code: error_code
         operation: operation
         request_id: request_id
         search_charge_lines:
@@ -52482,6 +53139,16 @@ components:
         error_class:
           nullable: true
           type: string
+        error_code:
+          description: "The ``Otari-Error-Code`` a gateway LLM call failed with, where\
+            \ one was recorded."
+          nullable: true
+          type: string
+        error_reason:
+          description: "The ``Otari-Error-Reason`` that narrows ``error_code``, such\
+            \ as why funds were insufficient."
+          nullable: true
+          type: string
         input_tokens:
           description: "The whole prompt, cached tokens included."
           nullable: true
@@ -52518,11 +53185,14 @@ components:
           nullable: true
           type: string
         outcome:
+          description: '``cancelled`` is a request the client stopped waiting for;
+            it is not counted as an error.'
           enum:
           - ok
           - error
           - unknown
           - blocked
+          - cancelled
           title: Outcome
           type: string
         output_tokens:
@@ -53621,11 +54291,11 @@ components:
         them, and false where the organization's own key did. It is kept as an extra
         key rather than declared, so an older line serializes back without it.
       example:
-        cost: 1.0246457001441578
-        unit_rate: 1.4894159098541704
+        cost: 1.4894159098541704
+        unit_rate: 6.84685269835264
         meter: meter
         label: label
-        units: 6
+        units: 7
       properties:
         cost:
           description: USD charged for this line.
@@ -53984,9 +54654,12 @@ components:
           trace_id: trace_id
           cost: 0.8008281904610115
           step_count: 2
-          span_count: 5
+          routing_extra_cost: 9.301444243932576
+          routed_count: 7
+          span_count: 3
           error_count: 6
-          input_tokens: 1
+          input_tokens: 5
+          pinned_count: 2
           session_source: client
           api_key_id: api_key_id
           client_language: python
@@ -53998,6 +54671,8 @@ components:
           started_at: 2000-01-23T04:56:07.000+00:00
           output_tokens: 5
           client_version: client_version
+          fallback_count: 1
+          unpriced_count: 4
         gates:
         - blocked: 0
           flagged: 6
@@ -54037,6 +54712,7 @@ components:
           cache_write_tokens: 7
           content_private: false
           error_class: error_class
+          error_reason: error_reason
           provider: provider
           tool_call_id: tool_call_id
           otel_span_id: otel_span_id
@@ -54061,6 +54737,7 @@ components:
           name: name
           attributes:
             key: Attributes_value
+          error_code: error_code
           operation: operation
           request_id: request_id
           search_charge_lines:
@@ -54085,6 +54762,7 @@ components:
           cache_write_tokens: 7
           content_private: false
           error_class: error_class
+          error_reason: error_reason
           provider: provider
           tool_call_id: tool_call_id
           otel_span_id: otel_span_id
@@ -54109,6 +54787,7 @@ components:
           name: name
           attributes:
             key: Attributes_value
+          error_code: error_code
           operation: operation
           request_id: request_id
           search_charge_lines:
@@ -54248,6 +54927,15 @@ components:
       description: "One agent session as the session list shows it, with the models\
         \ it used."
       example:
+        private: false
+        step_count: 4
+        error_count: 6
+        session_source: client
+        client_language: python
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        last_activity_at: 2000-01-23T04:56:07.000+00:00
+        output_tokens: 2
+        client_version: client_version
         models:
         - name: name
           maker: maker
@@ -54255,24 +54943,33 @@ components:
         - name: name
           maker: maker
           model: model
-        private: false
         trace_id: trace_id
         cost: 0.8008281904610115
-        step_count: 2
-        span_count: 5
-        error_count: 6
-        input_tokens: 1
-        session_source: client
+        routing_extra_cost: 3.616076749251911
+        routed_count: 9
+        span_count: 2
+        input_tokens: 5
+        pinned_count: 7
         api_key_id: api_key_id
-        client_language: python
-        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         user_id: user_id
-        last_activity_at: 2000-01-23T04:56:07.000+00:00
         harness: harness
         name: name
         started_at: 2000-01-23T04:56:07.000+00:00
-        output_tokens: 5
-        client_version: client_version
+        fallback_count: 5
+        unpriced_count: 7
+        errors:
+        - error_class: error_class
+          error_reason: error_reason
+          recovered: true
+          kind: kind
+          count: 1
+          error_code: error_code
+        - error_class: error_class
+          error_reason: error_reason
+          recovered: true
+          kind: kind
+          count: 1
+          error_code: error_code
       properties:
         api_key_id:
           nullable: true
@@ -54303,6 +55000,21 @@ components:
             \ tools' errors, which do not fail the session."
           title: Error Count
           type: integer
+        errors:
+          description: "The session's failures by kind, at most twelve: those that\
+            \ fail the session first, then those another attempt recovered, each the\
+            \ most frequent first. A failed request counts once, by the span inside\
+            \ it that failed."
+          items:
+            $ref: "#/components/schemas/SessionErrorsPublic"
+          title: Errors
+          type: array
+        fallback_count:
+          default: 0
+          description: "Requests a later choice served, after the first choice failed,\
+            \ at a higher or uncomparable price."
+          title: Fallback Count
+          type: integer
         harness:
           description: "The agent or client that sent the requests, from its User-Agent."
           nullable: true
@@ -54328,12 +55040,30 @@ components:
         output_tokens:
           title: Output Tokens
           type: integer
+        pinned_count:
+          default: 0
+          description: "Requests the session's earlier provider served instead of\
+            \ the first choice, at a higher or uncomparable price."
+          title: Pinned Count
+          type: integer
         private:
           default: false
           description: "Whether any of its model requests was served inside an attested\
             \ enclave, encrypted by the client."
           title: Private
           type: boolean
+        routed_count:
+          default: 0
+          description: "Requests the ranker sent past the first choice with no failure,\
+            \ at a higher or uncomparable price."
+          title: Routed Count
+          type: integer
+        routing_extra_cost:
+          default: 0.0
+          description: "USD those requests cost over the first choice's rates for\
+            \ the same model, where both are priced."
+          title: Routing Extra Cost
+          type: number
         session_source:
           description: "What grouped the session's requests: the client's own id,\
             \ its agent harness's id, an OTLP conversation id, or nothing (a single\
@@ -54359,6 +55089,12 @@ components:
         trace_id:
           title: Trace Id
           type: string
+        unpriced_count:
+          default: 0
+          description: Served gateway model requests omitted from cost for lack of
+            a price.
+          title: Unpriced Count
+          type: integer
         user_id:
           nullable: true
           type: string
@@ -54388,56 +55124,92 @@ components:
       example:
         has_more: true
         items:
-        - models:
-          - name: name
-            maker: maker
-            model: model
-          - name: name
-            maker: maker
-            model: model
-          private: false
-          trace_id: trace_id
-          cost: 0.8008281904610115
-          step_count: 2
-          span_count: 5
+        - private: false
+          step_count: 4
           error_count: 6
-          input_tokens: 1
           session_source: client
-          api_key_id: api_key_id
           client_language: python
           workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user_id: user_id
           last_activity_at: 2000-01-23T04:56:07.000+00:00
+          output_tokens: 2
+          client_version: client_version
+          models:
+          - name: name
+            maker: maker
+            model: model
+          - name: name
+            maker: maker
+            model: model
+          trace_id: trace_id
+          cost: 0.8008281904610115
+          routing_extra_cost: 3.616076749251911
+          routed_count: 9
+          span_count: 2
+          input_tokens: 5
+          pinned_count: 7
+          api_key_id: api_key_id
+          user_id: user_id
           harness: harness
           name: name
           started_at: 2000-01-23T04:56:07.000+00:00
-          output_tokens: 5
-          client_version: client_version
-        - models:
-          - name: name
-            maker: maker
-            model: model
-          - name: name
-            maker: maker
-            model: model
-          private: false
-          trace_id: trace_id
-          cost: 0.8008281904610115
-          step_count: 2
-          span_count: 5
+          fallback_count: 5
+          unpriced_count: 7
+          errors:
+          - error_class: error_class
+            error_reason: error_reason
+            recovered: true
+            kind: kind
+            count: 1
+            error_code: error_code
+          - error_class: error_class
+            error_reason: error_reason
+            recovered: true
+            kind: kind
+            count: 1
+            error_code: error_code
+        - private: false
+          step_count: 4
           error_count: 6
-          input_tokens: 1
           session_source: client
-          api_key_id: api_key_id
           client_language: python
           workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          user_id: user_id
           last_activity_at: 2000-01-23T04:56:07.000+00:00
+          output_tokens: 2
+          client_version: client_version
+          models:
+          - name: name
+            maker: maker
+            model: model
+          - name: name
+            maker: maker
+            model: model
+          trace_id: trace_id
+          cost: 0.8008281904610115
+          routing_extra_cost: 3.616076749251911
+          routed_count: 9
+          span_count: 2
+          input_tokens: 5
+          pinned_count: 7
+          api_key_id: api_key_id
+          user_id: user_id
           harness: harness
           name: name
           started_at: 2000-01-23T04:56:07.000+00:00
-          output_tokens: 5
-          client_version: client_version
+          fallback_count: 5
+          unpriced_count: 7
+          errors:
+          - error_class: error_class
+            error_reason: error_reason
+            recovered: true
+            kind: kind
+            count: 1
+            error_code: error_code
+          - error_class: error_class
+            error_reason: error_reason
+            recovered: true
+            kind: kind
+            count: 1
+            error_code: error_code
       properties:
         has_more:
           title: Has More
@@ -54488,9 +55260,12 @@ components:
         trace_id: trace_id
         cost: 0.8008281904610115
         step_count: 2
-        span_count: 5
+        routing_extra_cost: 9.301444243932576
+        routed_count: 7
+        span_count: 3
         error_count: 6
-        input_tokens: 1
+        input_tokens: 5
+        pinned_count: 2
         session_source: client
         api_key_id: api_key_id
         client_language: python
@@ -54502,6 +55277,8 @@ components:
         started_at: 2000-01-23T04:56:07.000+00:00
         output_tokens: 5
         client_version: client_version
+        fallback_count: 1
+        unpriced_count: 4
       properties:
         api_key_id:
           nullable: true
@@ -54532,6 +55309,12 @@ components:
             \ tools' errors, which do not fail the session."
           title: Error Count
           type: integer
+        fallback_count:
+          default: 0
+          description: "Requests a later choice served, after the first choice failed,\
+            \ at a higher or uncomparable price."
+          title: Fallback Count
+          type: integer
         harness:
           description: "The agent or client that sent the requests, from its User-Agent."
           nullable: true
@@ -54549,12 +55332,30 @@ components:
         output_tokens:
           title: Output Tokens
           type: integer
+        pinned_count:
+          default: 0
+          description: "Requests the session's earlier provider served instead of\
+            \ the first choice, at a higher or uncomparable price."
+          title: Pinned Count
+          type: integer
         private:
           default: false
           description: "Whether any of its model requests was served inside an attested\
             \ enclave, encrypted by the client."
           title: Private
           type: boolean
+        routed_count:
+          default: 0
+          description: "Requests the ranker sent past the first choice with no failure,\
+            \ at a higher or uncomparable price."
+          title: Routed Count
+          type: integer
+        routing_extra_cost:
+          default: 0.0
+          description: "USD those requests cost over the first choice's rates for\
+            \ the same model, where both are priced."
+          title: Routing Extra Cost
+          type: number
         session_source:
           description: "What grouped the session's requests: the client's own id,\
             \ its agent harness's id, an OTLP conversation id, or nothing (a single\
@@ -54580,6 +55381,12 @@ components:
         trace_id:
           title: Trace Id
           type: string
+        unpriced_count:
+          default: 0
+          description: Served gateway model requests omitted from cost for lack of
+            a price.
+          title: Unpriced Count
+          type: integer
         user_id:
           nullable: true
           type: string
@@ -55656,43 +56463,45 @@ components:
       example:
         completion_tokens: 3
         dispatch_ms: 4
-        status_code: 5
+        status_code: 9
         attempt_position: 6
         cache_read_tokens: 2
         counts_toward_budget: true
         source: source
-        provider_latency_ms: 1
+        provider_latency_ms: 4
         data_location: data_location
         user_alias: user_alias
         api_key_name: api_key_name
         cache_write_tokens: 9
         routing_plan: ""
         endpoint: endpoint
-        prompt_tokens: 7
+        error_reason: error_reason
+        prompt_tokens: 1
         stream_cut_by: provider
         provider: provider
         requested_model: requested_model
         model: model
         id: id
-        reasoning_tokens: 4
+        reasoning_tokens: 5
         enclave_attestation: ""
         bulk_editable: true
         timestamp: timestamp
         cache_write_1h_tokens: 7
         error_message: error_message
         pricing_breakdown:
-        - cost: 1.0246457001441578
-          unit_rate: 1.4894159098541704
+        - cost: 1.4894159098541704
+          unit_rate: 6.84685269835264
           meter: meter
           label: label
-          units: 6
-        - cost: 1.0246457001441578
-          unit_rate: 1.4894159098541704
+          units: 7
+        - cost: 1.4894159098541704
+          unit_rate: 6.84685269835264
           meter: meter
           label: label
-          units: 6
+          units: 7
         attempt_count: 0
         cost: 2.027123023002322
+        first_choice_cost: 7.386281948385884
         deployment_paid: false
         selection_reason: selection_reason
         billing_meters:
@@ -55703,15 +56512,17 @@ components:
               errors: 5
         policy_name: policy_name
         api_key_id: api_key_id
-        latency_ms: 7
+        latency_ms: 1
         tags:
           key: tags
-        ttft_ms: 9
+        ttft_ms: 6
         request_group_id: request_group_id
         user_id: user_id
         source_label: source_label
+        routing_move: fallback
         total_tokens: 9
-        output_tokens_per_second: 1.2315135367772556
+        error_code: error_code
+        output_tokens_per_second: 1.0246457001441578
         status: status
       properties:
         api_key_id:
@@ -55770,9 +56581,18 @@ components:
         endpoint:
           title: Endpoint
           type: string
+        error_code:
+          nullable: true
+          type: string
         error_message:
           nullable: true
           type: string
+        error_reason:
+          nullable: true
+          type: string
+        first_choice_cost:
+          nullable: true
+          type: number
         id:
           title: Id
           type: string
@@ -55809,6 +56629,13 @@ components:
           nullable: true
           type: string
         requested_model:
+          nullable: true
+          type: string
+        routing_move:
+          enum:
+          - fallback
+          - pinned
+          - routed
           nullable: true
           type: string
         routing_plan:
@@ -61232,8 +62059,7 @@ components:
           type: integer
       title: PromptTokensDetails
     CC_Reasoning:
-      description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-        \ 'claude_code.commit.count')"
+      description: Only changes to this row.
       nullable: true
       type: string
     CC_ServerToolUsage:
@@ -61386,8 +62212,7 @@ components:
           nullable: true
           type: string
         system_fingerprint:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         usage:
@@ -61494,8 +62319,7 @@ components:
         base64-encoded bytes for the current chunk.
       properties:
         id:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         data:
@@ -61516,8 +62340,7 @@ components:
         The name and arguments of a function that should be called, as generated by the model.
       properties:
         arguments:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         name:
@@ -61589,8 +62412,7 @@ components:
           title: Index
           type: integer
         finish_reason:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         logprobs:
@@ -61898,8 +62720,7 @@ components:
           type: integer
       title: PromptTokensDetails
     CCK_Reasoning:
-      description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-        \ 'claude_code.commit.count')"
+      description: Only changes to this row.
       nullable: true
       type: string
     CCK_ServerToolUsage:
@@ -61955,8 +62776,7 @@ components:
           - $ref: "#/components/schemas/CCK_Moderation"
           nullable: true
         obfuscation:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         service_tier:
@@ -63840,8 +64660,7 @@ components:
           nullable: true
           type: string
         encrypted_content:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         type:
@@ -63850,8 +64669,7 @@ components:
           title: Type
           type: string
         signature:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         tool_changes:
@@ -65715,8 +66533,7 @@ components:
         caller:
           $ref: "#/components/schemas/Caller"
         toolset_name:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
       required:
@@ -65754,8 +66571,7 @@ components:
         content:
           $ref: "#/components/schemas/MR_BetaDocumentBlock"
         retrieved_at:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         type:
@@ -66189,8 +67005,7 @@ components:
           title: Encrypted Content
           type: string
         page_age:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         title:
@@ -66957,8 +67772,7 @@ components:
           nullable: true
           type: string
         explanation:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         type:
@@ -67278,8 +68092,7 @@ components:
           title: Type
           type: string
         toolset_name:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
       required:
@@ -67548,8 +68361,7 @@ components:
           nullable: true
           type: string
         stop_sequence:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         type:
@@ -67712,13 +68524,11 @@ components:
         url: url
       properties:
         b64_json:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         revised_prompt:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         url:
@@ -67886,13 +68696,11 @@ components:
           nullable: true
           type: integer
         message:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         param:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
       title: BatchError
@@ -67950,8 +68758,7 @@ components:
           nullable: true
           type: array
         object:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
       title: Errors
@@ -68053,8 +68860,7 @@ components:
           nullable: true
           type: integer
         error_file_id:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         errors:
@@ -68100,8 +68906,7 @@ components:
           nullable: true
           type: string
         output_file_id:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         request_counts:
@@ -68231,16 +69036,14 @@ components:
           title: File
           type: string
         language:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         model:
           title: Model
           type: string
         prompt:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         response_format:
@@ -68338,16 +69141,14 @@ components:
           title: Prompt
           type: string
         quality:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         response_format:
           nullable: true
           type: string
         size:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         user:
@@ -68369,8 +69170,7 @@ components:
         client_name: client_name
       properties:
         client_name:
-          description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-            \ 'claude_code.commit.count')"
+          description: Only changes to this row.
           nullable: true
           type: string
         redirect_uris:
@@ -68480,8 +69280,7 @@ components:
       title: Stop
     Tool_Choice:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68507,8 +69306,7 @@ components:
       - $ref: "#/components/schemas/FreeFormObject"
     Criteria_value:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68524,8 +69322,7 @@ components:
       nullable: true
     Instructions:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68590,8 +69387,7 @@ components:
       - $ref: "#/components/schemas/ScoreQuestion"
     State:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68630,8 +69426,7 @@ components:
       title: Input
     Container:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68666,8 +69461,7 @@ components:
       title: Input
     "False":
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68684,8 +69478,7 @@ components:
       title: "False"
     "True":
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68724,8 +69517,7 @@ components:
       title: Factor
     Conversation:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68747,8 +69539,7 @@ components:
       title: Tool Choice
     Criteria_inner:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - additionalProperties: true
@@ -68974,8 +69765,7 @@ components:
       title: Source
     Content_7:
       anyOf:
-      - description: "Filter to a single event type or metric name (e.g. 'tool_result',\
-          \ 'claude_code.commit.count')"
+      - description: Only changes to this row.
         nullable: true
         type: string
       - items:
