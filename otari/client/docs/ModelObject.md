@@ -9,11 +9,13 @@ Name | Type | Description | Notes
 **Created** | **int32** |  | 
 **DeploymentManaged** | Pointer to **bool** |  | [optional] [default to false]
 **Description** | Pointer to **NullableString** |  | [optional] 
+**Endpoints** | Pointer to **[]string** | The routes, below the API base, that models.dev says the offering tried first takes. Listed under a catalog id only. | [optional] 
 **Id** | **string** |  | 
 **KnowledgeCutoff** | Pointer to **NullableString** |  | [optional] 
 **MaxOutputTokens** | Pointer to **NullableInt32** |  | [optional] 
 **Name** | Pointer to **NullableString** |  | [optional] 
 **Object** | Pointer to **string** |  | [optional] [default to "model"]
+**OwnKey** | Pointer to **NullableBool** | Whether a request for this model is tried first on the organization&#39;s own provider key. It can still fall back to an offering that needs funds here, as when the key is failing. Sent only where it is true, to a caller acting in one workspace. | [optional] 
 **OwnedBy** | **string** |  | 
 **Pricing** | Pointer to [**NullableModelPricingInfo**](ModelPricingInfo.md) |  | [optional] 
 **PricingSource** | Pointer to **string** |  | [optional] [default to "none"]
@@ -193,6 +195,41 @@ HasDescription returns a boolean if a field has been set.
 `func (o *ModelObject) UnsetDescription()`
 
 UnsetDescription ensures that no value is present for Description, not even an explicit nil
+### GetEndpoints
+
+`func (o *ModelObject) GetEndpoints() []string`
+
+GetEndpoints returns the Endpoints field if non-nil, zero value otherwise.
+
+### GetEndpointsOk
+
+`func (o *ModelObject) GetEndpointsOk() (*[]string, bool)`
+
+GetEndpointsOk returns a tuple with the Endpoints field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEndpoints
+
+`func (o *ModelObject) SetEndpoints(v []string)`
+
+SetEndpoints sets Endpoints field to given value.
+
+### HasEndpoints
+
+`func (o *ModelObject) HasEndpoints() bool`
+
+HasEndpoints returns a boolean if a field has been set.
+
+### SetEndpointsNil
+
+`func (o *ModelObject) SetEndpointsNil(b bool)`
+
+ SetEndpointsNil sets the value for Endpoints to be an explicit nil
+
+### UnsetEndpoints
+`func (o *ModelObject) UnsetEndpoints()`
+
+UnsetEndpoints ensures that no value is present for Endpoints, not even an explicit nil
 ### GetId
 
 `func (o *ModelObject) GetId() string`
@@ -343,6 +380,41 @@ SetObject sets Object field to given value.
 
 HasObject returns a boolean if a field has been set.
 
+### GetOwnKey
+
+`func (o *ModelObject) GetOwnKey() bool`
+
+GetOwnKey returns the OwnKey field if non-nil, zero value otherwise.
+
+### GetOwnKeyOk
+
+`func (o *ModelObject) GetOwnKeyOk() (*bool, bool)`
+
+GetOwnKeyOk returns a tuple with the OwnKey field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOwnKey
+
+`func (o *ModelObject) SetOwnKey(v bool)`
+
+SetOwnKey sets OwnKey field to given value.
+
+### HasOwnKey
+
+`func (o *ModelObject) HasOwnKey() bool`
+
+HasOwnKey returns a boolean if a field has been set.
+
+### SetOwnKeyNil
+
+`func (o *ModelObject) SetOwnKeyNil(b bool)`
+
+ SetOwnKeyNil sets the value for OwnKey to be an explicit nil
+
+### UnsetOwnKey
+`func (o *ModelObject) UnsetOwnKey()`
+
+UnsetOwnKey ensures that no value is present for OwnKey, not even an explicit nil
 ### GetOwnedBy
 
 `func (o *ModelObject) GetOwnedBy() string`

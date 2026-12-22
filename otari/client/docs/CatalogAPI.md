@@ -8,13 +8,14 @@ Method | HTTP request | Description
 [**CatalogGetCatalogProvider**](CatalogAPI.md#CatalogGetCatalogProvider) | **Get** /api/v1/catalog/providers/{name} | Get Catalog Provider
 [**CatalogListCatalog**](CatalogAPI.md#CatalogListCatalog) | **Get** /api/v1/catalog/models | List Catalog
 [**CatalogListCatalogProviders**](CatalogAPI.md#CatalogListCatalogProviders) | **Get** /api/v1/catalog/providers | List Catalog Providers
+[**CatalogPreviewProviderFilters**](CatalogAPI.md#CatalogPreviewProviderFilters) | **Post** /api/v1/catalog/provider-filters/preview | Preview Provider Filters
 [**CatalogRefreshSelectorIndex**](CatalogAPI.md#CatalogRefreshSelectorIndex) | **Post** /api/v1/catalog/selectors/refresh | Refresh Selector Index
 
 
 
 ## CatalogGetCatalogModel
 
-> CatalogModelDetail CatalogGetCatalogModel(ctx, modelId).WorkspaceId(workspaceId).IncludeSpeed(includeSpeed).Execute()
+> CatalogModelDetail CatalogGetCatalogModel(ctx, modelId).WorkspaceId(workspaceId).IncludeFiltered(includeFiltered).IncludeSpeed(includeSpeed).Execute()
 
 Get Catalog Model
 
@@ -35,11 +36,12 @@ import (
 func main() {
 	modelId := "modelId_example" // string | 
 	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | For a signed-in caller, only the offerings a request billed to this workspace may call. (optional)
+	includeFiltered := true // bool | Include blocked offerings to explain organization policy. They cannot serve requests. (optional) (default to false)
 	includeSpeed := true // bool | Fill each offering's `speed_7d`, for a caller that reads usage. (optional) (default to false)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.CatalogAPI.CatalogGetCatalogModel(context.Background(), modelId).WorkspaceId(workspaceId).IncludeSpeed(includeSpeed).Execute()
+	resp, r, err := apiClient.CatalogAPI.CatalogGetCatalogModel(context.Background(), modelId).WorkspaceId(workspaceId).IncludeFiltered(includeFiltered).IncludeSpeed(includeSpeed).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `CatalogAPI.CatalogGetCatalogModel``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -66,6 +68,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
  **workspaceId** | **string** | For a signed-in caller, only the offerings a request billed to this workspace may call. | 
+ **includeFiltered** | **bool** | Include blocked offerings to explain organization policy. They cannot serve requests. | [default to false]
  **includeSpeed** | **bool** | Fill each offering&#39;s &#x60;speed_7d&#x60;, for a caller that reads usage. | [default to false]
 
 ### Return type
@@ -164,7 +167,7 @@ Name | Type | Description  | Notes
 
 ## CatalogListCatalog
 
-> CatalogResponse CatalogListCatalog(ctx).AtContext(atContext).Search(search).WorkspaceId(workspaceId).Skip(skip).Limit(limit).Provider(provider).Vendor(vendor).InputModality(inputModality).OutputModality(outputModality).Capability(capability).Type_(type_).MinContext(minContext).MaxInput(maxInput).Pricing(pricing).Source(source).ZeroDataRetention(zeroDataRetention).DataLocation(dataLocation).ReleasedWithinDays(releasedWithinDays).Sort(sort).Direction(direction).IncludeFacets(includeFacets).Execute()
+> CatalogResponse CatalogListCatalog(ctx).AtContext(atContext).Search(search).WorkspaceId(workspaceId).ProviderFilters(providerFilters).Skip(skip).Limit(limit).Provider(provider).Vendor(vendor).InputModality(inputModality).OutputModality(outputModality).Capability(capability).Type_(type_).MinContext(minContext).MaxInput(maxInput).Pricing(pricing).Source(source).ZeroDataRetention(zeroDataRetention).DataLocation(dataLocation).ReleasedWithinDays(releasedWithinDays).Sort(sort).Direction(direction).IncludeFacets(includeFacets).Execute()
 
 List Catalog
 
@@ -186,6 +189,7 @@ func main() {
 	atContext := int32(56) // int32 | Compare prices for a request of this many input tokens: each model's minimum is taken from the pricing tier that request would settle at. Omitted, the base rates compare. (optional)
 	search := "search_example" // string | Case-insensitive words, each in a model's name, vendor, id, or a selector's last path segment; a pasted selector, or part of one with a colon or slash, matches too. Provider instances are the `provider` filter's. (optional)
 	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | For a signed-in caller, list only what a request billed to this workspace may call, with its own disabled keys and model lists applied. A workspace the caller cannot see answers 404. Ignored for an API key, which already names its workspace. (optional)
+	providerFilters := "providerFilters_example" // string | With `workspace_id`, `hidden` lists instead only the models the workspace's provider and model maker filters hide: those no provider it allows serves. Their prices are every provider's. (optional) (default to "apply")
 	skip := int32(56) // int32 | Number of matching models to skip. (optional) (default to 0)
 	limit := int32(56) // int32 | Maximum number of models to return. (optional) (default to 100)
 	provider := []*string{"Inner_example"} // []*string | Match any named provider instance. (optional)
@@ -207,7 +211,7 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.CatalogAPI.CatalogListCatalog(context.Background()).AtContext(atContext).Search(search).WorkspaceId(workspaceId).Skip(skip).Limit(limit).Provider(provider).Vendor(vendor).InputModality(inputModality).OutputModality(outputModality).Capability(capability).Type_(type_).MinContext(minContext).MaxInput(maxInput).Pricing(pricing).Source(source).ZeroDataRetention(zeroDataRetention).DataLocation(dataLocation).ReleasedWithinDays(releasedWithinDays).Sort(sort).Direction(direction).IncludeFacets(includeFacets).Execute()
+	resp, r, err := apiClient.CatalogAPI.CatalogListCatalog(context.Background()).AtContext(atContext).Search(search).WorkspaceId(workspaceId).ProviderFilters(providerFilters).Skip(skip).Limit(limit).Provider(provider).Vendor(vendor).InputModality(inputModality).OutputModality(outputModality).Capability(capability).Type_(type_).MinContext(minContext).MaxInput(maxInput).Pricing(pricing).Source(source).ZeroDataRetention(zeroDataRetention).DataLocation(dataLocation).ReleasedWithinDays(releasedWithinDays).Sort(sort).Direction(direction).IncludeFacets(includeFacets).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `CatalogAPI.CatalogListCatalog``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -231,6 +235,7 @@ Name | Type | Description  | Notes
  **atContext** | **int32** | Compare prices for a request of this many input tokens: each model&#39;s minimum is taken from the pricing tier that request would settle at. Omitted, the base rates compare. | 
  **search** | **string** | Case-insensitive words, each in a model&#39;s name, vendor, id, or a selector&#39;s last path segment; a pasted selector, or part of one with a colon or slash, matches too. Provider instances are the &#x60;provider&#x60; filter&#39;s. | 
  **workspaceId** | **string** | For a signed-in caller, list only what a request billed to this workspace may call, with its own disabled keys and model lists applied. A workspace the caller cannot see answers 404. Ignored for an API key, which already names its workspace. | 
+ **providerFilters** | **string** | With &#x60;workspace_id&#x60;, &#x60;hidden&#x60; lists instead only the models the workspace&#39;s provider and model maker filters hide: those no provider it allows serves. Their prices are every provider&#39;s. | [default to &quot;apply&quot;]
  **skip** | **int32** | Number of matching models to skip. | [default to 0]
  **limit** | **int32** | Maximum number of models to return. | [default to 100]
  **provider** | **[]string** | Match any named provider instance. | 
@@ -331,6 +336,72 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## CatalogPreviewProviderFilters
+
+> ProviderFilterPreview CatalogPreviewProviderFilters(ctx).ProviderFilterPreviewRequest(providerFilterPreviewRequest).Execute()
+
+Preview Provider Filters
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	providerFilterPreviewRequest := *openapiclient.NewProviderFilterPreviewRequest() // ProviderFilterPreviewRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.CatalogAPI.CatalogPreviewProviderFilters(context.Background()).ProviderFilterPreviewRequest(providerFilterPreviewRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `CatalogAPI.CatalogPreviewProviderFilters``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `CatalogPreviewProviderFilters`: ProviderFilterPreview
+	fmt.Fprintf(os.Stdout, "Response from `CatalogAPI.CatalogPreviewProviderFilters`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCatalogPreviewProviderFiltersRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **providerFilterPreviewRequest** | [**ProviderFilterPreviewRequest**](ProviderFilterPreviewRequest.md) |  | 
+
+### Return type
+
+[**ProviderFilterPreview**](ProviderFilterPreview.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

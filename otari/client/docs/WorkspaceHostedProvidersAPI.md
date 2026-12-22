@@ -4,12 +4,84 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**WorkspaceHostedProvidersGetWorkspaceProviderFilters**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersGetWorkspaceProviderFilters) | **Get** /api/v1/workspaces/{workspace_id}/provider-filters | Get Workspace Provider Filters
 [**WorkspaceHostedProvidersGetWorkspaceProviderPolicy**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersGetWorkspaceProviderPolicy) | **Get** /api/v1/workspaces/{workspace_id}/provider-policy | Get Workspace Provider Policy
 [**WorkspaceHostedProvidersListWorkspaceHostedProviders**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersListWorkspaceHostedProviders) | **Get** /api/v1/workspaces/{workspace_id}/hosted-providers | List Workspace Hosted Providers
 [**WorkspaceHostedProvidersResetWorkspaceHostedProvider**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersResetWorkspaceHostedProvider) | **Delete** /api/v1/workspaces/{workspace_id}/hosted-providers/{provider} | Reset Workspace Hosted Provider
 [**WorkspaceHostedProvidersSetWorkspaceHostedProvider**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersSetWorkspaceHostedProvider) | **Put** /api/v1/workspaces/{workspace_id}/hosted-providers/{provider} | Set Workspace Hosted Provider
+[**WorkspaceHostedProvidersSetWorkspaceProviderFilters**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersSetWorkspaceProviderFilters) | **Put** /api/v1/workspaces/{workspace_id}/provider-filters | Set Workspace Provider Filters
 [**WorkspaceHostedProvidersSetWorkspaceProviderPolicy**](WorkspaceHostedProvidersAPI.md#WorkspaceHostedProvidersSetWorkspaceProviderPolicy) | **Put** /api/v1/workspaces/{workspace_id}/provider-policy | Set Workspace Provider Policy
 
+
+
+## WorkspaceHostedProvidersGetWorkspaceProviderFilters
+
+> WorkspaceProviderFiltersPublic WorkspaceHostedProvidersGetWorkspaceProviderFilters(ctx, workspaceId).Execute()
+
+Get Workspace Provider Filters
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersGetWorkspaceProviderFilters(context.Background(), workspaceId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersGetWorkspaceProviderFilters``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `WorkspaceHostedProvidersGetWorkspaceProviderFilters`: WorkspaceProviderFiltersPublic
+	fmt.Fprintf(os.Stdout, "Response from `WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersGetWorkspaceProviderFilters`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**workspaceId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiWorkspaceHostedProvidersGetWorkspaceProviderFiltersRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**WorkspaceProviderFiltersPublic**](WorkspaceProviderFiltersPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## WorkspaceHostedProvidersGetWorkspaceProviderPolicy
@@ -285,6 +357,78 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**WorkspaceHostedProviderPublic**](WorkspaceHostedProviderPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## WorkspaceHostedProvidersSetWorkspaceProviderFilters
+
+> WorkspaceProviderFiltersPublic WorkspaceHostedProvidersSetWorkspaceProviderFilters(ctx, workspaceId).WorkspaceProviderFiltersRequest(workspaceProviderFiltersRequest).Execute()
+
+Set Workspace Provider Filters
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | 
+	workspaceProviderFiltersRequest := *openapiclient.NewWorkspaceProviderFiltersRequest() // WorkspaceProviderFiltersRequest | 
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersSetWorkspaceProviderFilters(context.Background(), workspaceId).WorkspaceProviderFiltersRequest(workspaceProviderFiltersRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersSetWorkspaceProviderFilters``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `WorkspaceHostedProvidersSetWorkspaceProviderFilters`: WorkspaceProviderFiltersPublic
+	fmt.Fprintf(os.Stdout, "Response from `WorkspaceHostedProvidersAPI.WorkspaceHostedProvidersSetWorkspaceProviderFilters`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**workspaceId** | **string** |  | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiWorkspaceHostedProvidersSetWorkspaceProviderFiltersRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **workspaceProviderFiltersRequest** | [**WorkspaceProviderFiltersRequest**](WorkspaceProviderFiltersRequest.md) |  | 
+
+### Return type
+
+[**WorkspaceProviderFiltersPublic**](WorkspaceProviderFiltersPublic.md)
 
 ### Authorization
 

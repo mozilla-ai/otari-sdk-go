@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.82.0
+  version: 0.83.0
 servers:
 - url: /
 paths:
@@ -3000,6 +3000,24 @@ paths:
           nullable: true
           type: string
         style: form
+      - description: "With `workspace_id`, `hidden` lists instead only the models\
+          \ the workspace's provider and model maker filters hide: those no provider\
+          \ it allows serves. Their prices are every provider's."
+        explode: true
+        in: query
+        name: provider_filters
+        required: false
+        schema:
+          default: apply
+          description: "With `workspace_id`, `hidden` lists instead only the models\
+            \ the workspace's provider and model maker filters hide: those no provider\
+            \ it allows serves. Their prices are every provider's."
+          enum:
+          - apply
+          - hidden
+          title: Provider Filters
+          type: string
+        style: form
       - description: Number of matching models to skip.
         explode: true
         in: query
@@ -3326,6 +3344,19 @@ paths:
           nullable: true
           type: string
         style: form
+      - description: Include blocked offerings to explain organization policy. They
+          cannot serve requests.
+        explode: true
+        in: query
+        name: include_filtered
+        required: false
+        schema:
+          default: false
+          description: Include blocked offerings to explain organization policy. They
+            cannot serve requests.
+          title: Include Filtered
+          type: boolean
+        style: form
       - description: "Fill each offering's `speed_7d`, for a caller that reads usage."
         explode: true
         in: query
@@ -3354,6 +3385,42 @@ paths:
       - ApiKeyAuth: []
       - XApiKeyAuth: []
       summary: Get Catalog Model
+      tags:
+      - catalog
+      x-otari-key-scopes: []
+  /api/v1/catalog/provider-filters/preview:
+    post:
+      description: |-
+        How many models an organization or workspace keeps under filters not saved yet, for the settings dialog.
+
+        Only a signed-in caller who may change those filters may ask: an organization owner or admin, or for a
+        workspace also its owner or admin. The catalog is the caller's active organization's. The organization's
+        saved filters are counted around a workspace's draft and lifted around its own, and a workspace's saved
+        filters are lifted either way.
+      operationId: catalog-preview_provider_filters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProviderFilterPreviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProviderFilterPreview"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Preview Provider Filters
       tags:
       - catalog
       x-otari-key-scopes: []
@@ -8451,6 +8518,9 @@ paths:
         encrypted for the enclave, and a plain request never reaches it. A model only
         such offerings serve is marked `private_only`. They are listed where the
         caller's organization allows private inference.
+
+        A model a request tries first on the organization's own provider key is marked
+        `own_key`, for a caller acting in one workspace.
       operationId: models-list_models
       parameters:
       - description: "Only the models this provider instance serves, described as\
@@ -12366,6 +12436,59 @@ paths:
       summary: Set Private Inference
       tags:
       - organizations
+  /api/v1/organizations/me/provider-filters:
+    get:
+      description: |-
+        The provider and model maker filters the caller's organization applies to every workspace.
+
+        Organization owners and admins only.
+      operationId: organization-provider-filters-get_organization_provider_filters
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationProviderFiltersPublic"
+          description: Successful Response
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Get Organization Provider Filters
+      tags:
+      - organization-provider-filters
+    put:
+      description: |-
+        Allow or block providers and model makers across every workspace in the caller's organization.
+
+        Organization owners and admins only. Lists are trimmed, lowercased and deduplicated, and a hosted
+        region-pinned name is stored as its provider. Omitted fields keep their stored list; an empty list
+        or null clears one. A provider or model maker may not be both allowed and blocked.
+      operationId: organization-provider-filters-set_organization_provider_filters
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationProviderFiltersRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationProviderFiltersPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Set Organization Provider Filters
+      tags:
+      - organization-provider-filters
   /api/v1/organizations/me/provider-keys:
     get:
       description: List the caller's organization's provider keys. Organization owners
@@ -19277,12 +19400,15 @@ paths:
   /api/v1/search-tools:
     get:
       description: |-
-        List every search instance ``POST /api/v1/search`` can name, or with ``?kind=fetch`` every fetch instance.
+        List search tool instances, or fetch tool instances with ``?kind=fetch``.
 
-        ``stored`` are the editable rows written through this API; ``config`` are the
-        config-file entries, which are still honored and are reported so the operator
-        can see the whole set, ``builtin_fetch`` first among the fetch instances. Keys
-        are never returned, only ``last4``.
+        ``stored`` contains editable rows for the requested kind in ascending name order.
+        When ``has_more`` is true, add the number of returned stored rows to ``skip`` to
+        request the next page. ``stored_total`` counts stored rows across all pages.
+        ``config`` contains all config-file entries for the requested kind, with
+        ``builtin_fetch`` first for fetch. An entry is marked ``shadowed`` when a stored
+        tool of the same kind and name takes precedence, even if it is on another page.
+        For API keys, the response exposes only ``last4``.
       operationId: search-tools-list_all_search_tools
       parameters:
       - description: "Which instances to list: 'search' (the default) or 'fetch'."
@@ -19298,6 +19424,32 @@ paths:
           - fetch
           title: Kind
           type: string
+        style: form
+      - description: Number of stored tools to skip
+        explode: true
+        in: query
+        name: skip
+        required: false
+        schema:
+          default: 0
+          description: Number of stored tools to skip
+          maximum: 2147483647
+          minimum: 0
+          title: Skip
+          type: integer
+        style: form
+      - description: Maximum number of stored tools per page
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 1000
+          description: Maximum number of stored tools per page
+          maximum: 1000
+          minimum: 1
+          title: Limit
+          type: integer
         style: form
       responses:
         "200":
@@ -26768,6 +26920,87 @@ paths:
       summary: Add Workspace Member
       tags:
       - workspaces
+  /api/v1/workspaces/{workspace_id}/provider-filters:
+    get:
+      description: |-
+        The workspace's provider and model maker filters, with its organization's read-only.
+
+        Any member of the workspace may read it.
+      operationId: workspace-hosted-providers-get_workspace_provider_filters
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceProviderFiltersPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Get Workspace Provider Filters
+      tags:
+      - workspace-hosted-providers
+    put:
+      description: |-
+        Allow or block providers and model makers for this workspace.
+
+        An organization owner/admin, or an owner/admin of this workspace, may write it. The lists only
+        narrow what the organization allows: its own filters always apply. Lists are trimmed, lowercased
+        and deduplicated, and a hosted region-pinned name is stored as its provider. Omitted fields keep
+        their stored list; an empty list or null clears one. A provider or model maker may not be both
+        allowed and blocked.
+      operationId: workspace-hosted-providers-set_workspace_provider_filters
+      parameters:
+      - explode: false
+        in: path
+        name: workspace_id
+        required: true
+        schema:
+          format: uuid
+          title: Workspace Id
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceProviderFiltersRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceProviderFiltersPublic"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKeyAuth: []
+      - XApiKeyAuth: []
+      summary: Set Workspace Provider Filters
+      tags:
+      - workspace-hosted-providers
   /api/v1/workspaces/{workspace_id}/provider-keys:
     get:
       description: The effective view of every key visible to this workspace. Any
@@ -31789,12 +32022,14 @@ components:
           metadata_input_price_per_million: 9.301444243932576
           metadata_override: ""
           selector: selector
+          provider_filtered: false
           context_window: 2
           price_reference: price_reference
           data_locations:
           - data_locations
           - data_locations
           speed_7d: ""
+          filtered_by: organization
           pricing: ""
           max_output_tokens: 7
           quantization: quantization
@@ -31813,12 +32048,14 @@ components:
           metadata_input_price_per_million: 9.301444243932576
           metadata_override: ""
           selector: selector
+          provider_filtered: false
           context_window: 2
           price_reference: price_reference
           data_locations:
           - data_locations
           - data_locations
           speed_7d: ""
+          filtered_by: organization
           pricing: ""
           max_output_tokens: 7
           quantization: quantization
@@ -31834,6 +32071,7 @@ components:
         - organization
         - organization
         price_unit: token
+        hidden_by_provider_filters: false
         release_date: release_date
         name: name
         also_available_from:
@@ -31890,6 +32128,13 @@ components:
         family:
           nullable: true
           type: string
+        hidden_by_provider_filters:
+          default: false
+          description: "Whether the organization's or workspace's filters exclude\
+            \ every offering, so the model cannot be called. The prices are then every\
+            \ offering's."
+          title: Hidden By Provider Filters
+          type: boolean
         id:
           description: "The catalog id, vendor-qualified where the vendor is known:\
             \ `z-ai/glm-5.3`, else the bare slug."
@@ -32051,7 +32296,7 @@ components:
         output_modalities:
         - output_modalities
         - output_modalities
-        provider_count: 7
+        provider_count: 9
         selectors:
         - selectors
         - selectors
@@ -32060,7 +32305,7 @@ components:
         - zero_data_retention_providers
         - zero_data_retention_providers
         vendor: vendor
-        offering_count: 2
+        offering_count: 7
         knowledge_cutoff: knowledge_cutoff
         open_weights: false
         selector: selector
@@ -32068,7 +32313,7 @@ components:
         input_modalities:
         - input_modalities
         - input_modalities
-        context_window: 6
+        context_window: 1
         data_locations:
         - data_locations
         - data_locations
@@ -32078,8 +32323,8 @@ components:
           temperature: false
           tool_call: false
           structured_output: false
-        min_input_price_per_million: 5.962133916683182
-        min_output_price_per_million: 5.637376656633329
+        min_input_price_per_million: 5.637376656633329
+        min_output_price_per_million: 2.3021358869347655
         price_sources:
         - organization
         - organization
@@ -32087,11 +32332,11 @@ components:
         release_date: release_date
         name: name
         family: family
-        unpriced_count: 9
+        unpriced_count: 3
         providers:
         - providers
         - providers
-        max_output_tokens: 1
+        max_output_tokens: 5
       properties:
         capabilities:
           $ref: "#/components/schemas/CatalogCapabilities"
@@ -32287,12 +32532,14 @@ components:
         metadata_input_price_per_million: 9.301444243932576
         metadata_override: ""
         selector: selector
+        provider_filtered: false
         context_window: 2
         price_reference: price_reference
         data_locations:
         - data_locations
         - data_locations
         speed_7d: ""
+        filtered_by: organization
         pricing: ""
         max_output_tokens: 7
         quantization: quantization
@@ -32345,6 +32592,14 @@ components:
             type: string
           title: Endpoints
           type: array
+        filtered_by:
+          description: "Whose filters exclude a `provider_filtered` offering: the\
+            \ organization's wherever both do."
+          enum:
+          - organization
+          - workspace
+          nullable: true
+          type: string
         max_output_tokens:
           nullable: true
           type: integer
@@ -32396,6 +32651,13 @@ components:
           description: The provider instance the selector names.
           title: Provider
           type: string
+        provider_filtered:
+          default: false
+          description: "Whether the organization's or the workspace's provider or\
+            \ model maker filters exclude this offering. A filtered offering is listed\
+            \ so the page can say why it is not used, and never serves."
+          title: Provider Filtered
+          type: boolean
         provider_type:
           description: The any-llm implementation behind the instance.
           title: Provider Type
@@ -32643,7 +32905,7 @@ components:
           output_modalities:
           - output_modalities
           - output_modalities
-          provider_count: 7
+          provider_count: 9
           selectors:
           - selectors
           - selectors
@@ -32652,7 +32914,7 @@ components:
           - zero_data_retention_providers
           - zero_data_retention_providers
           vendor: vendor
-          offering_count: 2
+          offering_count: 7
           knowledge_cutoff: knowledge_cutoff
           open_weights: false
           selector: selector
@@ -32660,7 +32922,7 @@ components:
           input_modalities:
           - input_modalities
           - input_modalities
-          context_window: 6
+          context_window: 1
           data_locations:
           - data_locations
           - data_locations
@@ -32670,8 +32932,8 @@ components:
             temperature: false
             tool_call: false
             structured_output: false
-          min_input_price_per_million: 5.962133916683182
-          min_output_price_per_million: 5.637376656633329
+          min_input_price_per_million: 5.637376656633329
+          min_output_price_per_million: 2.3021358869347655
           price_sources:
           - organization
           - organization
@@ -32679,11 +32941,11 @@ components:
           release_date: release_date
           name: name
           family: family
-          unpriced_count: 9
+          unpriced_count: 3
           providers:
           - providers
           - providers
-          max_output_tokens: 1
+          max_output_tokens: 5
         - resolves_to: resolves_to
           discovered: true
           deprecated: false
@@ -32691,7 +32953,7 @@ components:
           output_modalities:
           - output_modalities
           - output_modalities
-          provider_count: 7
+          provider_count: 9
           selectors:
           - selectors
           - selectors
@@ -32700,7 +32962,7 @@ components:
           - zero_data_retention_providers
           - zero_data_retention_providers
           vendor: vendor
-          offering_count: 2
+          offering_count: 7
           knowledge_cutoff: knowledge_cutoff
           open_weights: false
           selector: selector
@@ -32708,7 +32970,7 @@ components:
           input_modalities:
           - input_modalities
           - input_modalities
-          context_window: 6
+          context_window: 1
           data_locations:
           - data_locations
           - data_locations
@@ -32718,8 +32980,8 @@ components:
             temperature: false
             tool_call: false
             structured_output: false
-          min_input_price_per_million: 5.962133916683182
-          min_output_price_per_million: 5.637376656633329
+          min_input_price_per_million: 5.637376656633329
+          min_output_price_per_million: 2.3021358869347655
           price_sources:
           - organization
           - organization
@@ -32727,11 +32989,12 @@ components:
           release_date: release_date
           name: name
           family: family
-          unpriced_count: 9
+          unpriced_count: 3
           providers:
           - providers
           - providers
-          max_output_tokens: 1
+          max_output_tokens: 5
+        hidden_by_provider_filters: 6
         defaults_as_of: 2000-01-23T04:56:07.000+00:00
         metadata_available: true
         count: 0
@@ -32757,6 +33020,13 @@ components:
           - $ref: "#/components/schemas/CatalogFacets"
           description: Present when include_facets is requested.
           nullable: true
+        hidden_by_provider_filters:
+          default: 0
+          description: "How many models the organization's and workspace's provider\
+            \ and model maker filters hide, before the request's own filters. Zero\
+            \ where neither sets any."
+          title: Hidden By Provider Filters
+          type: integer
         metadata_available:
           description: False when models.dev could not be read; descriptions are then
             absent.
@@ -43476,6 +43746,9 @@ components:
             model: model
             selector: selector
             pricing: ""
+          endpoints:
+          - /chat/completions
+          - /chat/completions
           created: 6
           deployment_managed: false
           reasoning: ""
@@ -43488,6 +43761,7 @@ components:
           private_only: true
           release_date: release_date
           name: name
+          own_key: true
           knowledge_cutoff: knowledge_cutoff
           id: id
           pricing_source: none
@@ -43509,6 +43783,9 @@ components:
             model: model
             selector: selector
             pricing: ""
+          endpoints:
+          - /chat/completions
+          - /chat/completions
           created: 6
           deployment_managed: false
           reasoning: ""
@@ -43521,6 +43798,7 @@ components:
           private_only: true
           release_date: release_date
           name: name
+          own_key: true
           knowledge_cutoff: knowledge_cutoff
           id: id
           pricing_source: none
@@ -43840,6 +44118,9 @@ components:
           model: model
           selector: selector
           pricing: ""
+        endpoints:
+        - /chat/completions
+        - /chat/completions
         created: 6
         deployment_managed: false
         reasoning: ""
@@ -43852,6 +44133,7 @@ components:
         private_only: true
         release_date: release_date
         name: name
+        own_key: true
         knowledge_cutoff: knowledge_cutoff
         id: id
         pricing_source: none
@@ -43878,6 +44160,27 @@ components:
         description:
           nullable: true
           type: string
+        endpoints:
+          description: "The routes, below the API base, that models.dev says the offering\
+            \ tried first takes. Listed under a catalog id only."
+          items:
+            enum:
+            - /chat/completions
+            - /responses
+            - /messages
+            - /images/generations
+            - /images/edits
+            - /embeddings
+            - /audio/speech
+            - /audio/transcriptions
+            - /systemone
+            - /rerank
+            - /decisions
+            - /moderations
+            - /videos
+            type: string
+          nullable: true
+          type: array
         id:
           title: Id
           type: string
@@ -43894,6 +44197,13 @@ components:
           default: model
           title: Object
           type: string
+        own_key:
+          description: "Whether a request for this model is tried first on the organization's\
+            \ own provider key. It can still fall back to an offering that needs funds\
+            \ here, as when the key is failing. Sent only where it is true, to a caller\
+            \ acting in one workspace."
+          nullable: true
+          type: boolean
         owned_by:
           title: Owned By
           type: string
@@ -47245,6 +47555,122 @@ components:
       - count
       - data
       title: OrganizationModelPricingsPublic
+    OrganizationProviderFiltersPublic:
+      example:
+        allowed_providers:
+        - allowed_providers
+        - allowed_providers
+        blocked_providers:
+        - blocked_providers
+        - blocked_providers
+        blocked_vendors:
+        - blocked_vendors
+        - blocked_vendors
+        version: version
+        allowed_vendors:
+        - allowed_vendors
+        - allowed_vendors
+      properties:
+        allowed_providers:
+          description: Null allows every provider.
+          items:
+            type: string
+          nullable: true
+          type: array
+        allowed_vendors:
+          description: Null allows every model maker.
+          items:
+            type: string
+          nullable: true
+          type: array
+        blocked_providers:
+          items:
+            type: string
+          title: Blocked Providers
+          type: array
+        blocked_vendors:
+          items:
+            type: string
+          title: Blocked Vendors
+          type: array
+        version:
+          description: Identifies the organization and the saved list values.
+          nullable: true
+          type: string
+      title: OrganizationProviderFiltersPublic
+    OrganizationProviderFiltersRequest:
+      description: What one organization allows and blocks for every workspace in
+        it.
+      example:
+        allowed_providers:
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        blocked_providers:
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        blocked_vendors:
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        expected_version: expected_version
+        allowed_vendors:
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+      properties:
+        allowed_providers:
+          description: "Only these providers serve requests here, whichever source\
+            \ pays: a hosted provider by its name, with a region folded to its provider,\
+            \ and an organization key by its provider type. A provider added later\
+            \ stays off until it is listed. Null or empty allows every provider; omitting\
+            \ the field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        allowed_vendors:
+          description: "Only models these makers built are served here, on any provider:\
+            \ the catalog's `vendor`. Null or empty allows every maker; omitting the\
+            \ field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_providers:
+          description: "These providers never serve requests here, including through\
+            \ the organization's own keys. Null or empty blocks none; omitting the\
+            \ field keeps the stored list. A name may not be on both lists."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_vendors:
+          description: "Models these makers built are never served here, on any provider.\
+            \ Null or empty blocks none; omitting the field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        expected_version:
+          description: Version of the owner and lists being edited. A stale version
+            returns 409.
+          nullable: true
+          type: string
+      title: OrganizationProviderFiltersRequest
     OrganizationPublic:
       example:
         updated_at: 2000-01-23T04:56:07.000+00:00
@@ -49742,6 +50168,190 @@ components:
       - count
       - data
       title: ProviderEndpointsPublic
+    ProviderFilterLists:
+      properties:
+        allowed_providers:
+          description: Null allows every provider.
+          items:
+            type: string
+          nullable: true
+          type: array
+        allowed_vendors:
+          description: Null allows every model maker.
+          items:
+            type: string
+          nullable: true
+          type: array
+        blocked_providers:
+          items:
+            type: string
+          title: Blocked Providers
+          type: array
+        blocked_vendors:
+          items:
+            type: string
+          title: Blocked Vendors
+          type: array
+      title: ProviderFilterLists
+    ProviderFilterOption:
+      example:
+        provider_type: provider_type
+        sources:
+        - hosted
+        - hosted
+        model_count: 6
+        name: name
+        display_name: display_name
+      properties:
+        display_name:
+          title: Display Name
+          type: string
+        model_count:
+          description: "Catalog models it offers this organization, before any filter."
+          title: Model Count
+          type: integer
+        name:
+          description: "What a filter list stores: a hosted provider's name, or a\
+            \ key's slug. A key's provider type also matches it, so a list may hold\
+            \ one key or every key of a type."
+          title: Name
+          type: string
+        provider_type:
+          description: Provider type that also matches an organization key by slug.
+          nullable: true
+          type: string
+        sources:
+          description: "Who pays for it here, sorted."
+          items:
+            $ref: "#/components/schemas/ProviderFilterSource"
+          title: Sources
+          type: array
+      required:
+      - display_name
+      - model_count
+      - name
+      - sources
+      title: ProviderFilterOption
+    ProviderFilterPreview:
+      description: "What the organization could call with the filters sent, and every\
+        \ provider and maker they can name."
+      example:
+        total_models: 1
+        vendors:
+        - model_count: 5
+          name: name
+        - model_count: 5
+          name: name
+        providers:
+        - provider_type: provider_type
+          sources:
+          - hosted
+          - hosted
+          model_count: 6
+          name: name
+          display_name: display_name
+        - provider_type: provider_type
+          sources:
+          - hosted
+          - hosted
+          model_count: 6
+          name: name
+          display_name: display_name
+        kept_models: 0
+      properties:
+        kept_models:
+          description: "Of those, the ones at least one offering the filters admit\
+            \ serves."
+          title: Kept Models
+          type: integer
+        providers:
+          items:
+            $ref: "#/components/schemas/ProviderFilterOption"
+          title: Providers
+          type: array
+        total_models:
+          description: Catalog models the organization reaches before any provider
+            filter.
+          title: Total Models
+          type: integer
+        vendors:
+          items:
+            $ref: "#/components/schemas/VendorFilterOption"
+          title: Vendors
+          type: array
+      required:
+      - kept_models
+      - providers
+      - total_models
+      - vendors
+      title: ProviderFilterPreview
+    ProviderFilterPreviewRequest:
+      description: Filters to try on an organization's catalog without saving them.
+      example:
+        workspace_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        allowed_providers:
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        blocked_providers:
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        blocked_vendors:
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        allowed_vendors:
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+      properties:
+        allowed_providers:
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        allowed_vendors:
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_providers:
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_vendors:
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        workspace_id:
+          description: "Try the lists on this workspace, counting from what the organization's\
+            \ saved filters leave it. Omitted, they are tried on the organization."
+          format: uuid
+          nullable: true
+          type: string
+      title: ProviderFilterPreviewRequest
+    ProviderFilterSource:
+      enum:
+      - hosted
+      - own_key
+      - configured
+      title: ProviderFilterSource
+      type: string
     ProviderHealthResponse:
       description: |-
         Provider connectivity across the whole gateway, for the health monitor.
@@ -52555,9 +53165,10 @@ components:
       - ok
       title: SearchToolTestResponse
     SearchToolsResponse:
-      description: "Every search instance ``POST /api/v1/search`` can name, or every\
-        \ fetch instance, by where it came from."
+      description: A page of stored instances and all config instances for the requested
+        kind.
       example:
+        stored_total: 5
         stored:
         - fetch_tool: fetch_tool
           last4: last4
@@ -52589,6 +53200,7 @@ components:
           name: name
           options:
             key: ""
+        has_more: true
         config:
         - fetch_tool: fetch_tool
           provider: provider
@@ -52614,14 +53226,24 @@ components:
             $ref: "#/components/schemas/ConfigSearchToolSchema"
           title: Config
           type: array
+        has_more:
+          description: Whether more stored instances follow this page.
+          title: Has More
+          type: boolean
         stored:
           items:
             $ref: "#/components/schemas/ListedSearchToolSchema"
           title: Stored
           type: array
+        stored_total:
+          description: Total number of stored instances of the requested kind.
+          title: Stored Total
+          type: integer
       required:
       - config
+      - has_more
       - stored
+      - stored_total
       title: SearchToolsResponse
     SelectorIndexResponse:
       description: What the rebuilt index knows.
@@ -58556,6 +59178,23 @@ components:
           nullable: true
           type: string
       title: VectorStoreUpdateRequest
+    VendorFilterOption:
+      example:
+        model_count: 5
+        name: name
+      properties:
+        model_count:
+          title: Model Count
+          type: integer
+        name:
+          description: "The maker as the catalog names it, which is what a maker list\
+            \ stores."
+          title: Name
+          type: string
+      required:
+      - model_count
+      - name
+      title: VendorFilterOption
     VerifyEmailRequest:
       example:
         password: password
@@ -60719,6 +61358,156 @@ components:
       - count
       - data
       title: WorkspaceMembersPublic
+    WorkspaceProviderFiltersPublic:
+      example:
+        blocked_hosted_providers:
+          key: organization
+        blocked_keys:
+          key: organization
+        organization: ""
+        allowed_providers:
+        - allowed_providers
+        - allowed_providers
+        blocked_providers:
+        - blocked_providers
+        - blocked_providers
+        blocked_vendors:
+        - blocked_vendors
+        - blocked_vendors
+        version: version
+        allowed_vendors:
+        - allowed_vendors
+        - allowed_vendors
+      properties:
+        allowed_providers:
+          description: Null allows every provider.
+          items:
+            type: string
+          nullable: true
+          type: array
+        allowed_vendors:
+          description: Null allows every model maker.
+          items:
+            type: string
+          nullable: true
+          type: array
+        blocked_hosted_providers:
+          additionalProperties:
+            enum:
+            - organization
+            - workspace
+            type: string
+          description: "Hosted providers the provider lists keep from the workspace,\
+            \ by name, with the level that does: the organization's wherever both\
+            \ do."
+          title: Blocked Hosted Providers
+        blocked_keys:
+          additionalProperties:
+            enum:
+            - organization
+            - workspace
+            type: string
+          description: "Organization provider keys the provider lists keep from the\
+            \ workspace, by key id, as above."
+          title: Blocked Keys
+        blocked_providers:
+          items:
+            type: string
+          title: Blocked Providers
+          type: array
+        blocked_vendors:
+          items:
+            type: string
+          title: Blocked Vendors
+          type: array
+        organization:
+          allOf:
+          - $ref: "#/components/schemas/ProviderFilterLists"
+          description: "The organization's lists, which apply to the workspace and\
+            \ cannot be changed here."
+        version:
+          description: Identifies the workspace and its saved list values.
+          title: Version
+          type: string
+      required:
+      - blocked_hosted_providers
+      - blocked_keys
+      - organization
+      - version
+      title: WorkspaceProviderFiltersPublic
+    WorkspaceProviderFiltersRequest:
+      description: "What one workspace allows and blocks, inside what its organization\
+        \ allows."
+      example:
+        allowed_providers:
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        - allowed_providers
+        blocked_providers:
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        - blocked_providers
+        blocked_vendors:
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        - blocked_vendors
+        expected_version: expected_version
+        allowed_vendors:
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+        - allowed_vendors
+      properties:
+        allowed_providers:
+          description: "Only these providers serve requests here, whichever source\
+            \ pays: a hosted provider by its name, with a region folded to its provider,\
+            \ and an organization key by its provider type. A provider added later\
+            \ stays off until it is listed. Null or empty allows every provider; omitting\
+            \ the field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        allowed_vendors:
+          description: "Only models these makers built are served here, on any provider:\
+            \ the catalog's `vendor`. Null or empty allows every maker; omitting the\
+            \ field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_providers:
+          description: "These providers never serve requests here, including through\
+            \ the organization's own keys. Null or empty blocks none; omitting the\
+            \ field keeps the stored list. A name may not be on both lists."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        blocked_vendors:
+          description: "Models these makers built are never served here, on any provider.\
+            \ Null or empty blocks none; omitting the field keeps the stored list."
+          items:
+            type: string
+          maxItems: 300
+          nullable: true
+          type: array
+        expected_version:
+          description: Version of the owner and lists being edited. A stale version
+            returns 409.
+          nullable: true
+          type: string
+      title: WorkspaceProviderFiltersRequest
     WorkspaceProviderKeyOverridePublic:
       description: "The effective view for one workspace+key: raw override flags plus\
         \ the resolution."
