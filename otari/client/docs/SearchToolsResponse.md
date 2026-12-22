@@ -5,13 +5,15 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Config** | [**[]ConfigSearchToolSchema**](ConfigSearchToolSchema.md) |  | 
+**HasMore** | **bool** | Whether more stored instances follow this page. | 
 **Stored** | [**[]ListedSearchToolSchema**](ListedSearchToolSchema.md) |  | 
+**StoredTotal** | **int32** | Total number of stored instances of the requested kind. | 
 
 ## Methods
 
 ### NewSearchToolsResponse
 
-`func NewSearchToolsResponse(config []ConfigSearchToolSchema, stored []ListedSearchToolSchema, ) *SearchToolsResponse`
+`func NewSearchToolsResponse(config []ConfigSearchToolSchema, hasMore bool, stored []ListedSearchToolSchema, storedTotal int32, ) *SearchToolsResponse`
 
 NewSearchToolsResponse instantiates a new SearchToolsResponse object
 This constructor will assign default values to properties that have it defined,
@@ -46,6 +48,26 @@ and a boolean to check if the value has been set.
 SetConfig sets Config field to given value.
 
 
+### GetHasMore
+
+`func (o *SearchToolsResponse) GetHasMore() bool`
+
+GetHasMore returns the HasMore field if non-nil, zero value otherwise.
+
+### GetHasMoreOk
+
+`func (o *SearchToolsResponse) GetHasMoreOk() (*bool, bool)`
+
+GetHasMoreOk returns a tuple with the HasMore field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHasMore
+
+`func (o *SearchToolsResponse) SetHasMore(v bool)`
+
+SetHasMore sets HasMore field to given value.
+
+
 ### GetStored
 
 `func (o *SearchToolsResponse) GetStored() []ListedSearchToolSchema`
@@ -64,6 +86,26 @@ and a boolean to check if the value has been set.
 `func (o *SearchToolsResponse) SetStored(v []ListedSearchToolSchema)`
 
 SetStored sets Stored field to given value.
+
+
+### GetStoredTotal
+
+`func (o *SearchToolsResponse) GetStoredTotal() int32`
+
+GetStoredTotal returns the StoredTotal field if non-nil, zero value otherwise.
+
+### GetStoredTotalOk
+
+`func (o *SearchToolsResponse) GetStoredTotalOk() (*int32, bool)`
+
+GetStoredTotalOk returns a tuple with the StoredTotal field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStoredTotal
+
+`func (o *SearchToolsResponse) SetStoredTotal(v int32)`
+
+SetStoredTotal sets StoredTotal field to given value.
 
 
 

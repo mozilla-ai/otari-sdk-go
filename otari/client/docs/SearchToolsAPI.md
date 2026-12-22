@@ -152,7 +152,7 @@ Name | Type | Description  | Notes
 
 ## SearchToolsListAllSearchTools
 
-> SearchToolsResponse SearchToolsListAllSearchTools(ctx).Kind(kind).Execute()
+> SearchToolsResponse SearchToolsListAllSearchTools(ctx).Kind(kind).Skip(skip).Limit(limit).Execute()
 
 List All Search Tools
 
@@ -172,10 +172,12 @@ import (
 
 func main() {
 	kind := "kind_example" // string | Which instances to list: 'search' (the default) or 'fetch'. (optional) (default to "search")
+	skip := int32(56) // int32 | Number of stored tools to skip (optional) (default to 0)
+	limit := int32(56) // int32 | Maximum number of stored tools per page (optional) (default to 1000)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.SearchToolsAPI.SearchToolsListAllSearchTools(context.Background()).Kind(kind).Execute()
+	resp, r, err := apiClient.SearchToolsAPI.SearchToolsListAllSearchTools(context.Background()).Kind(kind).Skip(skip).Limit(limit).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `SearchToolsAPI.SearchToolsListAllSearchTools``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -197,6 +199,8 @@ Other parameters are passed through a pointer to a apiSearchToolsListAllSearchTo
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **kind** | **string** | Which instances to list: &#39;search&#39; (the default) or &#39;fetch&#39;. | [default to &quot;search&quot;]
+ **skip** | **int32** | Number of stored tools to skip | [default to 0]
+ **limit** | **int32** | Maximum number of stored tools per page | [default to 1000]
 
 ### Return type
 

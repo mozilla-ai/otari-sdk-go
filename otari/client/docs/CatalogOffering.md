@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **DataLocations** | Pointer to **[]string** | Where a &#x60;hosted&#x60; offering&#39;s provider keeps request data, one entry per place it may serve from, distinct and sorted; empty where it declares none and for every other offering. | [optional] 
 **Discovered** | **bool** | Whether the provider itself reported this model. | 
 **Endpoints** | Pointer to **[]string** | The Otari routes its models.dev protocols map to, below the API base, in models.dev&#39;s order. &#x60;/decisions&#x60; and &#x60;/systemone&#x60; take only a &#x60;decision_providers&#x60; selector, not this one. Empty when not known: models.dev has no entry for the offering, or names no protocol Otari serves. | [optional] 
+**FilteredBy** | Pointer to **NullableString** | Whose filters exclude a &#x60;provider_filtered&#x60; offering: the organization&#39;s wherever both do. | [optional] 
 **MaxOutputTokens** | Pointer to **NullableInt32** |  | [optional] 
 **MetadataInputPricePerMillion** | Pointer to **NullableFloat32** | What the live models.dev catalog lists this provider charging. The default is billed from the accepted models.dev snapshot, which can lag the live catalog, so a difference means a price update is waiting for review. | [optional] 
 **MetadataOutputPricePerMillion** | Pointer to **NullableFloat32** |  | [optional] 
@@ -18,6 +19,7 @@ Name | Type | Description | Notes
 **Pricing** | Pointer to [**NullableModelPricingInfo**](ModelPricingInfo.md) |  | [optional] 
 **PrivateInference** | Pointer to [**NullablePrivateInference**](PrivateInference.md) | Set where the provider serves the model inside attested enclaves: the client calls the &#x60;relay&#x60; with the request encrypted for the enclave, Otari cannot read it, and a plain request never reaches it. Whether a workspace may use it is its organization&#39;s private inference setting. | [optional] 
 **Provider** | **string** | The provider instance the selector names. | 
+**ProviderFiltered** | Pointer to **bool** | Whether the organization&#39;s or the workspace&#39;s provider or model maker filters exclude this offering. A filtered offering is listed so the page can say why it is not used, and never serves. | [optional] [default to false]
 **ProviderType** | **string** | The any-llm implementation behind the instance. | 
 **Quantization** | Pointer to **NullableString** | From the provider&#39;s id, when it names one. | [optional] 
 **Selector** | **string** | What to send as &#x60;model&#x60;, in &#x60;instance:model&#x60; form. | 
@@ -169,6 +171,41 @@ SetEndpoints sets Endpoints field to given value.
 
 HasEndpoints returns a boolean if a field has been set.
 
+### GetFilteredBy
+
+`func (o *CatalogOffering) GetFilteredBy() string`
+
+GetFilteredBy returns the FilteredBy field if non-nil, zero value otherwise.
+
+### GetFilteredByOk
+
+`func (o *CatalogOffering) GetFilteredByOk() (*string, bool)`
+
+GetFilteredByOk returns a tuple with the FilteredBy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFilteredBy
+
+`func (o *CatalogOffering) SetFilteredBy(v string)`
+
+SetFilteredBy sets FilteredBy field to given value.
+
+### HasFilteredBy
+
+`func (o *CatalogOffering) HasFilteredBy() bool`
+
+HasFilteredBy returns a boolean if a field has been set.
+
+### SetFilteredByNil
+
+`func (o *CatalogOffering) SetFilteredByNil(b bool)`
+
+ SetFilteredByNil sets the value for FilteredBy to be an explicit nil
+
+### UnsetFilteredBy
+`func (o *CatalogOffering) UnsetFilteredBy()`
+
+UnsetFilteredBy ensures that no value is present for FilteredBy, not even an explicit nil
 ### GetMaxOutputTokens
 
 `func (o *CatalogOffering) GetMaxOutputTokens() int32`
@@ -468,6 +505,31 @@ and a boolean to check if the value has been set.
 
 SetProvider sets Provider field to given value.
 
+
+### GetProviderFiltered
+
+`func (o *CatalogOffering) GetProviderFiltered() bool`
+
+GetProviderFiltered returns the ProviderFiltered field if non-nil, zero value otherwise.
+
+### GetProviderFilteredOk
+
+`func (o *CatalogOffering) GetProviderFilteredOk() (*bool, bool)`
+
+GetProviderFilteredOk returns a tuple with the ProviderFiltered field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetProviderFiltered
+
+`func (o *CatalogOffering) SetProviderFiltered(v bool)`
+
+SetProviderFiltered sets ProviderFiltered field to given value.
+
+### HasProviderFiltered
+
+`func (o *CatalogOffering) HasProviderFiltered() bool`
+
+HasProviderFiltered returns a boolean if a field has been set.
 
 ### GetProviderType
 

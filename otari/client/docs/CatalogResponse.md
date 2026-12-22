@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **DefaultPricing** | **bool** | Whether an unpriced model is metered at the models.dev default. | 
 **DefaultsAsOf** | **NullableTime** | When the accepted models.dev snapshot, which the defaults are billed from, was taken. Null while the bundled snapshot serves. | 
 **Facets** | Pointer to [**NullableCatalogFacets**](CatalogFacets.md) | Present when include_facets is requested. | [optional] 
+**HiddenByProviderFilters** | Pointer to **int32** | How many models the organization&#39;s and workspace&#39;s provider and model maker filters hide, before the request&#39;s own filters. Zero where neither sets any. | [optional] [default to 0]
 **MetadataAvailable** | **bool** | False when models.dev could not be read; descriptions are then absent. | 
 **Models** | [**[]CatalogModelSummary**](CatalogModelSummary.md) |  | 
 
@@ -135,6 +136,31 @@ HasFacets returns a boolean if a field has been set.
 `func (o *CatalogResponse) UnsetFacets()`
 
 UnsetFacets ensures that no value is present for Facets, not even an explicit nil
+### GetHiddenByProviderFilters
+
+`func (o *CatalogResponse) GetHiddenByProviderFilters() int32`
+
+GetHiddenByProviderFilters returns the HiddenByProviderFilters field if non-nil, zero value otherwise.
+
+### GetHiddenByProviderFiltersOk
+
+`func (o *CatalogResponse) GetHiddenByProviderFiltersOk() (*int32, bool)`
+
+GetHiddenByProviderFiltersOk returns a tuple with the HiddenByProviderFilters field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHiddenByProviderFilters
+
+`func (o *CatalogResponse) SetHiddenByProviderFilters(v int32)`
+
+SetHiddenByProviderFilters sets HiddenByProviderFilters field to given value.
+
+### HasHiddenByProviderFilters
+
+`func (o *CatalogResponse) HasHiddenByProviderFilters() bool`
+
+HasHiddenByProviderFilters returns a boolean if a field has been set.
+
 ### GetMetadataAvailable
 
 `func (o *CatalogResponse) GetMetadataAvailable() bool`

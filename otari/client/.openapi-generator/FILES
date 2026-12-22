@@ -45,6 +45,7 @@ api_organization_guardrail_definitions.go
 api_organization_guardrails.go
 api_organization_keys.go
 api_organization_pricing.go
+api_organization_provider_filters.go
 api_organization_sso.go
 api_organization_traces.go
 api_organization_usage.go
@@ -878,6 +879,9 @@ docs/OrganizationModelPricingPublic.md
 docs/OrganizationModelPricingUpdate.md
 docs/OrganizationModelPricingsPublic.md
 docs/OrganizationPricingAPI.md
+docs/OrganizationProviderFiltersAPI.md
+docs/OrganizationProviderFiltersPublic.md
+docs/OrganizationProviderFiltersRequest.md
 docs/OrganizationPublic.md
 docs/OrganizationRefusal.md
 docs/OrganizationScopedBudgetCreate.md
@@ -949,6 +953,11 @@ docs/ProviderEndpointPublic.md
 docs/ProviderEndpointUpdateRequest.md
 docs/ProviderEndpointsAPI.md
 docs/ProviderEndpointsPublic.md
+docs/ProviderFilterLists.md
+docs/ProviderFilterOption.md
+docs/ProviderFilterPreview.md
+docs/ProviderFilterPreviewRequest.md
+docs/ProviderFilterSource.md
 docs/ProviderHealthResponse.md
 docs/ProviderHealthSchema.md
 docs/ProviderHealthSummary.md
@@ -1174,6 +1183,7 @@ docs/VectorStoreSearchResult.md
 docs/VectorStoreSearchResultsPage.md
 docs/VectorStoreUpdateRequest.md
 docs/VectorStoresAPI.md
+docs/VendorFilterOption.md
 docs/VerifyEmailRequest.md
 docs/VerifyEmailResponse.md
 docs/VideoError.md
@@ -1221,6 +1231,8 @@ docs/WorkspaceMemberBudgetPolicyPublic.md
 docs/WorkspaceMemberBudgetPolicyUpdate.md
 docs/WorkspaceMemberPublic.md
 docs/WorkspaceMembersPublic.md
+docs/WorkspaceProviderFiltersPublic.md
+docs/WorkspaceProviderFiltersRequest.md
 docs/WorkspaceProviderKeyOverridePublic.md
 docs/WorkspaceProviderKeyOverrideRequest.md
 docs/WorkspaceProviderKeyOverridesPublic.md
@@ -1993,6 +2005,8 @@ model_organization_model_pricing_create.go
 model_organization_model_pricing_public.go
 model_organization_model_pricing_update.go
 model_organization_model_pricings_public.go
+model_organization_provider_filters_public.go
+model_organization_provider_filters_request.go
 model_organization_public.go
 model_organization_refusal.go
 model_organization_scoped_budget_create.go
@@ -2054,6 +2068,11 @@ model_provider_endpoint_create_request.go
 model_provider_endpoint_public.go
 model_provider_endpoint_update_request.go
 model_provider_endpoints_public.go
+model_provider_filter_lists.go
+model_provider_filter_option.go
+model_provider_filter_preview.go
+model_provider_filter_preview_request.go
+model_provider_filter_source.go
 model_provider_health_response.go
 model_provider_health_schema.go
 model_provider_health_summary.go
@@ -2260,6 +2279,7 @@ model_vector_store_search_request.go
 model_vector_store_search_result.go
 model_vector_store_search_results_page.go
 model_vector_store_update_request.go
+model_vendor_filter_option.go
 model_verify_email_request.go
 model_verify_email_response.go
 model_video_error.go
@@ -2301,6 +2321,8 @@ model_workspace_member_budget_policy_public.go
 model_workspace_member_budget_policy_update.go
 model_workspace_member_public.go
 model_workspace_members_public.go
+model_workspace_provider_filters_public.go
+model_workspace_provider_filters_request.go
 model_workspace_provider_key_override_public.go
 model_workspace_provider_key_override_request.go
 model_workspace_provider_key_overrides_public.go
@@ -2361,6 +2383,7 @@ test/api_organization_guardrail_definitions_test.go
 test/api_organization_guardrails_test.go
 test/api_organization_keys_test.go
 test/api_organization_pricing_test.go
+test/api_organization_provider_filters_test.go
 test/api_organization_sso_test.go
 test/api_organization_traces_test.go
 test/api_organization_usage_test.go

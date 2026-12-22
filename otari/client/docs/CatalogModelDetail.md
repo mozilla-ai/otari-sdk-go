@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **Description** | Pointer to **NullableString** | models.dev&#39;s, from the offering that named the model. | [optional] 
 **Discovered** | **bool** | Whether any offering was discovered from its provider. | 
 **Family** | Pointer to **NullableString** |  | [optional] 
+**HiddenByProviderFilters** | Pointer to **bool** | Whether the organization&#39;s or workspace&#39;s filters exclude every offering, so the model cannot be called. The prices are then every offering&#39;s. | [optional] [default to false]
 **Id** | **string** | The catalog id, vendor-qualified where the vendor is known: &#x60;z-ai/glm-5.3&#x60;, else the bare slug. | 
 **InputModalities** | **[]string** |  | 
 **KnowledgeCutoff** | Pointer to **NullableString** |  | [optional] 
@@ -291,6 +292,31 @@ HasFamily returns a boolean if a field has been set.
 `func (o *CatalogModelDetail) UnsetFamily()`
 
 UnsetFamily ensures that no value is present for Family, not even an explicit nil
+### GetHiddenByProviderFilters
+
+`func (o *CatalogModelDetail) GetHiddenByProviderFilters() bool`
+
+GetHiddenByProviderFilters returns the HiddenByProviderFilters field if non-nil, zero value otherwise.
+
+### GetHiddenByProviderFiltersOk
+
+`func (o *CatalogModelDetail) GetHiddenByProviderFiltersOk() (*bool, bool)`
+
+GetHiddenByProviderFiltersOk returns a tuple with the HiddenByProviderFilters field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHiddenByProviderFilters
+
+`func (o *CatalogModelDetail) SetHiddenByProviderFilters(v bool)`
+
+SetHiddenByProviderFilters sets HiddenByProviderFilters field to given value.
+
+### HasHiddenByProviderFilters
+
+`func (o *CatalogModelDetail) HasHiddenByProviderFilters() bool`
+
+HasHiddenByProviderFilters returns a boolean if a field has been set.
+
 ### GetId
 
 `func (o *CatalogModelDetail) GetId() string`
