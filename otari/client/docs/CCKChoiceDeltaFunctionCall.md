@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Arguments** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**Arguments** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Name** | Pointer to **NullableString** |  | [optional] 
 
 ## Methods

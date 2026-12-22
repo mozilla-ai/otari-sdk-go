@@ -5,9 +5,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Content** | Pointer to **NullableString** |  | [optional] 
-**EncryptedContent** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**EncryptedContent** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Type** | **string** |  | 
-**Signature** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**Signature** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **ToolChanges** | Pointer to [**[]MRBetaCompactionBlockToolChangesInner**](MRBetaCompactionBlockToolChangesInner.md) |  | [optional] 
 
 ## Methods

@@ -4,8 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**B64Json** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
-**RevisedPrompt** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**B64Json** | Pointer to **NullableString** | Only changes to this row. | [optional] 
+**RevisedPrompt** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Url** | Pointer to **NullableString** |  | [optional] 
 
 ## Methods

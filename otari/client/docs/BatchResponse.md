@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **CancelledAt** | Pointer to **NullableInt32** | Filter to a single failure status code (e.g. 429 for provider rate limits, 402 for missing-pricing rejections). Only error rows carry one, so this filter also restricts to status&#x3D;&#39;error&#39; unless &#39;status&#39; is given explicitly | [optional] 
 **CancellingAt** | Pointer to **NullableInt32** | Filter to a single failure status code (e.g. 429 for provider rate limits, 402 for missing-pricing rejections). Only error rows carry one, so this filter also restricts to status&#x3D;&#39;error&#39; unless &#39;status&#39; is given explicitly | [optional] 
 **CompletedAt** | Pointer to **NullableInt32** |  | [optional] 
-**ErrorFileId** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**ErrorFileId** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Errors** | Pointer to [**NullableBATCHErrors**](BATCHErrors.md) |  | [optional] 
 **ExpiredAt** | Pointer to **NullableInt32** | Filter to a single failure status code (e.g. 429 for provider rate limits, 402 for missing-pricing rejections). Only error rows carry one, so this filter also restricts to status&#x3D;&#39;error&#39; unless &#39;status&#39; is given explicitly | [optional] 
 **ExpiresAt** | Pointer to **NullableInt32** |  | [optional] 
@@ -23,7 +23,7 @@ Name | Type | Description | Notes
 **InProgressAt** | Pointer to **NullableInt32** | Filter to a single failure status code (e.g. 429 for provider rate limits, 402 for missing-pricing rejections). Only error rows carry one, so this filter also restricts to status&#x3D;&#39;error&#39; unless &#39;status&#39; is given explicitly | [optional] 
 **Metadata** | Pointer to **map[string]string** |  | [optional] 
 **Model** | Pointer to **NullableString** |  | [optional] 
-**OutputFileId** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**OutputFileId** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **RequestCounts** | Pointer to [**NullableBATCHBatchRequestCounts**](BATCHBatchRequestCounts.md) |  | [optional] 
 **Usage** | Pointer to [**NullableBATCHBatchUsage**](BATCHBatchUsage.md) |  | [optional] 
 **Provider** | **string** | Provider instance that owns the batch. | 

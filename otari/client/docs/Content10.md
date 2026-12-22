@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **ErrorCode** | **string** |  | 
 **Type** | **string** |  | 
 **Content** | [**MRBetaDocumentBlock**](MRBetaDocumentBlock.md) |  | 
-**RetrievedAt** | Pointer to **string** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**RetrievedAt** | Pointer to **string** | Only changes to this row. | [optional] 
 **Url** | **string** |  | 
 
 ## Methods

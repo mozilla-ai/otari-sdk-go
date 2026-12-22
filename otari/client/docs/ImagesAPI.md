@@ -102,9 +102,9 @@ func main() {
 	image2 := []string{"Inner_example"} // []string | Same as image. (optional)
 	mask := "mask_example" // string | Where to edit: the transparent areas of this PNG. (optional)
 	n := int32(56) // int32 |  (optional)
-	quality := "quality_example" // string | Filter to a single event type or metric name (e.g. 'tool_result', 'claude_code.commit.count') (optional)
+	quality := "quality_example" // string | Only changes to this row. (optional)
 	responseFormat := "responseFormat_example" // string |  (optional)
-	size := "size_example" // string | Filter to a single event type or metric name (e.g. 'tool_result', 'claude_code.commit.count') (optional)
+	size := "size_example" // string | Only changes to this row. (optional)
 	user := "user_example" // string |  (optional)
 
 	configuration := openapiclient.NewConfiguration()
@@ -136,9 +136,9 @@ Name | Type | Description  | Notes
  **image2** | **[]string** | Same as image. | 
  **mask** | **string** | Where to edit: the transparent areas of this PNG. | 
  **n** | **int32** |  | 
- **quality** | **string** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | 
+ **quality** | **string** | Only changes to this row. | 
  **responseFormat** | **string** |  | 
- **size** | **string** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | 
+ **size** | **string** | Only changes to this row. | 
  **user** | **string** |  | 
 
 ### Return type

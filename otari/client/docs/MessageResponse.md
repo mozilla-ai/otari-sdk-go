@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **Role** | **string** |  | 
 **StopDetails** | Pointer to [**NullableMRRefusalStopDetails**](MRRefusalStopDetails.md) |  | [optional] 
 **StopReason** | Pointer to **NullableString** |  | [optional] 
-**StopSequence** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**StopSequence** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Type** | **string** |  | 
 **Usage** | [**MRMessageUsage**](MRMessageUsage.md) |  | 
 **RequestId** | Pointer to **NullableString** |  | [optional] 

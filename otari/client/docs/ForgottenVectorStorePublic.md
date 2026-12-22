@@ -8,10 +8,13 @@ Name | Type | Description | Notes
 **CollectionNames** | **[]string** |  | 
 **ConnectionId** | **NullableString** |  | 
 **CreatedBy** | **NullableString** |  | 
+**FileId** | Pointer to **NullableString** |  | [optional] 
 **ForgottenAt** | **time.Time** |  | 
 **ForgottenBy** | **string** |  | 
+**Generations** | Pointer to **[]string** |  | [optional] 
 **Id** | **string** |  | 
 **Provider** | **string** |  | 
+**Reason** | Pointer to [**NullableRemovalGivenUp**](RemovalGivenUp.md) |  | [optional] 
 **VectorStoreId** | **string** |  | 
 **VectorStoreName** | **NullableString** |  | 
 **Visibility** | **string** |  | 
@@ -146,6 +149,41 @@ SetCreatedBy sets CreatedBy field to given value.
 `func (o *ForgottenVectorStorePublic) UnsetCreatedBy()`
 
 UnsetCreatedBy ensures that no value is present for CreatedBy, not even an explicit nil
+### GetFileId
+
+`func (o *ForgottenVectorStorePublic) GetFileId() string`
+
+GetFileId returns the FileId field if non-nil, zero value otherwise.
+
+### GetFileIdOk
+
+`func (o *ForgottenVectorStorePublic) GetFileIdOk() (*string, bool)`
+
+GetFileIdOk returns a tuple with the FileId field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFileId
+
+`func (o *ForgottenVectorStorePublic) SetFileId(v string)`
+
+SetFileId sets FileId field to given value.
+
+### HasFileId
+
+`func (o *ForgottenVectorStorePublic) HasFileId() bool`
+
+HasFileId returns a boolean if a field has been set.
+
+### SetFileIdNil
+
+`func (o *ForgottenVectorStorePublic) SetFileIdNil(b bool)`
+
+ SetFileIdNil sets the value for FileId to be an explicit nil
+
+### UnsetFileId
+`func (o *ForgottenVectorStorePublic) UnsetFileId()`
+
+UnsetFileId ensures that no value is present for FileId, not even an explicit nil
 ### GetForgottenAt
 
 `func (o *ForgottenVectorStorePublic) GetForgottenAt() time.Time`
@@ -186,6 +224,41 @@ and a boolean to check if the value has been set.
 SetForgottenBy sets ForgottenBy field to given value.
 
 
+### GetGenerations
+
+`func (o *ForgottenVectorStorePublic) GetGenerations() []string`
+
+GetGenerations returns the Generations field if non-nil, zero value otherwise.
+
+### GetGenerationsOk
+
+`func (o *ForgottenVectorStorePublic) GetGenerationsOk() (*[]string, bool)`
+
+GetGenerationsOk returns a tuple with the Generations field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGenerations
+
+`func (o *ForgottenVectorStorePublic) SetGenerations(v []string)`
+
+SetGenerations sets Generations field to given value.
+
+### HasGenerations
+
+`func (o *ForgottenVectorStorePublic) HasGenerations() bool`
+
+HasGenerations returns a boolean if a field has been set.
+
+### SetGenerationsNil
+
+`func (o *ForgottenVectorStorePublic) SetGenerationsNil(b bool)`
+
+ SetGenerationsNil sets the value for Generations to be an explicit nil
+
+### UnsetGenerations
+`func (o *ForgottenVectorStorePublic) UnsetGenerations()`
+
+UnsetGenerations ensures that no value is present for Generations, not even an explicit nil
 ### GetId
 
 `func (o *ForgottenVectorStorePublic) GetId() string`
@@ -226,6 +299,41 @@ and a boolean to check if the value has been set.
 SetProvider sets Provider field to given value.
 
 
+### GetReason
+
+`func (o *ForgottenVectorStorePublic) GetReason() RemovalGivenUp`
+
+GetReason returns the Reason field if non-nil, zero value otherwise.
+
+### GetReasonOk
+
+`func (o *ForgottenVectorStorePublic) GetReasonOk() (*RemovalGivenUp, bool)`
+
+GetReasonOk returns a tuple with the Reason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReason
+
+`func (o *ForgottenVectorStorePublic) SetReason(v RemovalGivenUp)`
+
+SetReason sets Reason field to given value.
+
+### HasReason
+
+`func (o *ForgottenVectorStorePublic) HasReason() bool`
+
+HasReason returns a boolean if a field has been set.
+
+### SetReasonNil
+
+`func (o *ForgottenVectorStorePublic) SetReasonNil(b bool)`
+
+ SetReasonNil sets the value for Reason to be an explicit nil
+
+### UnsetReason
+`func (o *ForgottenVectorStorePublic) UnsetReason()`
+
+UnsetReason ensures that no value is present for Reason, not even an explicit nil
 ### GetVectorStoreId
 
 `func (o *ForgottenVectorStorePublic) GetVectorStoreId() string`

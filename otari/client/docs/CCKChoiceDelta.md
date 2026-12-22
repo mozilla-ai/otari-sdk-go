@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **Refusal** | Pointer to **NullableString** |  | [optional] 
 **Role** | Pointer to **NullableString** |  | [optional] 
 **ToolCalls** | Pointer to [**[]CCKChoiceDeltaToolCall**](CCKChoiceDeltaToolCall.md) |  | [optional] 
-**Reasoning** | Pointer to **NullableString** | Filter to a single event type or metric name (e.g. &#39;tool_result&#39;, &#39;claude_code.commit.count&#39;) | [optional] 
+**Reasoning** | Pointer to **NullableString** | Only changes to this row. | [optional] 
 **Annotations** | Pointer to **[]map[string]interface{}** |  | [optional] 
 **ExtraContent** | Pointer to **map[string]interface{}** |  | [optional] 
 **Images** | Pointer to [**[]CCKImageContent**](CCKImageContent.md) |  | [optional] 

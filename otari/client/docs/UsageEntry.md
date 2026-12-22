@@ -21,7 +21,10 @@ Name | Type | Description | Notes
 **DispatchMs** | Pointer to **NullableInt32** |  | [optional] 
 **EnclaveAttestation** | Pointer to [**NullableEnclaveAttestationRecord**](EnclaveAttestationRecord.md) |  | [optional] 
 **Endpoint** | **string** |  | 
+**ErrorCode** | Pointer to **NullableString** |  | [optional] 
 **ErrorMessage** | **NullableString** |  | 
+**ErrorReason** | Pointer to **NullableString** |  | [optional] 
+**FirstChoiceCost** | Pointer to **NullableFloat32** |  | [optional] 
 **Id** | **string** |  | 
 **LatencyMs** | **NullableInt32** |  | 
 **Model** | **string** |  | 
@@ -34,6 +37,7 @@ Name | Type | Description | Notes
 **ReasoningTokens** | Pointer to **NullableInt32** |  | [optional] 
 **RequestGroupId** | Pointer to **NullableString** |  | [optional] 
 **RequestedModel** | Pointer to **NullableString** |  | [optional] 
+**RoutingMove** | Pointer to **NullableString** |  | [optional] 
 **RoutingPlan** | Pointer to [**NullableRoutingPlanRecord**](RoutingPlanRecord.md) |  | [optional] 
 **SelectionReason** | Pointer to **NullableString** |  | [optional] 
 **Source** | **string** |  | 
@@ -572,6 +576,41 @@ and a boolean to check if the value has been set.
 SetEndpoint sets Endpoint field to given value.
 
 
+### GetErrorCode
+
+`func (o *UsageEntry) GetErrorCode() string`
+
+GetErrorCode returns the ErrorCode field if non-nil, zero value otherwise.
+
+### GetErrorCodeOk
+
+`func (o *UsageEntry) GetErrorCodeOk() (*string, bool)`
+
+GetErrorCodeOk returns a tuple with the ErrorCode field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetErrorCode
+
+`func (o *UsageEntry) SetErrorCode(v string)`
+
+SetErrorCode sets ErrorCode field to given value.
+
+### HasErrorCode
+
+`func (o *UsageEntry) HasErrorCode() bool`
+
+HasErrorCode returns a boolean if a field has been set.
+
+### SetErrorCodeNil
+
+`func (o *UsageEntry) SetErrorCodeNil(b bool)`
+
+ SetErrorCodeNil sets the value for ErrorCode to be an explicit nil
+
+### UnsetErrorCode
+`func (o *UsageEntry) UnsetErrorCode()`
+
+UnsetErrorCode ensures that no value is present for ErrorCode, not even an explicit nil
 ### GetErrorMessage
 
 `func (o *UsageEntry) GetErrorMessage() string`
@@ -602,6 +641,76 @@ SetErrorMessage sets ErrorMessage field to given value.
 `func (o *UsageEntry) UnsetErrorMessage()`
 
 UnsetErrorMessage ensures that no value is present for ErrorMessage, not even an explicit nil
+### GetErrorReason
+
+`func (o *UsageEntry) GetErrorReason() string`
+
+GetErrorReason returns the ErrorReason field if non-nil, zero value otherwise.
+
+### GetErrorReasonOk
+
+`func (o *UsageEntry) GetErrorReasonOk() (*string, bool)`
+
+GetErrorReasonOk returns a tuple with the ErrorReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetErrorReason
+
+`func (o *UsageEntry) SetErrorReason(v string)`
+
+SetErrorReason sets ErrorReason field to given value.
+
+### HasErrorReason
+
+`func (o *UsageEntry) HasErrorReason() bool`
+
+HasErrorReason returns a boolean if a field has been set.
+
+### SetErrorReasonNil
+
+`func (o *UsageEntry) SetErrorReasonNil(b bool)`
+
+ SetErrorReasonNil sets the value for ErrorReason to be an explicit nil
+
+### UnsetErrorReason
+`func (o *UsageEntry) UnsetErrorReason()`
+
+UnsetErrorReason ensures that no value is present for ErrorReason, not even an explicit nil
+### GetFirstChoiceCost
+
+`func (o *UsageEntry) GetFirstChoiceCost() float32`
+
+GetFirstChoiceCost returns the FirstChoiceCost field if non-nil, zero value otherwise.
+
+### GetFirstChoiceCostOk
+
+`func (o *UsageEntry) GetFirstChoiceCostOk() (*float32, bool)`
+
+GetFirstChoiceCostOk returns a tuple with the FirstChoiceCost field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFirstChoiceCost
+
+`func (o *UsageEntry) SetFirstChoiceCost(v float32)`
+
+SetFirstChoiceCost sets FirstChoiceCost field to given value.
+
+### HasFirstChoiceCost
+
+`func (o *UsageEntry) HasFirstChoiceCost() bool`
+
+HasFirstChoiceCost returns a boolean if a field has been set.
+
+### SetFirstChoiceCostNil
+
+`func (o *UsageEntry) SetFirstChoiceCostNil(b bool)`
+
+ SetFirstChoiceCostNil sets the value for FirstChoiceCost to be an explicit nil
+
+### UnsetFirstChoiceCost
+`func (o *UsageEntry) UnsetFirstChoiceCost()`
+
+UnsetFirstChoiceCost ensures that no value is present for FirstChoiceCost, not even an explicit nil
 ### GetId
 
 `func (o *UsageEntry) GetId() string`
@@ -962,6 +1071,41 @@ HasRequestedModel returns a boolean if a field has been set.
 `func (o *UsageEntry) UnsetRequestedModel()`
 
 UnsetRequestedModel ensures that no value is present for RequestedModel, not even an explicit nil
+### GetRoutingMove
+
+`func (o *UsageEntry) GetRoutingMove() string`
+
+GetRoutingMove returns the RoutingMove field if non-nil, zero value otherwise.
+
+### GetRoutingMoveOk
+
+`func (o *UsageEntry) GetRoutingMoveOk() (*string, bool)`
+
+GetRoutingMoveOk returns a tuple with the RoutingMove field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRoutingMove
+
+`func (o *UsageEntry) SetRoutingMove(v string)`
+
+SetRoutingMove sets RoutingMove field to given value.
+
+### HasRoutingMove
+
+`func (o *UsageEntry) HasRoutingMove() bool`
+
+HasRoutingMove returns a boolean if a field has been set.
+
+### SetRoutingMoveNil
+
+`func (o *UsageEntry) SetRoutingMoveNil(b bool)`
+
+ SetRoutingMoveNil sets the value for RoutingMove to be an explicit nil
+
+### UnsetRoutingMove
+`func (o *UsageEntry) UnsetRoutingMove()`
+
+UnsetRoutingMove ensures that no value is present for RoutingMove, not even an explicit nil
 ### GetRoutingPlan
 
 `func (o *UsageEntry) GetRoutingPlan() RoutingPlanRecord`
