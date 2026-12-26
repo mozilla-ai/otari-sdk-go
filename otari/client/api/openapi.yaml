@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   description: "Otari, an OpenAI-compatible AI gateway with API key management"
   title: otari
-  version: 0.84.0
+  version: 0.85.0
 servers:
 - url: /
 paths:
@@ -8521,6 +8521,9 @@ paths:
 
         A model a request tries first on the organization's own provider key is marked
         `own_key`, for a caller acting in one workspace.
+
+        A listing read with an API key can be a few seconds old, while the dashboard and the master key read the
+        current state.
       operationId: models-list_models
       parameters:
       - description: "Only the models this provider instance serves, described as\
