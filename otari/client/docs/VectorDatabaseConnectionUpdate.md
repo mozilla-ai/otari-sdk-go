@@ -6,9 +6,11 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ApiBase** | Pointer to **NullableString** |  | [optional] 
 **ApiKey** | Pointer to **NullableString** |  | [optional] 
+**CaCertificate** | Pointer to **NullableString** | PostgreSQL only: the PEM certificates of the authority that signed the database server&#39;s certificate, for one that public authorities do not vouch for, as Amazon RDS and Supabase use. Certificates only, never a private key. They replace the public authorities for this connection. | [optional] 
 **DefaultEmbeddingDimension** | Pointer to **NullableInt32** |  | [optional] 
 **DefaultEmbeddingModel** | Pointer to **NullableString** |  | [optional] 
 **Provider** | Pointer to **NullableString** |  | [optional] 
+**Region** | Pointer to **NullableString** | Applies to indexes created from now on. | [optional] 
 
 ## Methods
 
@@ -99,6 +101,41 @@ HasApiKey returns a boolean if a field has been set.
 `func (o *VectorDatabaseConnectionUpdate) UnsetApiKey()`
 
 UnsetApiKey ensures that no value is present for ApiKey, not even an explicit nil
+### GetCaCertificate
+
+`func (o *VectorDatabaseConnectionUpdate) GetCaCertificate() string`
+
+GetCaCertificate returns the CaCertificate field if non-nil, zero value otherwise.
+
+### GetCaCertificateOk
+
+`func (o *VectorDatabaseConnectionUpdate) GetCaCertificateOk() (*string, bool)`
+
+GetCaCertificateOk returns a tuple with the CaCertificate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCaCertificate
+
+`func (o *VectorDatabaseConnectionUpdate) SetCaCertificate(v string)`
+
+SetCaCertificate sets CaCertificate field to given value.
+
+### HasCaCertificate
+
+`func (o *VectorDatabaseConnectionUpdate) HasCaCertificate() bool`
+
+HasCaCertificate returns a boolean if a field has been set.
+
+### SetCaCertificateNil
+
+`func (o *VectorDatabaseConnectionUpdate) SetCaCertificateNil(b bool)`
+
+ SetCaCertificateNil sets the value for CaCertificate to be an explicit nil
+
+### UnsetCaCertificate
+`func (o *VectorDatabaseConnectionUpdate) UnsetCaCertificate()`
+
+UnsetCaCertificate ensures that no value is present for CaCertificate, not even an explicit nil
 ### GetDefaultEmbeddingDimension
 
 `func (o *VectorDatabaseConnectionUpdate) GetDefaultEmbeddingDimension() int32`
@@ -204,6 +241,41 @@ HasProvider returns a boolean if a field has been set.
 `func (o *VectorDatabaseConnectionUpdate) UnsetProvider()`
 
 UnsetProvider ensures that no value is present for Provider, not even an explicit nil
+### GetRegion
+
+`func (o *VectorDatabaseConnectionUpdate) GetRegion() string`
+
+GetRegion returns the Region field if non-nil, zero value otherwise.
+
+### GetRegionOk
+
+`func (o *VectorDatabaseConnectionUpdate) GetRegionOk() (*string, bool)`
+
+GetRegionOk returns a tuple with the Region field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRegion
+
+`func (o *VectorDatabaseConnectionUpdate) SetRegion(v string)`
+
+SetRegion sets Region field to given value.
+
+### HasRegion
+
+`func (o *VectorDatabaseConnectionUpdate) HasRegion() bool`
+
+HasRegion returns a boolean if a field has been set.
+
+### SetRegionNil
+
+`func (o *VectorDatabaseConnectionUpdate) SetRegionNil(b bool)`
+
+ SetRegionNil sets the value for Region to be an explicit nil
+
+### UnsetRegion
+`func (o *VectorDatabaseConnectionUpdate) UnsetRegion()`
+
+UnsetRegion ensures that no value is present for Region, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

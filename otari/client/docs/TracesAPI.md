@@ -11,6 +11,8 @@ Method | HTTP request | Description
 [**TracesListBreakGlassReads**](TracesAPI.md#TracesListBreakGlassReads) | **Get** /api/v1/traces/audit/break-glass | List Break Glass Reads
 [**TracesListTraces**](TracesAPI.md#TracesListTraces) | **Get** /api/v1/traces | List Traces
 [**TracesPlatformBreakGlass**](TracesAPI.md#TracesPlatformBreakGlass) | **Post** /api/v1/traces/{trace_id}/break-glass | Platform Break Glass
+[**TracesTraceActivity**](TracesAPI.md#TracesTraceActivity) | **Get** /api/v1/traces/activity | Trace Activity
+[**TracesTraceActivityTools**](TracesAPI.md#TracesTraceActivityTools) | **Get** /api/v1/traces/activity/tools | Trace Activity Tools
 [**TracesTraceOfRequest**](TracesAPI.md#TracesTraceOfRequest) | **Get** /api/v1/traces/requests/{request_id} | Trace Of Request
 [**TracesTraceSeries**](TracesAPI.md#TracesTraceSeries) | **Get** /api/v1/traces/series | Trace Series
 
@@ -547,6 +549,176 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## TracesTraceActivity
+
+> TraceActivityPublic TracesTraceActivity(ctx).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+
+Trace Activity
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only sessions in this workspace. Narrows the caller's scope; never widens it. (optional)
+	start := time.Now() // time.Time | Sessions active at or after this instant (ISO 8601). (optional)
+	end := time.Now() // time.Time | Sessions started before this instant (ISO 8601). (optional)
+	userId := []string{"Inner_example"} // []string | Owning users. (optional)
+	apiKeyId := []string{"Inner_example"} // []string | API keys. (optional)
+	model := []string{"Inner_example"} // []string | Sessions with an LLM call recorded under any of these model ids (exact match). (optional)
+	harness := []string{"Inner_example"} // []string | Agent harnesses. (optional)
+	sessionSource := []string{"SessionSource_example"} // []string | What grouped the session. (optional)
+	hasError := true // bool | Only sessions with, or without, an unrecovered error. (optional)
+	q := "q_example" // string | Part of a trace id, session name, harness or user id, in any case. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.TracesAPI.TracesTraceActivity(context.Background()).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `TracesAPI.TracesTraceActivity``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `TracesTraceActivity`: TraceActivityPublic
+	fmt.Fprintf(os.Stdout, "Response from `TracesAPI.TracesTraceActivity`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiTracesTraceActivityRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspaceId** | **string** | Only sessions in this workspace. Narrows the caller&#39;s scope; never widens it. | 
+ **start** | **time.Time** | Sessions active at or after this instant (ISO 8601). | 
+ **end** | **time.Time** | Sessions started before this instant (ISO 8601). | 
+ **userId** | **[]string** | Owning users. | 
+ **apiKeyId** | **[]string** | API keys. | 
+ **model** | **[]string** | Sessions with an LLM call recorded under any of these model ids (exact match). | 
+ **harness** | **[]string** | Agent harnesses. | 
+ **sessionSource** | **[]string** | What grouped the session. | 
+ **hasError** | **bool** | Only sessions with, or without, an unrecovered error. | 
+ **q** | **string** | Part of a trace id, session name, harness or user id, in any case. | 
+
+### Return type
+
+[**TraceActivityPublic**](TraceActivityPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## TracesTraceActivityTools
+
+> TraceActivityToolsPublic TracesTraceActivityTools(ctx).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+
+Trace Activity Tools
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+    "time"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	workspaceId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string | Only sessions in this workspace. Narrows the caller's scope; never widens it. (optional)
+	start := time.Now() // time.Time | Sessions active at or after this instant (ISO 8601). (optional)
+	end := time.Now() // time.Time | Sessions started before this instant (ISO 8601). (optional)
+	userId := []string{"Inner_example"} // []string | Owning users. (optional)
+	apiKeyId := []string{"Inner_example"} // []string | API keys. (optional)
+	model := []string{"Inner_example"} // []string | Sessions with an LLM call recorded under any of these model ids (exact match). (optional)
+	harness := []string{"Inner_example"} // []string | Agent harnesses. (optional)
+	sessionSource := []string{"SessionSource_example"} // []string | What grouped the session. (optional)
+	hasError := true // bool | Only sessions with, or without, an unrecovered error. (optional)
+	q := "q_example" // string | Part of a trace id, session name, harness or user id, in any case. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.TracesAPI.TracesTraceActivityTools(context.Background()).WorkspaceId(workspaceId).Start(start).End(end).UserId(userId).ApiKeyId(apiKeyId).Model(model).Harness(harness).SessionSource(sessionSource).HasError(hasError).Q(q).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `TracesAPI.TracesTraceActivityTools``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `TracesTraceActivityTools`: TraceActivityToolsPublic
+	fmt.Fprintf(os.Stdout, "Response from `TracesAPI.TracesTraceActivityTools`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiTracesTraceActivityToolsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **workspaceId** | **string** | Only sessions in this workspace. Narrows the caller&#39;s scope; never widens it. | 
+ **start** | **time.Time** | Sessions active at or after this instant (ISO 8601). | 
+ **end** | **time.Time** | Sessions started before this instant (ISO 8601). | 
+ **userId** | **[]string** | Owning users. | 
+ **apiKeyId** | **[]string** | API keys. | 
+ **model** | **[]string** | Sessions with an LLM call recorded under any of these model ids (exact match). | 
+ **harness** | **[]string** | Agent harnesses. | 
+ **sessionSource** | **[]string** | What grouped the session. | 
+ **hasError** | **bool** | Only sessions with, or without, an unrecovered error. | 
+ **q** | **string** | Part of a trace id, session name, harness or user id, in any case. | 
+
+### Return type
+
+[**TraceActivityToolsPublic**](TraceActivityToolsPublic.md)
+
+### Authorization
+
+[XApiKeyAuth](../README.md#XApiKeyAuth), [ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

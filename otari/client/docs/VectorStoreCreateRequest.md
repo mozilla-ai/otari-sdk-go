@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ChunkingStrategy** | Pointer to [**NullableVectorStoreCreateRequestChunkingStrategy**](VectorStoreCreateRequestChunkingStrategy.md) |  | [optional] 
 **EmbeddingDimension** | Pointer to **NullableInt32** | The dimension of the model&#39;s vectors. When it is known the store&#39;s collection is created at once; otherwise the first ingested file sets it. | [optional] 
-**EmbeddingModel** | Pointer to **NullableString** | The embedding model the store is pinned to, as provider:model. Defaults to the workspace&#39;s connection&#39;s default, then the deployment&#39;s. It cannot be changed later. | [optional] 
+**EmbeddingModel** | Pointer to **NullableString** | The embedding model the store is pinned to, as provider:model. Defaults to the workspace&#39;s connection&#39;s default, then the deployment&#39;s. A re-index changes it later. | [optional] 
 **ExpiresAfter** | Pointer to [**NullableExpiresAfter**](ExpiresAfter.md) |  | [optional] 
 **FileIds** | Pointer to **[]string** |  | [optional] 
 **Metadata** | Pointer to **map[string]string** |  | [optional] 
