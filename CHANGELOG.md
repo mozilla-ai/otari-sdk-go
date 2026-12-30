@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.86.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.85.0...v0.86.0) (2026-12-30)
+
+
+### Features
+
+* regenerate SDK client core from Otari OpenAPI spec ([#102](https://github.com/mozilla-ai/otari-sdk-go/issues/102)) ([3c048cd](https://github.com/mozilla-ai/otari-sdk-go/commit/3c048cd653587006d6036fc67044a497ea45d7e4))
+
 ## [0.85.0](https://github.com/mozilla-ai/otari-sdk-go/compare/v0.84.0...v0.85.0) (2026-12-26)
 
 
