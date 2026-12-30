@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **CreatedAt** | **int32** |  | 
 **CreatedBy** | **NullableString** |  | 
+**EmbeddingModel** | **string** |  | 
 **FileCount** | **int32** |  | 
 **Id** | **string** |  | 
 **Name** | **NullableString** |  | 
@@ -16,7 +17,7 @@ Name | Type | Description | Notes
 
 ### NewManagedVectorStore
 
-`func NewManagedVectorStore(createdAt int32, createdBy NullableString, fileCount int32, id string, name NullableString, usageBytes int32, visibility string, ) *ManagedVectorStore`
+`func NewManagedVectorStore(createdAt int32, createdBy NullableString, embeddingModel string, fileCount int32, id string, name NullableString, usageBytes int32, visibility string, ) *ManagedVectorStore`
 
 NewManagedVectorStore instantiates a new ManagedVectorStore object
 This constructor will assign default values to properties that have it defined,
@@ -81,6 +82,26 @@ SetCreatedBy sets CreatedBy field to given value.
 `func (o *ManagedVectorStore) UnsetCreatedBy()`
 
 UnsetCreatedBy ensures that no value is present for CreatedBy, not even an explicit nil
+### GetEmbeddingModel
+
+`func (o *ManagedVectorStore) GetEmbeddingModel() string`
+
+GetEmbeddingModel returns the EmbeddingModel field if non-nil, zero value otherwise.
+
+### GetEmbeddingModelOk
+
+`func (o *ManagedVectorStore) GetEmbeddingModelOk() (*string, bool)`
+
+GetEmbeddingModelOk returns a tuple with the EmbeddingModel field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEmbeddingModel
+
+`func (o *ManagedVectorStore) SetEmbeddingModel(v string)`
+
+SetEmbeddingModel sets EmbeddingModel field to given value.
+
+
 ### GetFileCount
 
 `func (o *ManagedVectorStore) GetFileCount() int32`

@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **Metadata** | **map[string]string** |  | 
 **Name** | **NullableString** |  | 
 **Object** | Pointer to **string** |  | [optional] [default to "vector_store"]
+**Reindex** | [**NullableLastReindex**](LastReindex.md) |  | 
 **Status** | **string** |  | 
 **UsageBytes** | **int32** |  | 
 **Visibility** | **string** |  | 
@@ -23,7 +24,7 @@ Name | Type | Description | Notes
 
 ### NewVectorStoreObject
 
-`func NewVectorStoreObject(createdAt int32, embeddingDimension NullableInt32, embeddingModel string, expiresAfter NullableExpiresAfter, expiresAt NullableInt32, fileCounts FileCounts, id string, lastActiveAt NullableInt32, metadata map[string]string, name NullableString, status string, usageBytes int32, visibility string, ) *VectorStoreObject`
+`func NewVectorStoreObject(createdAt int32, embeddingDimension NullableInt32, embeddingModel string, expiresAfter NullableExpiresAfter, expiresAt NullableInt32, fileCounts FileCounts, id string, lastActiveAt NullableInt32, metadata map[string]string, name NullableString, reindex NullableLastReindex, status string, usageBytes int32, visibility string, ) *VectorStoreObject`
 
 NewVectorStoreObject instantiates a new VectorStoreObject object
 This constructor will assign default values to properties that have it defined,
@@ -313,6 +314,36 @@ SetObject sets Object field to given value.
 
 HasObject returns a boolean if a field has been set.
 
+### GetReindex
+
+`func (o *VectorStoreObject) GetReindex() LastReindex`
+
+GetReindex returns the Reindex field if non-nil, zero value otherwise.
+
+### GetReindexOk
+
+`func (o *VectorStoreObject) GetReindexOk() (*LastReindex, bool)`
+
+GetReindexOk returns a tuple with the Reindex field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReindex
+
+`func (o *VectorStoreObject) SetReindex(v LastReindex)`
+
+SetReindex sets Reindex field to given value.
+
+
+### SetReindexNil
+
+`func (o *VectorStoreObject) SetReindexNil(b bool)`
+
+ SetReindexNil sets the value for Reindex to be an explicit nil
+
+### UnsetReindex
+`func (o *VectorStoreObject) UnsetReindex()`
+
+UnsetReindex ensures that no value is present for Reindex, not even an explicit nil
 ### GetStatus
 
 `func (o *VectorStoreObject) GetStatus() string`

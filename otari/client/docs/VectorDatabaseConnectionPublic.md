@@ -9,10 +9,13 @@ Name | Type | Description | Notes
 **DefaultEmbeddingDimension** | **NullableInt32** |  | 
 **DefaultEmbeddingModel** | **NullableString** |  | 
 **HasApiKey** | **bool** |  | 
+**HasCaCertificate** | **bool** |  | 
 **Id** | **string** |  | 
 **Last4** | **NullableString** |  | 
 **LastProbe** | [**ConnectionProbe**](ConnectionProbe.md) |  | 
+**Notice** | Pointer to **NullableString** | What still depends on the settings a change just replaced. Null anywhere else. | [optional] 
 **Provider** | **string** |  | 
+**Region** | **NullableString** |  | 
 **UpdatedAt** | **time.Time** |  | 
 **WorkspaceId** | **string** |  | 
 
@@ -20,7 +23,7 @@ Name | Type | Description | Notes
 
 ### NewVectorDatabaseConnectionPublic
 
-`func NewVectorDatabaseConnectionPublic(apiBase string, createdAt time.Time, defaultEmbeddingDimension NullableInt32, defaultEmbeddingModel NullableString, hasApiKey bool, id string, last4 NullableString, lastProbe ConnectionProbe, provider string, updatedAt time.Time, workspaceId string, ) *VectorDatabaseConnectionPublic`
+`func NewVectorDatabaseConnectionPublic(apiBase string, createdAt time.Time, defaultEmbeddingDimension NullableInt32, defaultEmbeddingModel NullableString, hasApiKey bool, hasCaCertificate bool, id string, last4 NullableString, lastProbe ConnectionProbe, provider string, region NullableString, updatedAt time.Time, workspaceId string, ) *VectorDatabaseConnectionPublic`
 
 NewVectorDatabaseConnectionPublic instantiates a new VectorDatabaseConnectionPublic object
 This constructor will assign default values to properties that have it defined,
@@ -155,6 +158,26 @@ and a boolean to check if the value has been set.
 SetHasApiKey sets HasApiKey field to given value.
 
 
+### GetHasCaCertificate
+
+`func (o *VectorDatabaseConnectionPublic) GetHasCaCertificate() bool`
+
+GetHasCaCertificate returns the HasCaCertificate field if non-nil, zero value otherwise.
+
+### GetHasCaCertificateOk
+
+`func (o *VectorDatabaseConnectionPublic) GetHasCaCertificateOk() (*bool, bool)`
+
+GetHasCaCertificateOk returns a tuple with the HasCaCertificate field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHasCaCertificate
+
+`func (o *VectorDatabaseConnectionPublic) SetHasCaCertificate(v bool)`
+
+SetHasCaCertificate sets HasCaCertificate field to given value.
+
+
 ### GetId
 
 `func (o *VectorDatabaseConnectionPublic) GetId() string`
@@ -225,6 +248,41 @@ and a boolean to check if the value has been set.
 SetLastProbe sets LastProbe field to given value.
 
 
+### GetNotice
+
+`func (o *VectorDatabaseConnectionPublic) GetNotice() string`
+
+GetNotice returns the Notice field if non-nil, zero value otherwise.
+
+### GetNoticeOk
+
+`func (o *VectorDatabaseConnectionPublic) GetNoticeOk() (*string, bool)`
+
+GetNoticeOk returns a tuple with the Notice field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNotice
+
+`func (o *VectorDatabaseConnectionPublic) SetNotice(v string)`
+
+SetNotice sets Notice field to given value.
+
+### HasNotice
+
+`func (o *VectorDatabaseConnectionPublic) HasNotice() bool`
+
+HasNotice returns a boolean if a field has been set.
+
+### SetNoticeNil
+
+`func (o *VectorDatabaseConnectionPublic) SetNoticeNil(b bool)`
+
+ SetNoticeNil sets the value for Notice to be an explicit nil
+
+### UnsetNotice
+`func (o *VectorDatabaseConnectionPublic) UnsetNotice()`
+
+UnsetNotice ensures that no value is present for Notice, not even an explicit nil
 ### GetProvider
 
 `func (o *VectorDatabaseConnectionPublic) GetProvider() string`
@@ -245,6 +303,36 @@ and a boolean to check if the value has been set.
 SetProvider sets Provider field to given value.
 
 
+### GetRegion
+
+`func (o *VectorDatabaseConnectionPublic) GetRegion() string`
+
+GetRegion returns the Region field if non-nil, zero value otherwise.
+
+### GetRegionOk
+
+`func (o *VectorDatabaseConnectionPublic) GetRegionOk() (*string, bool)`
+
+GetRegionOk returns a tuple with the Region field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRegion
+
+`func (o *VectorDatabaseConnectionPublic) SetRegion(v string)`
+
+SetRegion sets Region field to given value.
+
+
+### SetRegionNil
+
+`func (o *VectorDatabaseConnectionPublic) SetRegionNil(b bool)`
+
+ SetRegionNil sets the value for Region to be an explicit nil
+
+### UnsetRegion
+`func (o *VectorDatabaseConnectionPublic) UnsetRegion()`
+
+UnsetRegion ensures that no value is present for Region, not even an explicit nil
 ### GetUpdatedAt
 
 `func (o *VectorDatabaseConnectionPublic) GetUpdatedAt() time.Time`

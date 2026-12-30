@@ -7,6 +7,8 @@
 
 * `DATABASE_CHANGED` (value: `"database_changed"`)
 
+* `DATABASE_NOT_ALLOWED` (value: `"database_not_allowed"`)
+
 * `UNREACHABLE` (value: `"unreachable"`)
 
 
