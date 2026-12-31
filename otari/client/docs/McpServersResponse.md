@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**LeftOut** | Pointer to [**[]McpServerLeftOut**](McpServerLeftOut.md) | Servers the key&#39;s access list grants that are not in &#x60;servers&#x60;, each with the reason. Empty for a key that belongs to a user. | [optional] 
+**LeftOut** | Pointer to [**[]McpServerLeftOut**](McpServerLeftOut.md) | Granted servers that need each user&#39;s own sign-in, which a key with no user cannot give, each with the reason. Empty for a key that belongs to a user. A server with a shared credential that is still awaiting setup is in neither list. | [optional] 
 **Servers** | [**[]McpServerSummary**](McpServerSummary.md) |  | 
 
 ## Methods
